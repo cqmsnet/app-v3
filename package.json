@@ -1,0 +1,38 @@
+{
+  "name": "cqms-v3",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c green,cyan \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:web": "npm run dev --workspace @cqms/web",
+    "dev:api": "npm run dev --workspace @cqms/api",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:generate": "npm run db:generate --workspace @cqms/db",
+    "db:reset:local": "node scripts/reset-local-db.mjs",
+    "db:migrate:local": "npm run db:migrate:local --workspace @cqms/db",
+    "db:migrate:staging": "npm run db:migrate:staging --workspace @cqms/db",
+    "db:migrate:prod": "npm run db:migrate:prod --workspace @cqms/db",
+    "deploy:api": "npm run deploy --workspace @cqms/api",
+    "deploy:web": "npm run build --workspace @cqms/web && npx wrangler pages deploy apps/web/dist --project-name cqms-v3-live-web --branch main --commit-dirty=true",
+    "migrate:v2-user": "node scripts/migrate-v2-user.mjs",
+    "migrate:v2-teachers": "node scripts/migrate-v2-teachers.mjs",
+    "migrate:v2-staff": "node scripts/migrate-v2-staff.mjs",
+    "migrate:v2-students": "node scripts/migrate-v2-students.mjs",
+    "migrate:v2-profile": "node scripts/profile-v2.mjs",
+    "migrate:v2-transactions": "node scripts/migrate-v2-transactions.mjs",
+    "migrate:v2-validate": "node scripts/validate-v2-migration.mjs",
+    "migrate:v2-reconcile": "node scripts/reconcile-v2-migration.mjs",
+    "migrate:v2-dry-run": "node scripts/dry-run-v2-migration.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "mysql2": "^3.26.1"
+  }
+}

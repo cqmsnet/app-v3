@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson Score — CQMS</title>
+  <meta name="description" content="Mockup borang skor pelajaran untuk CQMS v3.">
+  <link rel="icon" href="assets/cqms-icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/cqms-icon.png">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body class="app-body">
+  <div class="app-shell">
+    <aside class="sidebar" data-sidebar>
+      <a class="brand" href="index.html" aria-label="CQMS mockup home">
+        <span class="brand-mark"><img src="assets/cqms-icon.png" alt="CQMS"></span>
+        <span>
+          <span class="brand-name">CQMS</span>
+          <span class="brand-sub">Celik Al-Quran</span>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Teacher navigation">
+        <p class="nav-label">Teaching</p>
+        <a class="nav-item" href="admin-dashboard.html">
+          <svg class="icon"><use href="#i-home"></use></svg>
+          <span>Dashboard</span>
+        </a>
+        <a class="nav-item" href="#">
+          <svg class="icon"><use href="#i-calendar"></use></svg>
+          <span>Today’s classes</span>
+          <span class="nav-count">4</span>
+        </a>
+        <a class="nav-item active" href="lesson-score-form.html" aria-current="page">
+          <svg class="icon"><use href="#i-file-text"></use></svg>
+          <span>Lesson score</span>
+        </a>
+        <a class="nav-item" href="class-reports.html">
+          <svg class="icon"><use href="#i-book-open"></use></svg>
+          <span>Lesson history</span>
+        </a>
+        <a class="nav-item" href="#">
+          <svg class="icon"><use href="#i-x-circle"></use></svg>
+          <span>Canceled classes</span>
+        </a>
+
+        <p class="nav-label">My work</p>
+        <a class="nav-item" href="#">
+          <svg class="icon"><use href="#i-users"></use></svg>
+          <span>My students</span>
+        </a>
+        <a class="nav-item" href="#">
+          <svg class="icon"><use href="#i-clock"></use></svg>
+          <span>Schedule</span>
+        </a>
+        <a class="nav-item" href="#">
+          <svg class="icon"><use href="#i-help"></use></svg>
+          <span>Help desk</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <p class="preview-label">Mockup pages</p>
+        <div class="preview-links">
+          <a class="preview-link" href="login.html"><span class="dot"></span>Login</a>
+          <a class="preview-link" href="admin-dashboard.html"><span class="dot"></span>Super Admin</a>
+          <a class="preview-link" href="student-dashboard.html"><span class="dot"></span>Student</a>
+          <a class="preview-link" href="class-reports.html"><span class="dot"></span>Class Reports</a>
+          <a class="preview-link active" href="lesson-score-form.html"><span class="dot"></span>Lesson Score</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="icon-btn mobile-menu" type="button" data-menu-toggle aria-label="Open navigation" aria-expanded="false">
+          <svg class="icon"><use href="#i-menu"></use></svg>
+        </button>
+        <div class="topbar-title">
+          <div class="breadcrumb"><span>Teaching</span><span class="sep">/</span><span>Lesson score</span></div>
+          <h1>Lesson Score</h1>
+        </div>
+        <div class="topbar-actions">
+          <div class="search-pill" role="search">
+            <svg class="icon"><use href="#i-search"></use></svg>
+            <span>Search my students…</span>
+            <kbd>⌘ K</kbd>
+          </div>
+          <button class="icon-btn has-dot" type="button" aria-label="Notifications">
+            <svg class="icon"><use href="#i-bell"></use></svg>
+          </button>
+          <button class="profile-btn" type="button" aria-label="Account menu">
+            <span class="avatar gold">UH</span>
+            <span class="profile-copy"><strong>Ustazah Huda</strong><span>Teacher</span></span>
+            <svg class="icon"><use href="#i-chevron-down"></use></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="hero-row">
+          <div>
+            <span class="eyebrow">Skor Pelajaran</span>
+            <h2>Rekod pelajaran hari ini.</h2>
+            <p>Nur Aisyah · Celik Tajwid · 02 Dis 2026 · 10:30–11:00</p>
+          </div>
+          <div class="hero-actions">
+            <a class="btn btn-secondary" href="class-reports.html">
+              <svg class="icon"><use href="#i-arrow-left"></use></svg>
+              Back to lessons
+            </a>
+          </div>
+        </section>
+
+        <div class="grid-12">
+          <form class="span-8 form-stack" data-mock-form>
+            <section class="card card-pad form-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Kehadiran</h3>
+                  <p class="card-subtitle">Bagaimana kelas ini berlangsung?</p>
+                </div>
+                <span class="badge badge-info">Dijadualkan</span>
+              </div>
+              <div class="segmented" role="radiogroup" aria-label="Attendance">
+                <label><input type="radio" name="attendance" value="present" checked><span>Present</span></label>
+                <label><input type="radio" name="attendance" value="absent"><span>Absent</span></label>
+                <label><input type="radio" name="attendance" value="cancelled"><span>Cancelled</span></label>
+                <label><input type="radio" name="attendance" value="rescheduled"><span>Rescheduled</span></label>
+              </div>
+            </section>
+
+            <section class="card card-pad form-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Butiran pelajaran</h3>
+                  <p class="card-subtitle">Diambil daripada kelas yang dijadualkan</p>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="student">Student</label>
+                  <input class="input" id="student" value="Nur Aisyah binti Ahmad" readonly>
+                </div>
+                <div class="field">
+                  <label for="teacher">Teacher</label>
+                  <input class="input" id="teacher" value="Ustazah Huda" readonly>
+                </div>
+                <div class="field">
+                  <label for="lesson-date">Date</label>
+                  <input class="input" id="lesson-date" type="date" value="2026-12-02">
+                </div>
+                <div class="field">
+                  <label for="lesson-time">Time</label>
+                  <input class="input" id="lesson-time" value="10:30 – 11:00" readonly>
+                </div>
+                <div class="field">
+                  <label for="mode">Class mode</label>
+                  <select class="select" id="mode">
+                    <option>KBI — Kelas Bimbingan Individu</option>
+                    <option>KBO — Kelas Bimbingan Online</option>
+                    <option>KBB — Kelas Bimbingan Berkumpulan</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="credit">Credit</label>
+                  <input class="input" id="credit" value="1.0 credit" readonly>
+                </div>
+              </div>
+            </section>
+
+            <section class="card card-pad form-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Kemajuan pembelajaran</h3>
+                  <p class="card-subtitle">Kemas kini modul, halaman dan penilaian</p>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="field">
+                  <label for="module">Module</label>
+                  <select class="select" id="module">
+                    <option>Celik Tajwid</option>
+                    <option>Celik Huruf</option>
+                    <option>Al-Quran</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="chapter">Chapter</label>
+                  <select class="select" id="chapter">
+                    <option>Panjang Pendek II</option>
+                    <option>Panjang Pendek I</option>
+                    <option>Sukun I</option>
+                    <option>Syaddah I</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="page-from">Page from</label>
+                  <input class="input" id="page-from" type="number" value="22" min="1">
+                </div>
+                <div class="field">
+                  <label for="page-to">Page to</label>
+                  <input class="input" id="page-to" type="number" value="24" min="1">
+                </div>
+              </div>
+
+              <div class="field" style="margin-top: 18px;">
+                <label>Checklist</label>
+                <div class="checklist">
+                  <label class="check-item">
+                    <input type="checkbox" checked>
+                    <span>Boleh membaca 4 harakat dengan panjang yang betul</span>
+                  </label>
+                  <label class="check-item">
+                    <input type="checkbox" checked>
+                    <span>Boleh membaca 1 dan 2 harakat dengan betul</span>
+                  </label>
+                  <label class="check-item">
+                    <input type="checkbox" checked>
+                    <span>Boleh menyambung satu perkataan ke perkataan seterusnya</span>
+                  </label>
+                  <label class="check-item">
+                    <input type="checkbox">
+                    <span>Menyebut huruf dan harakat secara konsisten</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="field" style="margin-top: 18px;">
+                <label>Grade</label>
+                <div class="choice-cards">
+                  <label class="choice-card">
+                    <input type="radio" name="grade" value="A" checked>
+                    <strong>A</strong>
+                    <span>Teruskan ke bab seterusnya</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="grade" value="B">
+                    <strong>B</strong>
+                    <span>Ulang latihan</span>
+                  </label>
+                  <label class="choice-card">
+                    <input type="radio" name="grade" value="C">
+                    <strong>C</strong>
+                    <span>Ulang konsep</span>
+                  </label>
+                </div>
+              </div>
+            </section>
+
+            <section class="card card-pad form-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Nota guru</h3>
+                  <p class="card-subtitle">Konteks pilihan untuk pelajar dan pentadbir</p>
+                </div>
+              </div>
+              <div class="field">
+                <label for="remarks">Remarks</label>
+                <textarea class="textarea" id="remarks" placeholder="Add a note about today’s lesson…"></textarea>
+                <p class="helper">Boleh dilihat oleh pelajar dan penyemak rekod.</p>
+              </div>
+
+              <div class="form-actions">
+                <a class="btn btn-secondary" href="class-reports.html">Cancel</a>
+                <button class="btn btn-secondary" type="button">Save draft</button>
+                <button class="btn btn-primary" type="submit" data-loading-label="Menghantar skor…">
+                  <svg class="icon"><use href="#i-check"></use></svg>
+                  Submit score
+                </button>
+              </div>
+            </section>
+          </form>
+
+          <aside class="span-4" aria-label="Lesson summary">
+            <div class="form-stack">
+              <article class="card card-pad">
+                <div class="student-summary-head">
+                  <span class="avatar">NA</span>
+                  <span>
+                    <span class="cell-person-name">Nur Aisyah binti Ahmad</span>
+                    <span class="cell-person-meta">ST-000241 · KBI</span>
+                  </span>
+                </div>
+                <div class="summary-list">
+                  <div class="summary-row"><span>Teacher</span><strong>Ustazah Huda</strong></div>
+                  <div class="summary-row"><span>Date</span><strong>02 Dis 2026</strong></div>
+                  <div class="summary-row"><span>Module</span><strong>Celik Tajwid</strong></div>
+                  <div class="summary-row"><span>Chapter</span><strong>Panjang Pendek II</strong></div>
+                  <div class="summary-row"><span>Credit effect</span><strong style="color: var(--danger);">−1.0</strong></div>
+                </div>
+                <div class="summary-total">
+                  <span>Credit after class</span>
+                  <strong>5.5 <small>kredit</small></strong>
+                </div>
+              </article>
+
+              <article class="card card-pad notice-card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Sebelum anda hantar</h3>
+                    <p class="card-subtitle">Semakan pantas memastikan rekod bersih</p>
+                  </div>
+                </div>
+                <ul class="notice-list">
+                  <li>Pastikan julat halaman sepadan dengan pelajaran hari ini.</li>
+                  <li>Semak status kehadiran sebelum menyimpan.</li>
+                  <li>Kredit akan ditolak apabila skor dihantar.</li>
+                  <li>Pembetulan selepas 24 jam memerlukan permohonan semakan.</li>
+                </ul>
+              </article>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="mobile-overlay" data-overlay></div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></symbol>
+    <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></symbol>
+    <symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3H3Z"/></symbol>
+    <symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 1 1 5.4 1.8c-.9.9-2.5 1.2-2.5 3.2"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  </svg>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

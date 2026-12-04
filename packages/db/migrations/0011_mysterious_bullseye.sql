@@ -1,0 +1,1 @@
+ALTER TABLE `payments` ADD `vendor_url` text;

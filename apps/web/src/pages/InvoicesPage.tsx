@@ -1,0 +1,345 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import {
+  Coins,
+  FilePlus2,
+  RefreshCw,
+  Search,
+} from 'lucide-react'
+import {
+  formatSen,
+  generateInvoices,
+  listInvoices,
+  type InvoiceListResponse,
+} from '../lib/invoices'
+
+const statusBadge: Record<string, string> = {
+  unpaid: 'badge-warning',
+  partial: 'badge-info',
+  paid: 'badge-success',
+  void: 'badge-neutral',
+  carried_forward: 'badge-neutral',
+}
+
+function currentMonth() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kuala_Lumpur',
+    year: 'numeric',
+    month: '2-digit',
+  })
+    .format(new Date())
+    .slice(0, 7)
+}
+
+export function InvoicesPage() {
+  const [month, setMonth] = useState(currentMonth())
+  const [status, setStatus] = useState('')
+  const [q, setQ] = useState('')
+  const [page, setPage] = useState(1)
+  const [data, setData] = useState<InvoiceListResponse | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [generating, setGenerating] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [message, setMessage] = useState<string | null>(null)
+  const loadRef = useRef(0)
+
+  const load = async () => {
+    const requestId = ++loadRef.current
+    setLoading(true)
+    setError(null)
+    try {
+      const result = await listInvoices({
+        periodMonth: month,
+        status,
+        q,
+        page,
+        perPage: 30,
+      })
+      if (requestId !== loadRef.current) return
+      setData(result)
+    } catch (requestError) {
+      if (requestId !== loadRef.current) return
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : 'Invois tidak dapat dimuatkan.',
+      )
+    } finally {
+      if (requestId === loadRef.current) setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    void load()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [month, status, q, page])
+
+  const generate = async () => {
+    setGenerating(true)
+    setError(null)
+    setMessage(null)
+    try {
+      const result = await generateInvoices({ periodMonth: month })
+      setMessage(
+        `Invois ${month}: ${result.generated} dijana, ${result.skippedExisting} sudah wujud, ${result.skippedNoPackage} tiada pakej. Jumlah ${formatSen(
+          result.totalAmountSen,
+        )}.`,
+      )
+      await load()
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : 'Invois tidak dapat dijana.',
+      )
+    } finally {
+      setGenerating(false)
+    }
+  }
+
+  return (
+    <>
+      <section className="hero-row">
+        <div>
+          <span className="eyebrow">Finance</span>
+          <h2>Invoices</h2>
+          <p>Jana invois bulanan daripada pakej pelajar aktif.</p>
+        </div>
+        <div className="hero-actions">
+          <Link className="btn btn-secondary" to="/packages">
+            <Coins className="icon" aria-hidden="true" />
+            Packages
+          </Link>
+          <button
+            className="btn btn-secondary"
+            type="button"
+            disabled={loading}
+            onClick={() => void load()}
+          >
+            <RefreshCw className="icon" aria-hidden="true" />
+            Refresh
+          </button>
+        </div>
+      </section>
+
+      {error ? <p className="form-error">{error}</p> : null}
+      {message ? (
+        <p className="helper" style={{ marginBottom: '12px' }}>
+          {message}
+        </p>
+      ) : null}
+
+      <section className="report-summary" aria-label="Invoice summary">
+        <div className="report-summary-item">
+          <span>Invoices</span>
+          <strong>{data?.summary.total ?? '—'}</strong>
+        </div>
+        <div className="report-summary-item">
+          <span>Invoiced</span>
+          <strong>
+            {data ? formatSen(data.summary.totalAmountSen) : '—'}
+          </strong>
+        </div>
+        <div className="report-summary-item">
+          <span>Paid</span>
+          <strong>{data ? formatSen(data.summary.paidSen) : '—'}</strong>
+        </div>
+        <div className="report-summary-item">
+          <span>Outstanding</span>
+          <strong>
+            {data ? formatSen(data.summary.outstandingSen) : '—'}
+          </strong>
+        </div>
+      </section>
+
+      <section className="card card-pad form-card">
+        <div className="card-header">
+          <div>
+            <h3 className="card-title">Monthly invoice generation</h3>
+            <p className="card-subtitle">
+              Jana invois untuk semua pelajar aktif. Pelajar yang sudah mempunyai
+              invois bulan ini akan dilangkau.
+            </p>
+          </div>
+          <FilePlus2 className="icon" aria-hidden="true" />
+        </div>
+        <div className="form-grid">
+          <div className="field">
+            <label htmlFor="invoice-generate-month">Month</label>
+            <input
+              className="input"
+              id="invoice-generate-month"
+              type="month"
+              value={month}
+              onChange={(event) => {
+                setMonth(event.target.value)
+                setPage(1)
+              }}
+            />
+          </div>
+          <div className="field" style={{ alignSelf: 'end' }}>
+            <button
+              className="btn btn-primary"
+              type="button"
+              disabled={generating || !month}
+              onClick={() => void generate()}
+            >
+              <FilePlus2 className="icon" aria-hidden="true" />
+              {generating ? 'Menjana…' : 'Generate invoices'}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section className="card table-card">
+        <div className="card-header">
+          <div>
+            <h3 className="card-title">Invoice list</h3>
+            <p className="card-subtitle">
+              {loading
+                ? 'Memuatkan…'
+                : `${data?.pagination.total ?? 0} invois ditemui`}
+            </p>
+          </div>
+          <span className="badge badge-neutral">{month || 'All months'}</span>
+        </div>
+
+        <div className="filter-bar">
+          <div className="filter-field search-field">
+            <label htmlFor="invoice-search">Search</label>
+            <Search className="icon" aria-hidden="true" />
+            <input
+              className="input"
+              id="invoice-search"
+              type="search"
+              placeholder="Student name, email or phone…"
+              value={q}
+              onChange={(event) => {
+                setQ(event.target.value)
+                setPage(1)
+              }}
+            />
+          </div>
+          <div className="filter-field">
+            <label htmlFor="invoice-status">Status</label>
+            <select
+              className="select"
+              id="invoice-status"
+              value={status}
+              onChange={(event) => {
+                setStatus(event.target.value)
+                setPage(1)
+              }}
+            >
+              <option value="">All statuses</option>
+              <option value="unpaid">Unpaid</option>
+              <option value="partial">Partial</option>
+              <option value="paid">Paid</option>
+              <option value="void">Void</option>
+              <option value="carried_forward">Carried forward</option>
+            </select>
+          </div>
+          <button
+            className="btn btn-secondary btn-sm"
+            type="button"
+            onClick={() => {
+              setQ('')
+              setStatus('')
+              setPage(1)
+            }}
+          >
+            Reset
+          </button>
+        </div>
+
+        {loading ? (
+          <div className="table-empty">
+            <p>Memuatkan invois…</p>
+          </div>
+        ) : !data || data.items.length === 0 ? (
+          <div className="table-empty">
+            <p>Tiada invois untuk penapis ini.</p>
+          </div>
+        ) : (
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Period</th>
+                  <th>Package</th>
+                  <th>Amount</th>
+                  <th>Paid</th>
+                  <th>Outstanding</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.items.map((row) => (
+                  <tr key={row.uuid}>
+                    <td>{row.studentName}</td>
+                    <td>{row.periodMonth}</td>
+                    <td>{row.packageCode}</td>
+                    <td className="num">{formatSen(row.amountSen)}</td>
+                    <td className="num">{formatSen(row.paidSen)}</td>
+                    <td className="num">
+                      {formatSen(row.outstandingSen)}
+                    </td>
+                    <td>
+                      <span
+                        className={`badge ${
+                          statusBadge[row.status] ?? 'badge-neutral'
+                        }`}
+                      >
+                        {row.status}
+                      </span>
+                    </td>
+                    <td>
+                      <Link
+                        className="row-action"
+                        to={`/invoices/${row.uuid}`}
+                      >
+                        View <span aria-hidden="true">→</span>
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {data && data.items.length > 0 ? (
+          <div className="pagination">
+            <p>
+              Halaman {page} daripada {data.pagination.totalPages}
+            </p>
+            <div className="page-buttons">
+              <button
+                className="page-btn"
+                type="button"
+                disabled={page <= 1}
+                onClick={() => setPage((current) => Math.max(1, current - 1))}
+              >
+                ←
+              </button>
+              <button
+                className="page-btn"
+                type="button"
+                disabled={page >= data.pagination.totalPages}
+                onClick={() =>
+                  setPage((current) =>
+                    Math.min(data.pagination.totalPages, current + 1),
+                  )
+                }
+              >
+                →
+              </button>
+            </div>
+          </div>
+        ) : null}
+      </section>
+    </>
+  )
+}

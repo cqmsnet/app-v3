@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX `ticket_messages_uuid_idx` ON `ticket_messages` (`uuid`);

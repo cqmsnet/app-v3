@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX `class_cancellations_class_date_idx` ON `class_cancellations` (`class_id`,`date`);

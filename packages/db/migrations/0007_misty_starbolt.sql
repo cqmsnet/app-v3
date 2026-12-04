@@ -1,0 +1,2 @@
+CREATE UNIQUE INDEX `packages_legacy_idx` ON `packages` (`legacy_id`);--> statement-breakpoint
+CREATE UNIQUE INDEX `student_packages_unique_idx` ON `student_packages` (`student_id`,`package_id`,`start_month`);

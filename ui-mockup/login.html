@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log Masuk — CQMS</title>
+  <meta name="description" content="Masuk ke CQMS, sistem pengurusan kelas Celik Al-Quran.">
+  <link rel="icon" href="assets/cqms-icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/cqms-icon.png">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body class="auth-body">
+  <main class="auth-shell">
+    <section class="auth-brand">
+      <a class="brand" href="index.html" aria-label="CQMS mockup home">
+        <span class="brand-mark"><img src="assets/cqms-icon.png" alt="CQMS"></span>
+        <span>
+          <span class="brand-name">CQMS</span>
+          <span class="brand-sub">Celik Al-Quran</span>
+        </span>
+      </a>
+
+      <div class="auth-copy">
+        <span class="eyebrow">Sistem Pengurusan Kualiti Kelas</span>
+        <h1>Setiap kelas.<br><span>Setiap pelajar.</span><br>Satu pandangan jelas.</h1>
+        <p>
+          Sistem operasi untuk Celik Al-Quran — pelajar, guru, pelajaran,
+          kredit dan bayaran dalam satu ruang kerja yang tenang.
+        </p>
+
+        <div class="auth-features">
+          <div class="auth-feature">
+            <span class="check" aria-hidden="true">
+              <svg class="icon"><use href="#i-check"></use></svg>
+            </span>
+            <span>Skor pelajaran dan kehadiran dalam satu aliran</span>
+          </div>
+          <div class="auth-feature">
+            <span class="check" aria-hidden="true">
+              <svg class="icon"><use href="#i-check"></use></svg>
+            </span>
+            <span>Keterlihatan kredit, invois dan bayaran</span>
+          </div>
+          <div class="auth-feature">
+            <span class="check" aria-hidden="true">
+              <svg class="icon"><use href="#i-check"></use></svg>
+            </span>
+            <span>Akses yang jelas untuk setiap peranan</span>
+          </div>
+        </div>
+
+        <p class="auth-quote">
+          “Sistem terbaik tenggelam dalam kerja. Ia menjadikan langkah seterusnya jelas.”
+        </p>
+      </div>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-card">
+        <span class="eyebrow">Selamat kembali</span>
+        <h2>Masuk ke CQMS</h2>
+        <p>Gunakan e-mel dan kata laluan anda untuk meneruskan.</p>
+
+        <form class="auth-form" data-mock-form>
+          <div class="field">
+            <label for="email">Email address</label>
+            <div class="input-wrap">
+              <svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg>
+              <input class="input" id="email" name="email" type="email" placeholder="you@celikquran.com" autocomplete="email" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="input-wrap">
+              <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+              <input class="input has-toggle" id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+              <button class="password-toggle" type="button" data-password-toggle="#password" aria-label="Show password">
+                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-eye"></use></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="checkbox-row">
+            <label class="checkbox">
+              <input type="checkbox" name="remember">
+              <span>Keep me signed in</span>
+            </label>
+            <a class="text-link" href="#">Forgot password?</a>
+          </div>
+
+          <button class="btn btn-primary btn-block auth-submit" type="submit" data-loading-label="Sedang masuk…">
+            Sign in
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+          </button>
+        </form>
+
+        <div class="auth-divider">Pratonton mockup</div>
+
+        <div class="mock-links" aria-label="Mockup screens">
+          <a href="admin-dashboard.html">Super Admin</a>
+          <a href="student-dashboard.html">Student</a>
+          <a href="class-reports.html">Class Reports</a>
+          <a href="lesson-score-form.html">Lesson Score</a>
+          <a href="index.html">All screens</a>
+        </div>
+
+        <p class="auth-footer">
+          Perlukan akses? Hubungi pentadbir CQMS.<br>
+          app.celikquran.com
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  </svg>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

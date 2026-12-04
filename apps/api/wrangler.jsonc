@@ -1,0 +1,148 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cqms-api-dev",
+  "account_id": "f417a24809b0d0546e471bb878cb2212",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-02",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "ENVIRONMENT": "development",
+    "APP_ORIGIN": "http://localhost:5177"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cqms-dev",
+      "database_id": "00000000-0000-0000-0000-000000000001",
+      "migrations_dir": "../../packages/db/migrations"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "SESSIONS",
+      "id": "00000000000000000000000000000001"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "FILES",
+      "bucket_name": "cqms-dev-files"
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "JOBS",
+        "queue": "cqms-jobs-dev"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "cqms-jobs-dev",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5
+      }
+    ]
+  },
+  "triggers": {
+    "crons": ["0 0 1 * *"]
+  },
+  "env": {
+    "staging": {
+      "name": "cqms-api-staging",
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "APP_ORIGIN": "https://staging.app.celikquran.com"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "cqms-staging",
+          "database_id": "00000000-0000-0000-0000-000000000002",
+          "migrations_dir": "../../packages/db/migrations"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "SESSIONS",
+          "id": "00000000000000000000000000000002"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "FILES",
+          "bucket_name": "cqms-staging-files"
+        }
+      ],
+      "queues": {
+        "producers": [
+          {
+            "binding": "JOBS",
+            "queue": "cqms-jobs-staging"
+          }
+        ],
+        "consumers": [
+          {
+            "queue": "cqms-jobs-staging",
+            "max_batch_size": 10,
+            "max_batch_timeout": 5
+          }
+        ]
+      }
+    },
+    "production": {
+      "name": "cqms-v3-live-api",
+      "workers_dev": true,
+      "vars": {
+        "ENVIRONMENT": "production",
+        "APP_ORIGIN": "https://app.celikquran.com"
+      },
+      "routes": [
+        {
+          "pattern": "app.celikquran.com/api/*",
+          "zone_name": "celikquran.com"
+        }
+      ],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "cqms-v3-live-db",
+          "database_id": "8cbdb7ce-a99a-4a11-a3a3-448eb72bb9fa",
+          "migrations_dir": "../../packages/db/migrations"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "SESSIONS",
+          "id": "debb562966f74276b1e3b05d3dac4952"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "FILES",
+          "bucket_name": "cqms-v3-live-files"
+        }
+      ],
+      "queues": {
+        "producers": [
+          {
+            "binding": "JOBS",
+            "queue": "cqms-v3-live-jobs"
+          }
+        ],
+        "consumers": [
+          {
+            "queue": "cqms-v3-live-jobs",
+            "max_batch_size": 10,
+            "max_batch_timeout": 5,
+            "dead_letter_queue": "cqms-v3-live-jobs-dlq"
+          }
+        ]
+      }
+    }
+  }
+}
