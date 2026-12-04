@@ -265,6 +265,8 @@ Routing:
 
 - `app.celikquran.com` serves the Pages SPA.
 - `app.celikquran.com/api/*` routes to the API Worker.
+- The Worker route is managed manually in Cloudflare because the deployment
+  token does not have Zone Workers Routes permission.
 
 ---
 

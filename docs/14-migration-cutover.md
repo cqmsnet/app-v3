@@ -377,7 +377,9 @@ Run this only after Cloudflare login and production resources exist.
    dump in the approved secure location.
 3. **Create production resources.** D1 (`cqms-v3-live-db`), KV
    (`cqms-v3-live-sessions`), R2 (`cqms-v3-live-files`), Queue
-   (`cqms-v3-live-jobs`) and `app.celikquran.com` routing.
+   (`cqms-v3-live-jobs`) and `app.celikquran.com` routing. The
+   `app.celikquran.com/api/*` Worker route is managed manually because the
+   GitHub Actions token has no Zone Workers Routes permission.
 4. **Apply migrations.** Run the **Migrate production D1** GitHub Actions
    workflow, or `npm run db:migrate:prod`.
 5. **Deploy the app.** Run the **Deploy production** GitHub Actions workflow.

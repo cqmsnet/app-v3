@@ -160,6 +160,9 @@ npm run deploy:web
 `app.celikquran.com` must be attached to the Pages project, with a Worker route
 for `app.celikquran.com/api/*` pointing at `cqms-v3-live-api`.
 
+The Worker route is managed manually in Cloudflare because the GitHub Actions
+API token does not have Zone Workers Routes permission.
+
 If Pages asks for a CNAME, create:
 
 | Type | Name | Target | Proxy |

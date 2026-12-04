@@ -101,12 +101,8 @@
         "ENVIRONMENT": "production",
         "APP_ORIGIN": "https://app.celikquran.com"
       },
-      "routes": [
-        {
-          "pattern": "app.celikquran.com/api/*",
-          "zone_name": "celikquran.com"
-        }
-      ],
+      // app.celikquran.com/api/* is managed manually in Cloudflare because the
+      // GitHub Actions token does not have Zone Workers Routes permission.
       "d1_databases": [
         {
           "binding": "DB",
