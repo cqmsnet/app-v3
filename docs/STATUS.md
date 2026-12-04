@@ -2,8 +2,8 @@
 
 **Last updated:** 2026-12-04
 **Current phase:** M9 — Migration and cutover
-**Current item:** Production deployment
-**Status:** Production resources and first API/Pages deploy are live; DNS and GitHub secrets pending
+**Current item:** Production data migration
+**Status:** Production infrastructure and GitHub Actions deployment are live; v2 data migration pending
 
 This is the live dashboard. Read it first. Update it last.
 
@@ -14,19 +14,19 @@ This is the live dashboard. Read it first. Update it last.
 | Field | Value |
 |---|---|
 | Phase | M9 — Migration and cutover |
-| Active item | Production deployment |
+| Active item | Production data migration |
 | Owner | — |
-| Blocked by | DNS CNAME for `app.celikquran.com`; GitHub environment secrets |
-| Next action | Add the Pages CNAME and GitHub `production` secrets, then run the deploy workflows |
-| Recent win | `cqms-v3-live-api` and `cqms-v3-live-web` are deployed; API health returns OK |
+| Blocked by | Cutover approval for the remote v2 data load |
+| Next action | Run the remote v2 migration against `cqms-v3-live-db`, then validate and reconcile |
+| Recent win | GitHub Actions **Deploy production** completed successfully; `app.celikquran.com` and `/api/v1/health` return 200 |
 
 ---
 
 ## Next 3
 
-1. **DNS** Add `app.celikquran.com` CNAME and verify the Pages certificate.
-2. **GitHub Actions** Add the production environment secrets and run `deploy.yml`.
-3. **M9 remote** Run the v2 data migration against the production D1 after cutover approval.
+1. **M9 remote** Run the v2 people and transaction migrations against the production D1.
+2. **UAT** Verify login, students, lessons, invoices, payments and reports on the live app.
+3. **M11-01** Security review and fixes.
 
 ---
 
@@ -34,9 +34,7 @@ This is the live dashboard. Read it first. Update it last.
 
 | ID | Item | Waiting for |
 |---|---|---|
-| — | `app.celikquran.com` DNS | CNAME to `cqms-v3-live-web.pages.dev` |
-| — | GitHub Actions | `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` environment secrets |
-| — | Production data | Remote v2 migration after cutover approval |
+| — | Production data | Cutover approval for the remote v2 migration |
 | D-29 | D1 capacity | Monitoring plan until archive is delivered |
 
 Full list: [`19-open-decisions.md`](./19-open-decisions.md).
@@ -51,7 +49,8 @@ Full list: [`19-open-decisions.md`](./19-open-decisions.md).
 - Deployed `cqms-v3-live-api` and verified `/api/v1/health`.
 - Deployed `cqms-v3-live-web` and verified SPA routing.
 - Added GitHub Actions production deploy and manual D1 migration workflows.
-- Added the `app.celikquran.com` custom domain request to Pages; DNS CNAME is pending.
+- Verified the GitHub Actions **Deploy production** run succeeds for API and web.
+- Activated `app.celikquran.com` on Pages and verified the API route.
 - Profiled the v2 MySQL source and recorded counts, duplicates, orphans and financial totals.
 - Implemented the repeatable v2 migration scripts for people, staff, transactions and reference data.
 - Migrated 1,562 users, 85 teachers, 1,454 students, 2,006 classes, 87,626 lessons, 19,269 invoices, 14,889 payments, 14,889 receipts, 1,470 payouts, 7,620 cancellations, 554 corrections, 156 tickets and 402 ticket messages locally.
