@@ -20,7 +20,7 @@ const host = process.env.V2_DB_HOST ?? '127.0.0.1'
 const user = process.env.V2_DB_USER ?? 'root'
 const password = process.env.V2_DB_PASS ?? 'root'
 const database = process.env.V2_DB_NAME ?? 'cqms'
-const databaseName = remote ? 'cqms-prod' : 'cqms-dev'
+const databaseName = remote ? 'cqms-v3-live-db' : 'cqms-dev'
 const wranglerConfig = 'apps/api/wrangler.jsonc'
 const batchSize = 3000
 

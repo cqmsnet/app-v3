@@ -360,7 +360,7 @@ try {
     'wrangler',
     'd1',
     'execute',
-    remote ? 'cqms-prod' : 'cqms-dev',
+    remote ? 'cqms-v3-live-db' : 'cqms-dev',
     remote ? '--remote' : '--local',
     '--config',
     'apps/api/wrangler.jsonc',

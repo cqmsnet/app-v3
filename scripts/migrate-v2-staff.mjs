@@ -59,7 +59,7 @@ const [staffRows] = await connection.query(`
 
 await connection.end()
 
-const databaseName = remote ? 'cqms-prod' : 'cqms-dev'
+const databaseName = remote ? 'cqms-v3-live-db' : 'cqms-dev'
 const wranglerConfig = 'apps/api/wrangler.jsonc'
 
 function runD1(query) {
@@ -212,7 +212,7 @@ try {
     'wrangler',
     'd1',
     'execute',
-    remote ? 'cqms-prod' : 'cqms-dev',
+    remote ? 'cqms-v3-live-db' : 'cqms-dev',
     remote ? '--remote' : '--local',
     '--config',
     'apps/api/wrangler.jsonc',

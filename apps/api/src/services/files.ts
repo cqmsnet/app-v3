@@ -18,7 +18,7 @@ const ALLOWED_PURPOSES = new Set([
 function bucketName(env: Env) {
   if (env.ENVIRONMENT === 'development') return 'cqms-dev-files'
   if (env.ENVIRONMENT === 'staging') return 'cqms-staging-files'
-  return 'cqms-prod-files'
+  return 'cqms-v3-live-files'
 }
 
 function extensionFor(name: string, mimeType: string) {

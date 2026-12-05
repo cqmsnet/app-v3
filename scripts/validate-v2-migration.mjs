@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process'
 import mysql from 'mysql2/promise'
 
 const remote = process.argv.includes('--remote')
-const databaseName = remote ? 'cqms-prod' : 'cqms-dev'
+const databaseName = remote ? 'cqms-v3-live-db' : 'cqms-dev'
 const host = process.env.V2_DB_HOST ?? '127.0.0.1'
 const user = process.env.V2_DB_USER ?? 'root'
 const password = process.env.V2_DB_PASS ?? 'root'
