@@ -42,6 +42,9 @@ export const users = sqliteTable(
     legacyId: integer('legacy_id'),
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('users_uuid_idx').on(t.uuid),
@@ -61,6 +64,9 @@ export const roles = sqliteTable(
     description: text('description'),
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [uniqueIndex('roles_code_idx').on(t.code)],
 )
@@ -74,6 +80,9 @@ export const permissions = sqliteTable(
     action: text('action').notNull(),
     description: text('description'),
     createdAt: text('created_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('permissions_code_idx').on(t.code),
@@ -90,6 +99,9 @@ export const rolePermissions = sqliteTable(
     permissionId: integer('permission_id')
       .notNull()
       .references(() => permissions.id),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     primaryKey({ columns: [t.roleId, t.permissionId] }),
@@ -110,6 +122,9 @@ export const userRoles = sqliteTable(
     grantedBy: integer('granted_by').references(() => users.id),
     grantedAt: text('granted_at').notNull(),
     expiresAt: text('expires_at'),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('user_roles_unique_idx').on(t.userId, t.roleId),
@@ -135,6 +150,9 @@ export const userPermissions = sqliteTable(
     grantedAt: text('granted_at').notNull(),
     expiresAt: text('expires_at'),
     reason: text('reason'),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('user_permissions_unique_idx').on(
@@ -167,6 +185,9 @@ export const authSessions = sqliteTable(
     revokedAt: text('revoked_at'),
     revokeReason: text('revoke_reason'),
     createdAt: text('created_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('auth_sessions_token_idx').on(t.sessionTokenHash),
@@ -187,6 +208,9 @@ export const userInvites = sqliteTable(
     usedAt: text('used_at'),
     createdBy: integer('created_by').references(() => users.id),
     createdAt: text('created_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('user_invites_token_idx').on(t.tokenHash),
@@ -210,6 +234,9 @@ export const auditLog = sqliteTable(
     requestId: text('request_id'),
     periodMonth: text('period_month'),
     at: text('at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     index('audit_entity_idx').on(t.entityType, t.entityId),
@@ -228,6 +255,9 @@ export const idempotencyKeys = sqliteTable(
     responseJson: text('response_json'),
     expiresAt: text('expires_at').notNull(),
     createdAt: text('created_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('idempotency_key_idx').on(t.key),
@@ -239,6 +269,8 @@ export const settings = sqliteTable('settings', {
   key: text('key').primaryKey(),
   value: text('value').notNull(),
   updatedAt: text('updated_at').notNull(),
+  data: text('data').notNull().default('{}'),
+  deletedAt: text('deleted_at'),
 })
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -259,6 +291,8 @@ export const files = sqliteTable(
     uploadedBy: integer('uploaded_by').references(() => users.id),
     createdAt: text('created_at').notNull(),
     deletedAt: text('deleted_at'),
+  
+    data: text('data').notNull().default('{}'),
   },
   (t) => [
     uniqueIndex('files_uuid_idx').on(t.uuid),
@@ -293,6 +327,9 @@ export const userProfiles = sqliteTable(
     legacyId: integer('legacy_id'),
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [uniqueIndex('user_profiles_user_idx').on(t.userId)],
 )
@@ -320,6 +357,9 @@ export const teachers = sqliteTable(
     legacyId: integer('legacy_id'),
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('teachers_uuid_idx').on(t.uuid),
@@ -344,6 +384,9 @@ export const teacherTerms = sqliteTable(
     note: text('note'),
     createdBy: integer('created_by').references(() => users.id),
     createdAt: text('created_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('teacher_terms_unique_idx').on(t.teacherId, t.startMonth),
@@ -375,6 +418,9 @@ export const teacherSlots = sqliteTable(
       .default('available'),
     active: integer('active', { mode: 'boolean' }).notNull().default(true),
     createdAt: text('created_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('teacher_slots_unique_idx').on(
@@ -404,6 +450,9 @@ export const teacherProfiles = sqliteTable(
     legacyId: integer('legacy_id'),
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [uniqueIndex('teacher_profiles_teacher_idx').on(t.teacherId)],
 )
@@ -433,6 +482,9 @@ export const students = sqliteTable(
     legacyId: integer('legacy_id'),
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('students_uuid_idx').on(t.uuid),
@@ -457,6 +509,9 @@ export const studentProfiles = sqliteTable(
     legacyId: integer('legacy_id'),
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [uniqueIndex('student_profiles_student_idx').on(t.studentId)],
 )
@@ -476,6 +531,9 @@ export const studentStatusEvents = sqliteTable(
     createdBy: integer('created_by').references(() => users.id),
     createdAt: text('created_at').notNull(),
     legacyId: integer('legacy_id'),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     index('student_status_events_student_idx').on(t.studentId),
@@ -506,6 +564,9 @@ export const packages = sqliteTable(
     legacyId: integer('legacy_id'),
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('packages_code_idx').on(t.code),
@@ -530,6 +591,9 @@ export const studentPackages = sqliteTable(
       .notNull()
       .default(false),
     createdAt: text('created_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('student_packages_unique_idx').on(
@@ -555,6 +619,9 @@ export const modules = sqliteTable(
     legacyId: integer('legacy_id'),
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('modules_legacy_idx').on(t.legacyId),
@@ -574,6 +641,9 @@ export const chapterChecklists = sqliteTable(
       .notNull()
       .default(true),
     createdAt: text('created_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [index('chapter_checklists_module_idx').on(t.moduleId)],
 )
@@ -607,6 +677,9 @@ export const classes = sqliteTable(
     legacyId: integer('legacy_id'),
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('classes_uuid_idx').on(t.uuid),
@@ -652,6 +725,9 @@ export const classSchedules = sqliteTable(
       .default('active'),
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('class_schedules_uuid_idx').on(t.uuid),
@@ -708,6 +784,9 @@ export const lessons = sqliteTable(
     correctedAt: text('corrected_at'),
     correctionReason: text('correction_reason'),
     legacyId: integer('legacy_id'),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('lessons_uuid_idx').on(t.uuid),
@@ -739,6 +818,9 @@ export const lessonCorrections = sqliteTable(
     decisionNote: text('decision_note'),
     periodMonth: text('period_month').notNull(),
     createdAt: text('created_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('lesson_corrections_uuid_idx').on(t.uuid),
@@ -773,6 +855,9 @@ export const classCancellations = sqliteTable(
       .notNull()
       .references(() => users.id),
     createdAt: text('created_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('class_cancellations_uuid_idx').on(t.uuid),
@@ -812,6 +897,9 @@ export const creditLedger = sqliteTable(
     idempotencyKey: text('idempotency_key').notNull(),
     createdBy: integer('created_by').references(() => users.id),
     createdAt: text('created_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('credit_ledger_idempotency_idx').on(t.idempotencyKey),
@@ -850,6 +938,9 @@ export const invoices = sqliteTable(
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
     legacyId: integer('legacy_id'),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('invoices_uuid_idx').on(t.uuid),
@@ -874,6 +965,9 @@ export const invoiceLines = sqliteTable(
     quantity: integer('quantity').notNull().default(1),
     metadata: text('metadata'),
     createdAt: text('created_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [index('invoice_lines_invoice_idx').on(t.invoiceId)],
 )
@@ -906,6 +1000,9 @@ export const payments = sqliteTable(
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
     legacyId: integer('legacy_id'),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('payments_uuid_idx').on(t.uuid),
@@ -933,6 +1030,9 @@ export const receipts = sqliteTable(
     voidedAt: text('voided_at'),
     createdAt: text('created_at').notNull(),
     legacyId: integer('legacy_id'),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('receipts_uuid_idx').on(t.uuid),
@@ -968,6 +1068,9 @@ export const payouts = sqliteTable(
     voidedAt: text('voided_at'),
     voidReason: text('void_reason'),
     legacyId: integer('legacy_id'),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('payouts_uuid_idx').on(t.uuid),
@@ -988,6 +1091,9 @@ export const payoutItems = sqliteTable(
     amountSen: integer('amount_sen').notNull(),
     note: text('note'),
     createdAt: text('created_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [index('payout_items_payout_idx').on(t.payoutId)],
 )
@@ -1003,6 +1109,9 @@ export const payoutProofs = sqliteTable(
       .notNull()
       .references(() => files.id),
     createdAt: text('created_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [index('payout_proofs_payout_idx').on(t.payoutId)],
 )
@@ -1027,6 +1136,9 @@ export const notificationTemplates = sqliteTable(
       .default('active'),
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('notification_templates_key_idx').on(
@@ -1066,6 +1178,9 @@ export const notifications = sqliteTable(
     nextAttemptAt: text('next_attempt_at'),
     sentAt: text('sent_at'),
     createdAt: text('created_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('notifications_uuid_idx').on(t.uuid),
@@ -1086,6 +1201,9 @@ export const messageConsents = sqliteTable(
     note: text('note'),
     updatedAt: text('updated_at').notNull(),
     createdAt: text('created_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [uniqueIndex('message_consents_phone_idx').on(t.phone)],
 )
@@ -1113,6 +1231,9 @@ export const broadcasts = sqliteTable(
     createdBy: integer('created_by').references(() => users.id),
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('broadcasts_uuid_idx').on(t.uuid),
@@ -1149,6 +1270,9 @@ export const tickets = sqliteTable(
     tag3: text('tag_3'),
     elapsedDays: real('elapsed_days'),
     createdAt: text('created_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('tickets_uuid_idx').on(t.uuid),
@@ -1174,6 +1298,9 @@ export const ticketMessages = sqliteTable(
       .notNull()
       .default(false),
     createdAt: text('created_at').notNull(),
+  
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
   },
   (t) => [
     uniqueIndex('ticket_messages_uuid_idx').on(t.uuid),
