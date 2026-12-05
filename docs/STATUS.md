@@ -53,6 +53,8 @@ Full list: [`19-open-decisions.md`](./19-open-decisions.md).
 - Migrated 1,562 users, 85 teachers, 1,454 students, 2,006 classes, 87,626 lessons, 19,269 invoices, 14,889 payments and receipts, 1,470 payouts, 7,620 cancellations, 554 corrections, 156 tickets and 402 ticket messages to production.
 - Remote validation passed all 16 hard checks.
 - Remote monthly reconciliation passed for all 56 months.
+- Fixed production login by lowering PBKDF2 to the Workers 100,000-iteration limit.
+- Verified production login and session creation with a temporary Super Admin account.
 - Profiled the v2 MySQL source and recorded counts, duplicates, orphans and financial totals.
 - Implemented the repeatable v2 migration scripts for people, staff, transactions and reference data.
 - Migrated 1,562 users, 85 teachers, 1,454 students, 2,006 classes, 87,626 lessons, 19,269 invoices, 14,889 payments, 14,889 receipts, 1,470 payouts, 7,620 cancellations, 554 corrections, 156 tickets and 402 ticket messages locally.

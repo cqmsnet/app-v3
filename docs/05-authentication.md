@@ -10,7 +10,7 @@
 | Decision | Value |
 |---|---|
 | Login method | Email + password |
-| Password hashing | PBKDF2-HMAC-SHA-256, 600,000 iterations, 16-byte salt, 32-byte key |
+| Password hashing | PBKDF2-HMAC-SHA-256, 100,000 iterations, 16-byte salt, 32-byte key |
 | Legacy v2 hashes | Verify bcrypt once on login, then rehash with PBKDF2 |
 | Web authentication | HttpOnly session cookie |
 | Web session lifetime | 12h idle / 7d absolute |
@@ -204,10 +204,10 @@ PBKDF2-HMAC-SHA-256 via the native Web Crypto API:
 | Parameter | Value |
 |---|---|
 | Algorithm | PBKDF2-HMAC-SHA-256 |
-| Iterations | 600,000 |
+| Iterations | 100,000 |
 | Salt | 16 random bytes per password |
 | Derived key | 32 bytes |
-| Encoding | `pbkdf2-sha256$600000$<salt>$<hash>` |
+| Encoding | `pbkdf2-sha256$100000$<salt>$<hash>` |
 | Comparison | Constant-time |
 
 Store the algorithm, iteration count and salt with the hash so parameters can be

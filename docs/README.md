@@ -110,7 +110,7 @@ first and update it last.
 | Web session | 12h idle / 7d absolute; admin-finance 30m / 8h |
 | Native tokens | Access 15m; refresh 30d rotated, 90d absolute |
 | iOS protocol | First-party token endpoint now; OAuth 2.1 + PKCE later if needed |
-| Password hashing | PBKDF2-HMAC-SHA-256, 600k iterations, 16-byte salt, 32-byte key |
+| Password hashing | PBKDF2-HMAC-SHA-256, 100k iterations, 16-byte salt, 32-byte key |
 | Legacy hashes | Verify bcrypt once on login, then rehash with PBKDF2 |
 | MFA | Not required for launch |
 | Payout | Manual only; no automated payout calculation |

@@ -54,7 +54,8 @@ Dual-mode:
 Minimum controls:
 
 - Strong password policy.
-- PBKDF2-HMAC-SHA-256, 600,000 iterations, 16-byte salt, 32-byte key.
+- PBKDF2-HMAC-SHA-256, 100,000 iterations, 16-byte salt, 32-byte key.
+  Cloudflare Workers Web Crypto rejects iteration counts above 100,000.
 - Rate limiting.
 - Session/token rotation.
 - Server-side revocation and device listing.

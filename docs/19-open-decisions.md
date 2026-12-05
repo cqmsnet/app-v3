@@ -45,7 +45,7 @@ silently choose an option in code. Record it here first.
 | S-22 | Web session 12h idle / 7d absolute; admin-finance 30m / 8h | 2026-12-02 |
 | S-23 | Access token 15m; refresh 30d rotated, 90d absolute | 2026-12-02 |
 | S-24 | iOS uses first-party token endpoint now; OAuth 2.1 + PKCE later if needed | 2026-12-02 |
-| S-25 | PBKDF2-HMAC-SHA-256, 600k iterations, 16-byte salt, 32-byte key | 2026-12-02 |
+| S-25 | PBKDF2-HMAC-SHA-256, 100k iterations (Workers maximum), 16-byte salt, 32-byte key | 2026-12-04 |
 | S-26 | Legacy bcrypt hashes are verified once on login, then rehashed with PBKDF2 | 2026-12-02 |
 
 ---
