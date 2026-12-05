@@ -6,7 +6,8 @@ import {
 } from './crypto'
 
 const PBKDF2_ALGORITHM = 'pbkdf2-sha256'
-const PBKDF2_ITERATIONS = 600_000
+// Cloudflare Workers Web Crypto rejects PBKDF2 iteration counts above 100,000.
+const PBKDF2_ITERATIONS = 100_000
 const PBKDF2_SALT_BYTES = 16
 const PBKDF2_KEY_BITS = 256
 const encoder = new TextEncoder()
