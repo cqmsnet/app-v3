@@ -1,7 +1,7 @@
 # 14 — Migration and Cutover
 
-**Status:** Implemented and validated locally; remote cutover pending Cloudflare access
-**Last updated:** 2026-12-04
+**Status:** Production migration complete and validated; UAT remains
+**Last updated:** 2026-12-05
 
 ---
 
@@ -340,6 +340,24 @@ Result: expected v3 totals match actual v3 totals for all 56 months, including
 one receipt on a collapsed invoice were intentionally deduplicated. The
 reconciler prints those raw differences for review and fails if expected v3
 does not match actual v3.
+
+### Production migration result (2026-12-05)
+
+The v2 load was executed against `cqms-v3-live-db`:
+
+- 1,562 users, 85 teachers, 1,454 students
+- 2,006 classes, 87,626 lessons
+- 19,269 invoices, 14,889 payments and receipts
+- 1,470 payouts, 7,620 cancellations, 554 corrections
+- 156 tickets and 402 ticket messages
+
+Remote validation passed all 16 hard checks. Expected and actual v3 monthly
+totals matched for all 56 months. Production totals remained:
+
+- Invoice `395,889,200` sen
+- Payment and receipt `307,137,200` sen
+- Payout `76,471,050` sen
+- Credit balance `2,894`
 
 ### Transformation rules
 

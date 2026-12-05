@@ -1,9 +1,9 @@
 # STATUS
 
-**Last updated:** 2026-12-04
-**Current phase:** M9 — Migration and cutover
-**Current item:** Production data migration
-**Status:** Production infrastructure and GitHub Actions deployment are live; v2 data migration pending
+**Last updated:** 2026-12-05
+**Current phase:** M11 — Hardening and launch
+**Current item:** Production UAT
+**Status:** Production data migration complete and validated; UAT and hardening remain
 
 This is the live dashboard. Read it first. Update it last.
 
@@ -13,20 +13,20 @@ This is the live dashboard. Read it first. Update it last.
 
 | Field | Value |
 |---|---|
-| Phase | M9 — Migration and cutover |
-| Active item | Production data migration |
+| Phase | M11 — Hardening and launch |
+| Active item | Production UAT |
 | Owner | — |
-| Blocked by | Cutover approval for the remote v2 data load |
-| Next action | Run the remote v2 migration against `cqms-v3-live-db`, then validate and reconcile |
-| Recent win | GitHub Actions **Deploy production** completed successfully; `app.celikquran.com` and `/api/v1/health` return 200 |
+| Blocked by | None |
+| Next action | Verify login, students, lessons, invoices, payments, payouts and reports on the live app |
+| Recent win | Production v2 data migration passed all 16 checks and monthly reconciliation |
 
 ---
 
 ## Next 3
 
-1. **M9 remote** Run the v2 people and transaction migrations against the production D1.
-2. **UAT** Verify login, students, lessons, invoices, payments and reports on the live app.
-3. **M11-01** Security review and fixes.
+1. **UAT** Verify login and the main operational and finance flows on `app.celikquran.com`.
+2. **M11-01** Security review and fixes.
+3. **M11-03** Backup and disaster-recovery test.
 
 ---
 
@@ -34,7 +34,6 @@ This is the live dashboard. Read it first. Update it last.
 
 | ID | Item | Waiting for |
 |---|---|---|
-| — | Production data | Cutover approval for the remote v2 migration |
 | D-29 | D1 capacity | Monitoring plan until archive is delivered |
 
 Full list: [`19-open-decisions.md`](./19-open-decisions.md).
@@ -51,6 +50,9 @@ Full list: [`19-open-decisions.md`](./19-open-decisions.md).
 - Added GitHub Actions production deploy and manual D1 migration workflows.
 - Verified the GitHub Actions **Deploy production** run succeeds for API and web.
 - Activated `app.celikquran.com` on Pages and verified the API route.
+- Migrated 1,562 users, 85 teachers, 1,454 students, 2,006 classes, 87,626 lessons, 19,269 invoices, 14,889 payments and receipts, 1,470 payouts, 7,620 cancellations, 554 corrections, 156 tickets and 402 ticket messages to production.
+- Remote validation passed all 16 hard checks.
+- Remote monthly reconciliation passed for all 56 months.
 - Profiled the v2 MySQL source and recorded counts, duplicates, orphans and financial totals.
 - Implemented the repeatable v2 migration scripts for people, staff, transactions and reference data.
 - Migrated 1,562 users, 85 teachers, 1,454 students, 2,006 classes, 87,626 lessons, 19,269 invoices, 14,889 payments, 14,889 receipts, 1,470 payouts, 7,620 cancellations, 554 corrections, 156 tickets and 402 ticket messages locally.

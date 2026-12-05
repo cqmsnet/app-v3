@@ -290,9 +290,8 @@ database access.
   - `app.celikquran.com` becomes v3
   - `cqms.net` remains as-is; access is handled externally
 
-**Status:** Complete and validated locally. Production resources are created and
-the first API/Pages deployment is live. DNS, GitHub environment secrets and the
-remote data migration remain before cutover.
+**Status:** Complete in production. Resources, DNS, GitHub Actions deployment and
+the remote v2 data load are validated. Production UAT and hardening move to M11.
 
 **Exit criteria:** v3 reports match v2 for a complete month and the cutover has
 a tested rollback.
