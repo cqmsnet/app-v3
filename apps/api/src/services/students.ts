@@ -18,6 +18,7 @@ import {
   users,
 } from '@cqms/db'
 import type { Env } from '../types'
+import { modelUuid } from '@cqms/shared'
 
 export const STUDENT_STATUSES = [
   'active',
@@ -349,8 +350,8 @@ export async function createStudent(
 ) {
   const db = createDb(env.DB)
   const now = new Date().toISOString()
-  const userUuid = crypto.randomUUID()
-  const studentUuid = crypto.randomUUID()
+  const userUuid = modelUuid('users')
+  const studentUuid = modelUuid('students')
 
   if (input.email) {
     const email = input.email.trim().toLowerCase()
@@ -478,7 +479,7 @@ export async function createStudent(
 
   if (teacher) {
     await db.insert(classes).values({
-      uuid: crypto.randomUUID(),
+      uuid: modelUuid('classes'),
       studentId: student.id,
       teacherId: teacher.id,
       moduleId: null,

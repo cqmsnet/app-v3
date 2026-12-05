@@ -153,13 +153,13 @@ export function ReceiptsPage() {
                       <div className="row-actions">
                         <Link
                           className="row-action"
-                          to={`/receipts/${row.uuid}`}
+                          to={`/receipt/${row.uuid}`}
                         >
                           View
                         </Link>
                         <Link
                           className="row-action"
-                          to={`/invoices/${row.invoiceUuid}`}
+                          to={`/invoice/${row.invoiceUuid}`}
                         >
                           Invoice
                         </Link>

@@ -13,6 +13,7 @@ import {
 import type { Env } from '../types'
 import { createReceiptForPayment } from './receipts'
 import { queuePaymentReceivedNotification } from './notifications'
+import { modelUuid } from '@cqms/shared'
 
 export const PAYMENT_METHODS = [
   'billplz',
@@ -305,7 +306,7 @@ export async function createManualPayment(
   }
 
   const now = new Date().toISOString()
-  const uuid = crypto.randomUUID()
+  const uuid = modelUuid('payments')
 
   await db.insert(payments).values({
     uuid,
@@ -465,7 +466,7 @@ export async function createBillplzBill(
   if (!bill?.id || !bill.url) return { error: 'BILLPLZ_FAILED' as const }
 
   const now = new Date().toISOString()
-  const uuid = crypto.randomUUID()
+  const uuid = modelUuid('payments')
 
   await db.insert(payments).values({
     uuid,

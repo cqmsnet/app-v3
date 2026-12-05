@@ -212,7 +212,7 @@ export function CorrectionsPage() {
                       <div className="row-actions">
                         <Link
                           className="row-action"
-                          to={`/lessons/${row.lessonUuid}`}
+                          to={`/lesson/${row.lessonUuid}`}
                         >
                           View lesson
                         </Link>

@@ -57,35 +57,35 @@ export function App() {
       <Route element={<AppShell />}>
         <Route path="dashboard" element={<DashboardPage />} />
         <Route path="students" element={<StudentsPage />} />
-        <Route path="students/new" element={<StudentFormPage />} />
-        <Route path="students/:uuid" element={<StudentDetailPage />} />
-        <Route path="students/:uuid/edit" element={<StudentFormPage />} />
+        <Route path="student/new" element={<StudentFormPage />} />
+        <Route path="student/:uuid" element={<StudentDetailPage />} />
+        <Route path="student/:uuid/edit" element={<StudentFormPage />} />
         <Route path="teachers" element={<TeachersPage />} />
-        <Route path="teachers/new" element={<TeacherFormPage />} />
-        <Route path="teachers/:uuid" element={<TeacherDetailPage />} />
-        <Route path="teachers/:uuid/edit" element={<TeacherFormPage />} />
+        <Route path="teacher/new" element={<TeacherFormPage />} />
+        <Route path="teacher/:uuid" element={<TeacherDetailPage />} />
+        <Route path="teacher/:uuid/edit" element={<TeacherFormPage />} />
         <Route
-          path="teachers/:uuid/schedule"
+          path="teacher/:uuid/schedule"
           element={<TeacherSchedulePage />}
         />
         <Route path="classes" element={<ClassesPage />} />
-        <Route path="classes/new" element={<ClassFormPage />} />
-        <Route path="classes/:uuid" element={<ClassDetailPage />} />
+        <Route path="class/new" element={<ClassFormPage />} />
+        <Route path="class/:uuid" element={<ClassDetailPage />} />
         <Route path="lessons" element={<LessonsPage />} />
-        <Route path="lessons/cancel" element={<LessonCancelPage />} />
-        <Route path="lessons/:uuid" element={<LessonDetailPage />} />
-        <Route path="lesson-history" element={<LessonHistoryPage />} />
-        <Route path="lesson-score" element={<LessonScorePage />} />
+        <Route path="lesson/cancel" element={<LessonCancelPage />} />
+        <Route path="lesson/:uuid" element={<LessonDetailPage />} />
+        <Route path="lessons/history" element={<LessonHistoryPage />} />
+        <Route path="lesson/score" element={<LessonScorePage />} />
         <Route path="corrections" element={<CorrectionsPage />} />
         <Route path="invoices" element={<InvoicesPage />} />
-        <Route path="invoices/:uuid" element={<InvoiceDetailPage />} />
+        <Route path="invoice/:uuid" element={<InvoiceDetailPage />} />
         <Route path="payments" element={<PaymentsPage />} />
         <Route
           path="payments/reconciliation"
           element={<PaymentReconciliationPage />}
         />
         <Route path="receipts" element={<ReceiptsPage />} />
-        <Route path="receipts/:uuid" element={<ReceiptDetailPage />} />
+        <Route path="receipt/:uuid" element={<ReceiptDetailPage />} />
         <Route path="reports/finance" element={<FinanceReportPage />} />
         <Route
           path="reports/operations"
@@ -95,14 +95,13 @@ export function App() {
           path="reports/operations-health"
           element={<OperationsHealthPage />}
         />
-        <Route path="help" element={<TicketsPage />} />
-        <Route path="help/:uuid" element={<TicketDetailPage />} />
-        <Route path="payments" element={<PlaceholderPage />} />
+        <Route path="tickets" element={<TicketsPage />} />
+        <Route path="ticket/:uuid" element={<TicketDetailPage />} />
         <Route path="payouts" element={<PayoutsPage />} />
-        <Route path="payouts/new" element={<PayoutFormPage />} />
+        <Route path="payout/new" element={<PayoutFormPage />} />
         <Route path="payouts/reports" element={<PayoutReportPage />} />
-        <Route path="payouts/:uuid/edit" element={<PayoutFormPage />} />
-        <Route path="payouts/:uuid" element={<PayoutDetailPage />} />
+        <Route path="payout/:uuid/edit" element={<PayoutFormPage />} />
+        <Route path="payout/:uuid" element={<PayoutDetailPage />} />
         <Route path="my-payouts" element={<MyPayoutsPage />} />
         <Route path="notifications" element={<NotificationsPage />} />
         <Route
@@ -114,8 +113,8 @@ export function App() {
           element={<BroadcastsPage />}
         />
         <Route path="packages" element={<PackagesPage />} />
-        <Route path="packages/new" element={<PackageFormPage />} />
-        <Route path="packages/:code/edit" element={<PackageFormPage />} />
+        <Route path="package/new" element={<PackageFormPage />} />
+        <Route path="package/:code/edit" element={<PackageFormPage />} />
         <Route path="credits" element={<CreditsPage />} />
         <Route
           path="credits/reconciliation"
@@ -124,7 +123,6 @@ export function App() {
         <Route path="reports" element={<ReportsPage />} />
         <Route path="users" element={<PlaceholderPage />} />
         <Route path="settings" element={<PlaceholderPage />} />
-        <Route path="help" element={<PlaceholderPage />} />
       </Route>
 
       <Route path="*" element={<NotFoundPage />} />

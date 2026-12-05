@@ -122,7 +122,7 @@ export function StudentDetailPage() {
         <div className="hero-actions">
           <Link
             className="btn btn-secondary"
-            to={`/students/${student.uuid}/edit`}
+            to={`/student/${student.uuid}/edit`}
           >
             <Pencil className="icon" aria-hidden="true" />
             Edit
@@ -267,7 +267,7 @@ export function StudentDetailPage() {
                         <span className="badge badge-neutral">{row.status}</span>
                       </td>
                       <td>
-                        <Link className="row-action" to={`/classes/${row.uuid}`}>
+                        <Link className="row-action" to={`/class/${row.uuid}`}>
                           View →
                         </Link>
                       </td>

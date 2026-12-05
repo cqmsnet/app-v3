@@ -185,10 +185,10 @@ export function TeacherFormPage() {
     try {
       if (uuid) {
         await updateTeacher(uuid, payload)
-        navigate(`/teachers/${uuid}`)
+        navigate(`/teacher/${uuid}`)
       } else {
         const result = await createTeacher(payload)
-        navigate(`/teachers/${result.teacherUuid}`)
+        navigate(`/teacher/${result.teacherUuid}`)
       }
     } catch (requestError) {
       setError(
@@ -224,7 +224,7 @@ export function TeacherFormPage() {
         <div className="hero-actions">
           <Link
             className="btn btn-secondary"
-            to={uuid ? `/teachers/${uuid}` : '/teachers'}
+            to={uuid ? `/teacher/${uuid}` : '/teachers'}
           >
             <ArrowLeft className="icon" aria-hidden="true" />
             Back
@@ -561,7 +561,7 @@ export function TeacherFormPage() {
         <div className="form-actions form-actions-sticky">
           <Link
             className="btn btn-secondary"
-            to={uuid ? `/teachers/${uuid}` : '/teachers'}
+            to={uuid ? `/teacher/${uuid}` : '/teachers'}
           >
             Cancel
           </Link>

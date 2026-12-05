@@ -11,6 +11,7 @@ import {
 } from '@cqms/db'
 import type { Env } from '../types'
 import { adjustLessonCredit } from './credits'
+import { modelUuid } from '@cqms/shared'
 
 export const CORRECTION_STATUSES = ['pending', 'approved', 'rejected'] as const
 export type CorrectionStatus = (typeof CORRECTION_STATUSES)[number]
@@ -223,7 +224,7 @@ export async function createCorrection(
   if (pending) return { error: 'CORRECTION_PENDING' as const }
 
   const now = new Date().toISOString()
-  const uuid = crypto.randomUUID()
+  const uuid = modelUuid('lesson_corrections')
 
   await db.insert(lessonCorrections).values({
     uuid,

@@ -257,7 +257,7 @@ export function PaymentReconciliationPage() {
                           {row.invoiceUuid ? (
                             <Link
                               className="row-action"
-                              to={`/invoices/${row.invoiceUuid}`}
+                              to={`/invoice/${row.invoiceUuid}`}
                             >
                               Invoice
                             </Link>

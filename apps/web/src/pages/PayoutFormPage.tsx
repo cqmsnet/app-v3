@@ -99,14 +99,14 @@ export function PayoutFormPage() {
 
       if (editing && uuid) {
         await updatePayout(uuid, payload)
-        navigate(`/payouts/${uuid}`)
+        navigate(`/payout/${uuid}`)
       } else {
         const result = await createPayout({
           teacherUuid,
           periodMonth,
           ...payload,
         })
-        navigate(`/payouts/${result.payoutUuid}`)
+        navigate(`/payout/${result.payoutUuid}`)
       }
     } catch (requestError) {
       setError(
@@ -156,7 +156,7 @@ export function PayoutFormPage() {
         <div className="hero-actions">
           <Link
             className="btn btn-secondary"
-            to={editing && uuid ? `/payouts/${uuid}` : '/payouts'}
+            to={editing && uuid ? `/payout/${uuid}` : '/payouts'}
           >
             <ArrowLeft className="icon" aria-hidden="true" />
             Back
@@ -315,7 +315,7 @@ export function PayoutFormPage() {
         <div className="form-actions form-actions-sticky">
           <Link
             className="btn btn-secondary"
-            to={editing && uuid ? `/payouts/${uuid}` : '/payouts'}
+            to={editing && uuid ? `/payout/${uuid}` : '/payouts'}
           >
             Cancel
           </Link>

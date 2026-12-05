@@ -74,7 +74,7 @@ export function LessonDetailPage() {
     return (
       <section className="card card-pad">
         <p className="form-error">{error ?? 'Pelajaran tidak ditemui.'}</p>
-        <Link className="btn btn-secondary" to="/lesson-history">
+        <Link className="btn btn-secondary" to="/lessons/history">
           <ArrowLeft className="icon" aria-hidden="true" />
           Back to lesson history
         </Link>
@@ -96,13 +96,13 @@ export function LessonDetailPage() {
           </p>
         </div>
         <div className="hero-actions">
-          <Link className="btn btn-secondary" to="/lesson-history">
+          <Link className="btn btn-secondary" to="/lessons/history">
             <ArrowLeft className="icon" aria-hidden="true" />
             Back to history
           </Link>
           <Link
             className="btn btn-primary"
-            to={`/lesson-score?classUuid=${lesson.classUuid}&date=${lesson.date}`}
+            to={`/lesson/score?classUuid=${lesson.classUuid}&date=${lesson.date}`}
           >
             <Edit3 className="icon" aria-hidden="true" />
             Edit score
@@ -231,7 +231,7 @@ export function LessonDetailPage() {
             <div className="summary-row">
               <span>Class</span>
               <strong>
-                <Link to={`/classes/${lesson.classUuid}`}>View class</Link>
+                <Link to={`/class/${lesson.classUuid}`}>View class</Link>
               </strong>
             </div>
           </div>

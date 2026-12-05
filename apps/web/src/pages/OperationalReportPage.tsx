@@ -319,7 +319,7 @@ export function OperationalReportPage() {
                         <td>
                           <Link
                             className="row-action"
-                            to={`/classes/${row.classUuid}`}
+                            to={`/class/${row.classUuid}`}
                           >
                             View class
                           </Link>

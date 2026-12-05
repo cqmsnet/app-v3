@@ -11,6 +11,7 @@ import {
 } from '@cqms/db'
 import type { Env } from '../types'
 import { queueCancellationNotification } from './notifications'
+import { modelUuid } from '@cqms/shared'
 
 export const CANCELLATION_STATUSES = [
   'pending',
@@ -256,7 +257,7 @@ export async function createCancellation(
   if (existing) return { error: 'CANCELLATION_EXISTS' as const }
 
   const now = new Date().toISOString()
-  const uuid = crypto.randomUUID()
+  const uuid = modelUuid('class_cancellations')
   const status: CancellationStatus = input.newDate ? 'rescheduled' : 'pending'
 
   await db.insert(classCancellations).values({

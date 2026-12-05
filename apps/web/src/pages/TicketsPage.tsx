@@ -279,7 +279,7 @@ export function TicketsPage() {
                     <td>
                       <Link
                         className="row-action"
-                        to={`/help/${row.uuid}`}
+                        to={`/ticket/${row.uuid}`}
                       >
                         View
                       </Link>

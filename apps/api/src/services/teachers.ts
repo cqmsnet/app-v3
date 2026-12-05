@@ -27,6 +27,7 @@ import {
 } from '@cqms/db'
 import { randomToken, sha256Hex } from '../lib/crypto'
 import type { Env } from '../types'
+import { modelUuid } from '@cqms/shared'
 
 export const TEACHER_TYPES = ['teacher', 'supervisor'] as const
 export const TEACHER_STATUSES = [
@@ -367,8 +368,8 @@ async function ensureTeacherRole(env: Env) {
 export async function createTeacher(env: Env, input: TeacherInput, actorId: number) {
   const db = createDb(env.DB)
   const now = new Date().toISOString()
-  const teacherUuid = crypto.randomUUID()
-  const userUuid = crypto.randomUUID()
+  const teacherUuid = modelUuid('teachers')
+  const userUuid = modelUuid('users')
 
   const existingCode = await db
     .select({ id: teachers.id })

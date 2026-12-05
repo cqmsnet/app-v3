@@ -17,6 +17,7 @@ import {
   users,
 } from '@cqms/db'
 import type { Env } from '../types'
+import { modelUuid } from '@cqms/shared'
 
 export const NOTIFICATION_STATUSES = [
   'pending',
@@ -240,7 +241,7 @@ export async function queueNotification(
 
   const body = renderTemplate(template.body, input.variables)
   const now = new Date().toISOString()
-  const uuid = crypto.randomUUID()
+  const uuid = modelUuid('notifications')
 
   await db.insert(notifications).values({
     uuid,
@@ -677,7 +678,7 @@ export async function sendBroadcast(
   const db = createDb(env.DB)
   const templateKey = input.templateKey || 'broadcast.announcement'
   const recipients = await broadcastRecipients(env, input.audience)
-  const uuid = crypto.randomUUID()
+  const uuid = modelUuid('broadcasts')
   const now = new Date().toISOString()
   const body = renderTemplate(
     (

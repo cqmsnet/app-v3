@@ -11,42 +11,59 @@ CQMS v3 uses browser history routing.
 
 - Patterns: `/{segment1}` and `/{segment1}/{segment2}`
 - No hashbang (`#!`) routes.
+- No `/app` or other application prefix.
 - No query-string-based page routing for primary navigation.
 - Cloudflare Pages must serve `index.html` for unknown non-API paths.
+- Collection/list routes are plural.
+- Detail, edit, create and form routes are singular and use the record UUID.
 
 Examples:
 
 ```text
 /                        Dashboard
 /students                Student list
-/students/ST-000123      Student detail
+/student/new             New student form
+/student/:uuid           Student detail
+/student/:uuid/edit      Edit student form
 /teachers                Teacher list
-/teachers/T-000012       Teacher detail
+/teacher/:uuid           Teacher detail
 /classes                 Class list
+/class/:uuid             Class detail
 /lessons                 Lesson list
+/lesson/:uuid            Lesson detail
+/lesson/score            Lesson score form
+/lesson/cancel           Cancellation form
+/lessons/history         Lesson history
 /invoices                Invoice list
-/invoices/2026-12        Monthly invoice view
+/invoice/:uuid           Invoice detail
 /payments                Payment list
 /payments/reconciliation Payment reconciliation
 /receipts                Receipt list
+/receipt/:uuid           Receipt detail
 /payouts                 Manual payout list
+/payout/new              New payout form
+/payout/:uuid            Payout detail
+/payout/:uuid/edit       Edit payout form
 /payouts/reports         Payout reports
 /my-payouts              Teacher payout self-view
 /notifications           Notification delivery log
 /notifications/templates Notification templates
 /notifications/broadcasts Broadcasts and consent
 /packages                Package management
+/package/new             New package form
 /credits                 Student credit account
 /credits/reconciliation  Monthly credit reconciliation
 /reports                 People and class reports
 /reports/operations      Operational report
 /reports/operations-health Operations health
 /reports/finance         Finance report
-/help                    Help desk tickets
-/lesson-history          Lesson history
+/tickets                 Help desk tickets
+/ticket/:uuid            Ticket detail
 /corrections             Lesson correction review
-/admin/users             User and access management
+/users                   User and access management
 ```
+
+API routes are unaffected and remain under `/api/v1`.
 
 Deep links must work on refresh and when opened directly.
 

@@ -13,6 +13,7 @@ import {
 } from '@cqms/db'
 import type { Env } from '../types'
 import { queueInvoiceIssuedNotification } from './notifications'
+import { modelUuid } from '@cqms/shared'
 
 export interface InvoiceListFilters {
   periodMonth?: string
@@ -331,7 +332,7 @@ export async function generateInvoices(
     }
 
     const carryforwardCredit = Math.max(0, carryMap.get(student.id) ?? 0)
-    const uuid = crypto.randomUUID()
+    const uuid = modelUuid('invoices')
     const status = pkg.priceSen === 0 ? 'paid' : 'unpaid'
 
     await db.insert(invoices).values({

@@ -16,6 +16,7 @@ import {
 import type { Env } from '../types'
 import { adjustLessonCredit } from './credits'
 import { queueLessonScoredNotification } from './notifications'
+import { modelUuid } from '@cqms/shared'
 
 export const LESSON_GRADES = ['A', 'B', 'C'] as const
 export type LessonGrade = (typeof LESSON_GRADES)[number]
@@ -847,7 +848,7 @@ export async function createLesson(
   if (existing) return { error: 'LESSON_EXISTS' as const }
 
   const now = new Date().toISOString()
-  const uuid = crypto.randomUUID()
+  const uuid = modelUuid('lessons')
   const creditHour = input.creditHour ?? input.credit / 2
 
   await db.insert(lessons).values({

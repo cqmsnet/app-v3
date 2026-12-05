@@ -224,7 +224,7 @@ export function PaymentsPage() {
                         {row.invoiceUuid ? (
                           <Link
                             className="row-action"
-                            to={`/invoices/${row.invoiceUuid}`}
+                            to={`/invoice/${row.invoiceUuid}`}
                           >
                             Invoice
                           </Link>
@@ -242,7 +242,7 @@ export function PaymentsPage() {
                         {row.receiptUuid ? (
                           <Link
                             className="row-action"
-                            to={`/receipts/${row.receiptUuid}`}
+                            to={`/receipt/${row.receiptUuid}`}
                           >
                             <ReceiptText className="icon" aria-hidden="true" />
                             Receipt

@@ -80,7 +80,7 @@ export function ClassesPage() {
           <p>Urus kelas aktif, pindah guru dan tamatkan kelas.</p>
         </div>
         <div className="hero-actions">
-          <Link className="btn btn-primary" to="/classes/new">
+          <Link className="btn btn-primary" to="/class/new">
             <Plus className="icon" aria-hidden="true" />
             Add class
           </Link>
@@ -228,7 +228,7 @@ export function ClassesPage() {
                     <td>
                       <Link
                         className="row-action"
-                        to={`/classes/${row.uuid}`}
+                        to={`/class/${row.uuid}`}
                       >
                         View <span aria-hidden="true">→</span>
                       </Link>

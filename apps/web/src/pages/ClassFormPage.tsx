@@ -61,7 +61,7 @@ export function ClassFormPage() {
 
     try {
       const result = await createClass(payload)
-      navigate(`/classes/${result.classUuid}`)
+      navigate(`/class/${result.classUuid}`)
     } catch (requestError) {
       setError(
         requestError instanceof Error

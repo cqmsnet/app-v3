@@ -85,7 +85,7 @@ export function TeachersPage() {
           <p>Urus profil guru, status, terma dan jadual pengajaran.</p>
         </div>
         <div className="hero-actions">
-          <Link className="btn btn-primary" to="/teachers/new">
+          <Link className="btn btn-primary" to="/teacher/new">
             <Plus className="icon" aria-hidden="true" />
             Add teacher
           </Link>
@@ -239,7 +239,7 @@ export function TeachersPage() {
                       <td>
                         <Link
                           className="row-action"
-                          to={`/teachers/${teacher.uuid}`}
+                          to={`/teacher/${teacher.uuid}`}
                         >
                           View <span aria-hidden="true">→</span>
                         </Link>

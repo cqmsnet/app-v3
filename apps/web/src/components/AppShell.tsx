@@ -45,9 +45,9 @@ const navSections = [
       { label: 'Teachers', to: '/teachers', icon: UserCheck },
       { label: 'Classes', to: '/classes', icon: Calendar },
       { label: 'Lessons', to: '/lessons', icon: BookOpen },
-      { label: 'Lesson history', to: '/lesson-history', icon: History },
+      { label: 'Lesson history', to: '/lessons/history', icon: History },
       { label: 'Corrections', to: '/corrections', icon: ClipboardCheck },
-      { label: 'Lesson score', to: '/lesson-score', icon: FileText },
+      { label: 'Lesson score', to: '/lesson/score', icon: FileText },
     ],
   },
   {
@@ -105,7 +105,7 @@ const navSections = [
       },
       { label: 'Users & access', to: '/users', icon: ShieldCheck },
       { label: 'Settings', to: '/settings', icon: Settings },
-      { label: 'Help desk', to: '/help', icon: HelpCircle },
+      { label: 'Help desk', to: '/tickets', icon: HelpCircle },
     ],
   },
 ] as const

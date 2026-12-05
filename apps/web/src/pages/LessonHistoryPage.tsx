@@ -304,7 +304,7 @@ export function LessonHistoryPage() {
                     <td>
                       <Link
                         className="row-action"
-                        to={`/lessons/${row.uuid}`}
+                        to={`/lesson/${row.uuid}`}
                       >
                         View <span aria-hidden="true">→</span>
                       </Link>

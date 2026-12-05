@@ -11,6 +11,7 @@ import {
 } from '@cqms/db'
 import type { Env } from '../types'
 import { queuePayoutPaidNotification } from './notifications'
+import { modelUuid } from '@cqms/shared'
 
 export const PAYOUT_STATUSES = [
   'draft',
@@ -210,7 +211,7 @@ export async function createPayout(
   if (existing) return { error: 'PAYOUT_EXISTS' as const }
 
   const now = new Date().toISOString()
-  const uuid = crypto.randomUUID()
+  const uuid = modelUuid('payouts')
 
   await db.insert(payouts).values({
     uuid,

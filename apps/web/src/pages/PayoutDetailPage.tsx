@@ -144,7 +144,7 @@ export function PayoutDetailPage() {
           {payout.status === 'draft' ? (
             <Link
               className="btn btn-secondary"
-              to={`/payouts/${payout.uuid}/edit`}
+              to={`/payout/${payout.uuid}/edit`}
             >
               Edit payout
             </Link>

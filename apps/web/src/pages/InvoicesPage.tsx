@@ -298,7 +298,7 @@ export function InvoicesPage() {
                     <td>
                       <Link
                         className="row-action"
-                        to={`/invoices/${row.uuid}`}
+                        to={`/invoice/${row.uuid}`}
                       >
                         View <span aria-hidden="true">→</span>
                       </Link>

@@ -160,7 +160,7 @@ export function LessonScorePage() {
   const openForm = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!selectedClass) return
-    navigate(`/lesson-score?classUuid=${selectedClass}&date=${selectedDate}`)
+    navigate(`/lesson/score?classUuid=${selectedClass}&date=${selectedDate}`)
   }
 
   const buildPayload = (): LessonFormInput | null => {
@@ -369,7 +369,7 @@ export function LessonScorePage() {
             <ArrowLeft className="icon" aria-hidden="true" />
             Back to lessons
           </Link>
-          <Link className="btn btn-secondary" to="/lesson-score">
+          <Link className="btn btn-secondary" to="/lesson/score">
             Choose another class
           </Link>
         </div>
@@ -398,7 +398,7 @@ export function LessonScorePage() {
           </Link>
           <Link
             className="btn btn-secondary"
-            to={`/lessons/cancel?classUuid=${classUuid}&date=${date}`}
+            to={`/lesson/cancel?classUuid=${classUuid}&date=${date}`}
           >
             <CalendarX2 className="icon" aria-hidden="true" />
             Cancel class
@@ -513,7 +513,7 @@ export function LessonScorePage() {
                     const next = event.target.value
                     if (!next) return
                     navigate(
-                      `/lesson-score?classUuid=${classUuid}&date=${next}`,
+                      `/lesson/score?classUuid=${classUuid}&date=${next}`,
                     )
                   }}
                 />

@@ -249,7 +249,7 @@ export function ClassDetailPage() {
                       startedAt: transferDate,
                       remarks: transferRemarks || null,
                     })
-                    navigate(`/classes/${result.classUuid}`)
+                    navigate(`/class/${result.classUuid}`)
                   } catch (requestError) {
                     setError(
                       requestError instanceof Error
@@ -384,7 +384,7 @@ export function ClassDetailPage() {
           </div>
           <Link
             className="btn btn-secondary btn-sm"
-            to={`/teachers/${detail.teacherUuid}/schedule`}
+            to={`/teacher/${detail.teacherUuid}/schedule`}
           >
             Manage schedule
           </Link>

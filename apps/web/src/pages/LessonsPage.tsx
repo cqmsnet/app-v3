@@ -108,7 +108,7 @@ export function LessonsPage() {
           </p>
         </div>
         <div className="hero-actions">
-          <Link className="btn btn-secondary" to="/lesson-history">
+          <Link className="btn btn-secondary" to="/lessons/history">
             <History className="icon" aria-hidden="true" />
             Lesson history
           </Link>
@@ -313,14 +313,14 @@ export function LessonsPage() {
                           {row.lessonUuid ? (
                             <Link
                               className="row-action"
-                              to={`/lesson-score?classUuid=${row.classUuid}&date=${data.date}`}
+                              to={`/lesson/score?classUuid=${row.classUuid}&date=${data.date}`}
                             >
                               Edit score <span aria-hidden="true">→</span>
                             </Link>
                           ) : !row.cancellationUuid || row.isRescheduled ? (
                             <Link
                               className="row-action"
-                              to={`/lesson-score?classUuid=${row.classUuid}&date=${data.date}`}
+                              to={`/lesson/score?classUuid=${row.classUuid}&date=${data.date}`}
                             >
                               Score <span aria-hidden="true">→</span>
                             </Link>
@@ -329,14 +329,14 @@ export function LessonsPage() {
                           {row.cancellationUuid ? (
                             <Link
                               className="row-action"
-                              to={`/lessons/cancel?cancellationUuid=${row.cancellationUuid}`}
+                              to={`/lesson/cancel?cancellationUuid=${row.cancellationUuid}`}
                             >
                               View cancellation
                             </Link>
                           ) : (
                             <Link
                               className="row-action"
-                              to={`/lessons/cancel?classUuid=${row.classUuid}&date=${data.date}`}
+                              to={`/lesson/cancel?classUuid=${row.classUuid}&date=${data.date}`}
                             >
                               Cancel
                             </Link>
@@ -344,7 +344,7 @@ export function LessonsPage() {
 
                           <Link
                             className="row-action"
-                            to={`/classes/${row.classUuid}`}
+                            to={`/class/${row.classUuid}`}
                           >
                             View class
                           </Link>

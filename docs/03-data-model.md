@@ -15,14 +15,42 @@
 | Time | UTC ISO 8601 text. Display in `Asia/Kuala_Lumpur`. |
 | Date | `YYYY-MM-DD` text. |
 | Month | `YYYY-MM` text. |
-| Internal ID | Integer primary key for joins. |
-| Public ID | UUID for URLs and external references. |
-| Soft delete | `deleted_at` only for master data. |
-| Transaction rows | Never deleted; use `voided_at` or a status. |
-| Audit | `created_by`, `created_at`, `updated_by`, `updated_at`. |
-| Legacy trace | `legacy_id` on migrated tables. |
-| Archive | `period_month` on transactional tables. |
-| Concurrency | `version` integer for optimistic locking where needed. |
+| Internal ID | `id` integer primary key autoincrement, always first. |
+| Public ID | `uuid`, always last, unique. Existing rows keep legacy UUIDs; new rows use `{prefix}-{uuidv7}`. |
+| Model prefix | Three characters: `usr`, `app`, `stu`, `tch`, `cls`, `les`, `inv`, `pay`, `rcp`, `pot`, `tkt`, etc. |
+| Data column | `data` JSON object for every non-indexed field. |
+| Indexed columns | Only fields used by search, filter, joins or reports stay as columns. |
+| Soft delete | `deleted_at` on every table. No hard deletes. |
+| Timestamps | `created_at` and `updated_at` live inside `data` unless indexed. |
+| Foreign keys | Explicit FK columns stay; no cascade update or delete. |
+| Join tables | Use `id` as the primary key; no composite primary-key constraint. |
+| Legacy trace | `legacy_id` inside `data` unless indexed. |
+| Archive | `period_month` stays a column where reports filter by month. |
+| Concurrency | `version` inside `data` unless used for conditional updates. |
+
+### Model table shape
+
+```text
+id              integer primary key autoincrement
+<indexed columns and FK columns>
+data            JSON text, default '{}'
+deleted_at
+uuid            text unique, always last
+```
+
+`data` is the default home for descriptive, free-text, provider payload and
+rarely queried fields. Promote a field to a real column only when the UI, report
+or query needs to index/filter it.
+
+UUIDs use UUIDv7:
+
+```text
+usr-0190f2c4-...
+app-0190f2c4-...
+stu-0190f2c4-...
+```
+
+No foreign key may use `ON UPDATE CASCADE` or `ON DELETE CASCADE`.
 
 ---
 

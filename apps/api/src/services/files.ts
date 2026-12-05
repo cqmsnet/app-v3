@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm'
 import { createDb, files } from '@cqms/db'
 import type { Env } from '../types'
+import { modelUuid } from '@cqms/shared'
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024
 const ALLOWED_MIME = new Set([
@@ -53,7 +54,7 @@ export async function uploadFile(
   }
 
   const db = createDb(env.DB)
-  const uuid = crypto.randomUUID()
+  const uuid = modelUuid('files')
   const now = new Date()
   const month = now.toISOString().slice(0, 7)
   const extension = extensionFor(file.name, file.type)

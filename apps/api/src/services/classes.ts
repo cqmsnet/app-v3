@@ -11,6 +11,7 @@ import {
   users,
 } from '@cqms/db'
 import type { Env } from '../types'
+import { modelUuid } from '@cqms/shared'
 
 export const CLASS_STATUSES = [
   'active',
@@ -311,7 +312,7 @@ export async function createClass(
   if (activeClass) return { error: 'ACTIVE_CLASS_EXISTS' as const }
 
   const now = new Date().toISOString()
-  const uuid = crypto.randomUUID()
+  const uuid = modelUuid('classes')
 
   await db.insert(classes).values({
     uuid,
@@ -365,7 +366,7 @@ export async function transferClass(
 
   const now = new Date().toISOString()
   const startedAt = input.startedAt ?? now.slice(0, 10)
-  const newUuid = crypto.randomUUID()
+  const newUuid = modelUuid('classes')
 
   await db
     .update(classes)

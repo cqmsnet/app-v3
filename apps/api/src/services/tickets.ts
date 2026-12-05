@@ -7,6 +7,7 @@ import {
   users,
 } from '@cqms/db'
 import type { Env } from '../types'
+import { modelUuid } from '@cqms/shared'
 
 export const TICKET_STATUSES = [
   'open',
@@ -171,7 +172,7 @@ export async function createTicket(
   const db = createDb(env.DB)
   const now = new Date().toISOString()
   const openDate = now.slice(0, 10)
-  const uuid = crypto.randomUUID()
+  const uuid = modelUuid('tickets')
 
   await db.insert(tickets).values({
     uuid,
@@ -262,7 +263,7 @@ export async function addTicketMessage(
   if (!ticket) return { error: 'NOT_FOUND' as const }
 
   await db.insert(ticketMessages).values({
-    uuid: crypto.randomUUID(),
+    uuid: modelUuid('ticket_messages'),
     ticketId: ticket.id,
     userId: actorId,
     message: input.message,

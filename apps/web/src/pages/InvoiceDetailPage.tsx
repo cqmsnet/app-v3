@@ -201,7 +201,7 @@ export function InvoiceDetailPage() {
           </Link>
           <Link
             className="btn btn-secondary"
-            to={`/students/${invoice.studentUuid}`}
+            to={`/student/${invoice.studentUuid}`}
           >
             View student
           </Link>
@@ -578,7 +578,7 @@ export function InvoiceDetailPage() {
                           {payment.receiptUuid ? (
                             <Link
                               className="row-action"
-                              to={`/receipts/${payment.receiptUuid}`}
+                              to={`/receipt/${payment.receiptUuid}`}
                             >
                               <ReceiptText
                                 className="icon"

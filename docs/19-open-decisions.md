@@ -47,6 +47,12 @@ silently choose an option in code. Record it here first.
 | S-24 | iOS uses first-party token endpoint now; OAuth 2.1 + PKCE later if needed | 2026-12-02 |
 | S-25 | PBKDF2-HMAC-SHA-256, 100k iterations (Workers maximum), 16-byte salt, 32-byte key | 2026-12-04 |
 | S-26 | Legacy bcrypt hashes are verified once on login, then rehashed with PBKDF2 | 2026-12-02 |
+| S-27 | SPA list routes are plural; detail/edit/form routes are singular | 2026-12-05 |
+| S-28 | New public IDs use `{3-char model prefix}-{uuidv7}`; existing UUIDs are retained | 2026-12-05 |
+| S-29 | Model tables use `id`, indexed/FK columns, `data` JSON, `deleted_at`, `uuid` last | 2026-12-05 |
+| S-30 | Soft delete applies to every table; no hard deletes | 2026-12-05 |
+| S-31 | Controlled table rebuilds are allowed for the schema convention, with backup and validation | 2026-12-05 |
+| S-32 | Migration engine changes must be non-destructive unless a migration is explicitly approved for rebuild | 2026-12-05 |
 
 ---
 

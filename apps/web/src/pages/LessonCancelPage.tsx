@@ -125,7 +125,7 @@ export function LessonCancelPage() {
   const openForm = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!selectedClass) return
-    navigate(`/lessons/cancel?classUuid=${selectedClass}&date=${selectedDate}`)
+    navigate(`/lesson/cancel?classUuid=${selectedClass}&date=${selectedDate}`)
   }
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {

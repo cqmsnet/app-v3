@@ -467,7 +467,7 @@ export function ReportsPage() {
                     <td>
                       <Link
                         className="row-action"
-                        to={`/classes/${row.uuid}`}
+                        to={`/class/${row.uuid}`}
                       >
                         View <span aria-hidden="true">→</span>
                       </Link>

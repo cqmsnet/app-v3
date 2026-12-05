@@ -79,7 +79,7 @@ export function PayoutsPage() {
             <BarChart3 className="icon" aria-hidden="true" />
             Payout reports
           </Link>
-          <Link className="btn btn-primary" to="/payouts/new">
+          <Link className="btn btn-primary" to="/payout/new">
             <Plus className="icon" aria-hidden="true" />
             Add payout
           </Link>
@@ -231,14 +231,14 @@ export function PayoutsPage() {
                       <div className="row-actions">
                         <Link
                           className="row-action"
-                          to={`/payouts/${row.uuid}`}
+                          to={`/payout/${row.uuid}`}
                         >
                           View
                         </Link>
                         {row.status === 'draft' ? (
                           <Link
                             className="row-action"
-                            to={`/payouts/${row.uuid}/edit`}
+                            to={`/payout/${row.uuid}/edit`}
                           >
                             Edit
                           </Link>

@@ -9,6 +9,7 @@ import {
   users,
 } from '@cqms/db'
 import type { Env } from '../types'
+import { modelUuid } from '@cqms/shared'
 
 export const DAYS = [
   'monday',
@@ -153,7 +154,7 @@ export async function assignClassSchedule(
   if (studentBooking) return { error: 'STUDENT_SLOT_TAKEN' as const }
 
   const now = new Date().toISOString()
-  const scheduleUuid = crypto.randomUUID()
+  const scheduleUuid = modelUuid('class_schedules')
   const endTime = minutesToTime(
     timeToMinutes(input.startTime) + SLOT_MINUTES,
   )

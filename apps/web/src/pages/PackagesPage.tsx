@@ -46,7 +46,7 @@ export function PackagesPage() {
           <p>Urus pakej, harga dan kredit yang diberi kepada pelajar.</p>
         </div>
         <div className="hero-actions">
-          <Link className="btn btn-primary" to="/packages/new">
+          <Link className="btn btn-primary" to="/package/new">
             <Plus className="icon" aria-hidden="true" />
             Add package
           </Link>
@@ -189,7 +189,7 @@ export function PackagesPage() {
                     <td>
                       <Link
                         className="row-action"
-                        to={`/packages/${encodeURIComponent(row.code)}/edit`}
+                        to={`/package/${encodeURIComponent(row.code)}/edit`}
                       >
                         Edit
                       </Link>

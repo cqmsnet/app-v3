@@ -8,6 +8,7 @@ import {
   users,
 } from '@cqms/db'
 import type { Env } from '../types'
+import { modelUuid } from '@cqms/shared'
 
 export interface ReceiptListFilters {
   periodMonth?: string
@@ -50,7 +51,7 @@ export async function createReceiptForPayment(
   if (existing) return { receipt: existing, created: false as const }
 
   const now = new Date().toISOString()
-  const uuid = crypto.randomUUID()
+  const uuid = modelUuid('receipts')
   const receiptNumber = await nextReceiptNumber(env, input.periodMonth)
 
   await db.insert(receipts).values({

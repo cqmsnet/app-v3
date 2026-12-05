@@ -1,3 +1,5 @@
+export * from './uuid'
+
 export const APP = {
   name: 'CQMS',
   fullName: 'Class Quality Management System',

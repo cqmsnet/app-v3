@@ -159,10 +159,10 @@ export function StudentFormPage() {
     try {
       if (uuid) {
         await updateStudent(uuid, payload)
-        navigate(`/students/${uuid}`)
+        navigate(`/student/${uuid}`)
       } else {
         const result = await createStudent(payload)
-        navigate(`/students/${result.studentUuid}`)
+        navigate(`/student/${result.studentUuid}`)
       }
     } catch (requestError) {
       setError(
@@ -198,7 +198,7 @@ export function StudentFormPage() {
         <div className="hero-actions">
           <Link
             className="btn btn-secondary"
-            to={uuid ? `/students/${uuid}` : '/students'}
+            to={uuid ? `/student/${uuid}` : '/students'}
           >
             <ArrowLeft className="icon" aria-hidden="true" />
             Back
@@ -472,7 +472,7 @@ export function StudentFormPage() {
         <div className="form-actions form-actions-sticky">
           <Link
             className="btn btn-secondary"
-            to={uuid ? `/students/${uuid}` : '/students'}
+            to={uuid ? `/student/${uuid}` : '/students'}
           >
             Cancel
           </Link>

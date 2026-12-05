@@ -219,7 +219,7 @@ export function PayoutReportPage() {
                         <td>
                           <Link
                             className="row-action"
-                            to={`/payouts/${row.uuid}`}
+                            to={`/payout/${row.uuid}`}
                           >
                             View
                           </Link>

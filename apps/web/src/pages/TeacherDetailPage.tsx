@@ -148,14 +148,14 @@ export function TeacherDetailPage() {
         <div className="hero-actions">
           <Link
             className="btn btn-secondary"
-            to={`/teachers/${teacher.uuid}/schedule`}
+            to={`/teacher/${teacher.uuid}/schedule`}
           >
             <CalendarDays className="icon" aria-hidden="true" />
             Schedule
           </Link>
           <Link
             className="btn btn-secondary"
-            to={`/teachers/${teacher.uuid}/edit`}
+            to={`/teacher/${teacher.uuid}/edit`}
           >
             <Pencil className="icon" aria-hidden="true" />
             Edit
@@ -345,7 +345,7 @@ export function TeacherDetailPage() {
                       <td>
                         <Link
                           className="row-action"
-                          to={`/students/${student.uuid}`}
+                          to={`/student/${student.uuid}`}
                         >
                           View →
                         </Link>
@@ -368,7 +368,7 @@ export function TeacherDetailPage() {
                 </div>
                 <Link
                   className="btn btn-secondary btn-sm"
-                  to={`/teachers/${teacher.uuid}/schedule`}
+                  to={`/teacher/${teacher.uuid}/schedule`}
                 >
                   Open schedule
                 </Link>

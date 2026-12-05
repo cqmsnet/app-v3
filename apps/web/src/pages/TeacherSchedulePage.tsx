@@ -236,7 +236,7 @@ export function TeacherSchedulePage() {
           </p>
         </div>
         <div className="hero-actions">
-          <Link className="btn btn-secondary" to={`/teachers/${teacher.uuid}`}>
+          <Link className="btn btn-secondary" to={`/teacher/${teacher.uuid}`}>
             <ArrowLeft className="icon" aria-hidden="true" />
             Back to teacher
           </Link>
@@ -297,7 +297,7 @@ export function TeacherSchedulePage() {
             <div className="schedule-action-buttons">
               <Link
                 className="btn btn-secondary"
-                to={`/classes/${selectedClass.classUuid}`}
+                to={`/class/${selectedClass.classUuid}`}
               >
                 View class
               </Link>

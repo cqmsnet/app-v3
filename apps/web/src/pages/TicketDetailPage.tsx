@@ -110,7 +110,7 @@ export function TicketDetailPage() {
     return (
       <section className="card card-pad">
         <p className="form-error">{error ?? 'Tiket tidak ditemui.'}</p>
-        <Link className="btn btn-secondary" to="/help">
+        <Link className="btn btn-secondary" to="/tickets">
           <ArrowLeft className="icon" aria-hidden="true" />
           Back to help desk
         </Link>
@@ -130,7 +130,7 @@ export function TicketDetailPage() {
           </p>
         </div>
         <div className="hero-actions">
-          <Link className="btn btn-secondary" to="/help">
+          <Link className="btn btn-secondary" to="/tickets">
             <ArrowLeft className="icon" aria-hidden="true" />
             Back to help desk
           </Link>

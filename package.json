@@ -15,6 +15,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "db:generate": "npm run db:generate --workspace @cqms/db",
+    "db:check": "node scripts/check-migrations.mjs",
     "db:reset:local": "node scripts/reset-local-db.mjs",
     "db:migrate:local": "npm run db:migrate:local --workspace @cqms/db",
     "db:migrate:staging": "npm run db:migrate:staging --workspace @cqms/db",
