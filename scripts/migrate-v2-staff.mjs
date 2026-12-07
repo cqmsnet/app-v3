@@ -83,10 +83,17 @@ function runD1(query) {
   return JSON.parse(output)[0]?.results ?? []
 }
 
-const existingEmails = new Set(
-  runD1('SELECT LOWER(email) AS email FROM users WHERE email IS NOT NULL').map(
-    (row) => String(row.email),
-  ),
+const existingByEmail = new Map(
+  runD1(
+    'SELECT id, legacy_id, LOWER(email) AS email, LENGTH(password_hash) AS hash_len FROM users WHERE email IS NOT NULL',
+  ).map((row) => [
+    String(row.email),
+    {
+      id: Number(row.id),
+      legacyId: row.legacy_id === null ? null : Number(row.legacy_id),
+      hashLen: Number(row.hash_len ?? 0),
+    },
+  ]),
 )
 
 const now = new Date().toISOString()
@@ -124,8 +131,33 @@ VALUES ('super_admin', 'Super Admin', 'Full administrative access', ${quote(now)
 for (const row of staffRows) {
   const userId = Number(row.user_id)
   const email = emailValue(row.email)
-  const uniqueEmail =
-    email && !seenEmails.has(email) && !existingEmails.has(email) ? email : null
+  const passwordHash = String(row.password ?? '').startsWith('$2')
+    ? row.password
+    : null
+
+  let uniqueEmail = null
+  if (email && !seenEmails.has(email)) {
+    const existing = existingByEmail.get(email)
+
+    if (!existing || existing.legacyId === userId) {
+      uniqueEmail = email
+    } else if (existing.hashLen === 0 && passwordHash) {
+      // Prefer the account that can actually log in when v2 shared an email
+      // between staff and a teacher/student without a password.
+      sql.push(`
+UPDATE users
+SET email = NULL,
+    data = json_set(
+      CASE WHEN json_valid(data) THEN data ELSE '{}' END,
+      '$.alternateEmail',
+      ${quote(email)}
+    )
+WHERE id = ${existing.id};
+`)
+      existingByEmail.delete(email)
+      uniqueEmail = email
+    }
+  }
   if (uniqueEmail) seenEmails.add(uniqueEmail)
 
   const rawPhone = String(row.phone ?? '').trim()
@@ -137,9 +169,6 @@ for (const row of staffRows) {
   const displayName = row.fullname || row.username || `Staff ${userId}`
   const userStatus =
     row.user_status === 'banned' ? 'suspended' : 'active'
-  const passwordHash = String(row.password ?? '').startsWith('$2')
-    ? row.password
-    : null
 
   sql.push(`
 INSERT INTO users (
