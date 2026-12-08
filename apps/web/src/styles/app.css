@@ -1628,12 +1628,11 @@ button {
 
 .search-field .icon {
   position: absolute;
-  top: 50%;
+  bottom: calc((38px - 15px) / 2);
   left: 11px;
   width: 15px;
   height: 15px;
   color: var(--muted);
-  transform: translateY(-50%);
 }
 
 .search-field .input {
