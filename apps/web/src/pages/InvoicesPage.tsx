@@ -5,6 +5,7 @@ import {
   FilePlus2,
   RefreshCw,
   Search,
+  X,
 } from 'lucide-react'
 import {
   formatSen,
@@ -21,8 +22,20 @@ const statusBadge: Record<string, string> = {
   carried_forward: 'badge-neutral',
 }
 
+function currentMonth() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kuala_Lumpur',
+    year: 'numeric',
+    month: '2-digit',
+  })
+    .format(new Date())
+    .slice(0, 7)
+}
+
 export function InvoicesPage() {
   const [month, setMonth] = useState('')
+  const [generateOpen, setGenerateOpen] = useState(false)
+  const [generateMonth, setGenerateMonth] = useState(currentMonth())
   const [status, setStatus] = useState('')
   const [q, setQ] = useState('')
   const [page, setPage] = useState(1)
@@ -64,17 +77,27 @@ export function InvoicesPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [month, status, q, page])
 
+  useEffect(() => {
+    if (!generateOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setGenerateOpen(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [generateOpen])
+
   const generate = async () => {
     setGenerating(true)
     setError(null)
     setMessage(null)
     try {
-      const result = await generateInvoices({ periodMonth: month })
+      const result = await generateInvoices({ periodMonth: generateMonth })
       setMessage(
-        `Invois ${month}: ${result.generated} dijana, ${result.skippedExisting} sudah wujud, ${result.skippedNoPackage} tiada pakej. Jumlah ${formatSen(
+        `Invois ${generateMonth}: ${result.generated} dijana, ${result.skippedExisting} sudah wujud, ${result.skippedNoPackage} tiada pakej. Jumlah ${formatSen(
           result.totalAmountSen,
         )}.`,
       )
+      setGenerateOpen(false)
       await load()
     } catch (requestError) {
       setError(
@@ -95,6 +118,14 @@ export function InvoicesPage() {
           <p>Jana invois bulanan daripada pakej pelajar aktif.</p>
         </div>
         <div className="hero-actions">
+          <button
+            className="btn btn-primary"
+            type="button"
+            onClick={() => setGenerateOpen(true)}
+          >
+            <FilePlus2 className="icon" aria-hidden="true" />
+            Generate Invoice
+          </button>
           <Link className="btn btn-secondary" to="/packages">
             <Coins className="icon" aria-hidden="true" />
             Packages
@@ -118,58 +149,7 @@ export function InvoicesPage() {
         </p>
       ) : null}
 
-      <section className="card card-pad form-card">
-        <div className="card-header">
-          <div>
-            <h3 className="card-title">Monthly invoice generation</h3>
-            <p className="card-subtitle">
-              Jana invois untuk semua pelajar aktif. Pelajar yang sudah mempunyai
-              invois bulan ini akan dilangkau.
-            </p>
-          </div>
-          <FilePlus2 className="icon" aria-hidden="true" />
-        </div>
-        <div className="form-grid">
-          <div className="field">
-            <label htmlFor="invoice-generate-month">Month</label>
-            <input
-              className="input"
-              id="invoice-generate-month"
-              type="month"
-              value={month}
-              onChange={(event) => {
-                setMonth(event.target.value)
-                setPage(1)
-              }}
-            />
-          </div>
-          <div className="field" style={{ alignSelf: 'end' }}>
-            <button
-              className="btn btn-primary"
-              type="button"
-              disabled={generating || !month}
-              onClick={() => void generate()}
-            >
-              <FilePlus2 className="icon" aria-hidden="true" />
-              {generating ? 'Menjana…' : 'Generate invoices'}
-            </button>
-          </div>
-        </div>
-      </section>
-
       <section className="card table-card">
-        <div className="card-header">
-          <div>
-            <h3 className="card-title">Invoice list</h3>
-            <p className="card-subtitle">
-              {loading
-                ? 'Memuatkan…'
-                : `${data?.pagination.total ?? 0} invois ditemui`}
-            </p>
-          </div>
-          <span className="badge badge-neutral">{month || 'All months'}</span>
-        </div>
-
         <div className="filter-bar">
           <div className="filter-field search-field">
             <label htmlFor="invoice-search">Search</label>
@@ -307,6 +287,73 @@ export function InvoicesPage() {
           </div>
         ) : null}
       </section>
+
+      {generateOpen ? (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onMouseDown={() => setGenerateOpen(false)}
+        >
+          <div
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="generate-invoice-title"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <div className="modal-header">
+              <div>
+                <h3 className="modal-title" id="generate-invoice-title">
+                  Monthly invoice generation
+                </h3>
+                <p className="card-subtitle">
+                  Jana invois untuk semua pelajar aktif. Pelajar yang sudah
+                  mempunyai invois bulan ini akan dilangkau.
+                </p>
+              </div>
+              <button
+                className="modal-close"
+                type="button"
+                aria-label="Close"
+                onClick={() => setGenerateOpen(false)}
+              >
+                <X className="icon" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="modal-body">
+              <div className="field">
+                <label htmlFor="invoice-generate-month">Month</label>
+                <input
+                  className="input"
+                  id="invoice-generate-month"
+                  type="month"
+                  value={generateMonth}
+                  onChange={(event) => setGenerateMonth(event.target.value)}
+                />
+              </div>
+              {error ? <p className="form-error">{error}</p> : null}
+            </div>
+            <div className="modal-actions">
+              <button
+                className="btn btn-secondary"
+                type="button"
+                onClick={() => setGenerateOpen(false)}
+              >
+                Cancel
+              </button>
+              <button
+                className="btn btn-primary"
+                type="button"
+                disabled={generating || !generateMonth}
+                onClick={() => void generate()}
+              >
+                <FilePlus2 className="icon" aria-hidden="true" />
+                {generating ? 'Menjana…' : 'Generate invoices'}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </>
   )
 }
