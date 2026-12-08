@@ -25,7 +25,6 @@ export function PlaceholderPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">CQMS v3</span>
           <h2>{title}</h2>
           <p>Modul ini akan tersedia dalam fasa pembangunan seterusnya.</p>
         </div>

@@ -74,7 +74,6 @@ export function LessonHistoryPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Lessons</span>
           <h2>Lesson history</h2>
           <p>Semak rekod pelajaran, kehadiran, gred dan penggunaan kredit.</p>
         </div>
@@ -91,25 +90,6 @@ export function LessonHistoryPage() {
       </section>
 
       {error ? <p className="form-error">{error}</p> : null}
-
-      <section className="report-summary" aria-label="Lesson summary">
-        <div className="report-summary-item">
-          <span>Lessons</span>
-          <strong>{summary?.total ?? '—'}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Attended</span>
-          <strong>{summary?.attended ?? '—'}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Absent</span>
-          <strong>{summary?.absent ?? '—'}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Credit used</span>
-          <strong>{summary?.credit ?? '—'}</strong>
-        </div>
-      </section>
 
       <section className="card table-card">
         <div className="card-header">

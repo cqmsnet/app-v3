@@ -90,7 +90,6 @@ export function TicketsPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">System</span>
           <h2>Help desk</h2>
           <p>Rekod isu operasi, tugasan dan sejarah penyelesaian.</p>
         </div>

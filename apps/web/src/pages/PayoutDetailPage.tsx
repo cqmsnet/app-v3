@@ -129,7 +129,6 @@ export function PayoutDetailPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Finance</span>
           <h2>{payout.teacherName}</h2>
           <p>
             {payout.periodMonth} · {formatSen(payout.amountSen)} ·{' '}
@@ -158,25 +157,6 @@ export function PayoutDetailPage() {
           {message}
         </p>
       ) : null}
-
-      <section className="report-summary" aria-label="Payout summary">
-        <div className="report-summary-item">
-          <span>Amount</span>
-          <strong>{formatSen(payout.amountSen)}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Status</span>
-          <strong>{payout.status}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Proofs</span>
-          <strong>{payout.proofs.length}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Items</span>
-          <strong>{payout.items.length}</strong>
-        </div>
-      </section>
 
       <section className="grid-12">
         <article className="card card-pad span-7">

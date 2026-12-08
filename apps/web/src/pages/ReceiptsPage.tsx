@@ -50,7 +50,6 @@ export function ReceiptsPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Finance</span>
           <h2>Receipts</h2>
           <p>Resit rasmi bagi setiap bayaran yang berjaya.</p>
         </div>

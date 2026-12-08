@@ -26,7 +26,6 @@ export function LoginPage() {
           </Link>
 
           <div className="auth-copy">
-            <span className="eyebrow">Sistem Pengurusan Kualiti Kelas</span>
             <h1>
               Setiap kelas.
               <br />
@@ -69,7 +68,6 @@ export function LoginPage() {
 
         <section className="auth-panel">
           <div className="auth-card">
-            <span className="eyebrow">Selamat kembali</span>
             <h2>Masuk ke CQMS</h2>
             <p>Gunakan e-mel dan kata laluan anda untuk meneruskan.</p>
 

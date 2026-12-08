@@ -187,7 +187,6 @@ export function InvoiceDetailPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Finance</span>
           <h2>{invoice.studentName}</h2>
           <p>
             {invoice.periodMonth} · {invoice.packageCode} ·{' '}
@@ -214,25 +213,6 @@ export function InvoiceDetailPage() {
           {paymentMessage}
         </p>
       ) : null}
-
-      <section className="report-summary" aria-label="Invoice summary">
-        <div className="report-summary-item">
-          <span>Amount</span>
-          <strong>{formatSen(invoice.amountSen)}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Paid</span>
-          <strong>{formatSen(invoice.paidSen)}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Outstanding</span>
-          <strong>{formatSen(invoice.outstandingSen)}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Carry forward</span>
-          <strong>{invoice.carryforwardCredit}</strong>
-        </div>
-      </section>
 
       <section className="grid-12">
         <article className="card card-pad span-7">

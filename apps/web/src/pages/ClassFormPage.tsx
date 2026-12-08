@@ -85,7 +85,6 @@ export function ClassFormPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Classes</span>
           <h2>Add class</h2>
           <p>Tetapkan pelajar, guru dan modul untuk kelas aktif.</p>
         </div>

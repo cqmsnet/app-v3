@@ -88,7 +88,6 @@ export function LessonDetailPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Lessons</span>
           <h2>{lesson.studentName}</h2>
           <p>
             {lesson.date} · {lesson.teacherCode} ·{' '}

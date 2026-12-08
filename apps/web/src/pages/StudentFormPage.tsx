@@ -187,7 +187,6 @@ export function StudentFormPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Students</span>
           <h2>{isEdit ? 'Edit student' : 'Add student'}</h2>
           <p>
             {isEdit

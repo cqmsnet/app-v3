@@ -247,7 +247,6 @@ export function CreditsPage() {
       <>
         <section className="hero-row">
           <div>
-            <span className="eyebrow">Finance</span>
             <h2>Credits</h2>
             <p>Cari pelajar untuk melihat baki, ledger dan pelarasan kredit.</p>
           </div>
@@ -357,7 +356,6 @@ export function CreditsPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Finance</span>
           <h2>{account.student.name}</h2>
           <p>
             {account.student.mode.toUpperCase()} · {account.student.status} ·
@@ -385,25 +383,6 @@ export function CreditsPage() {
           {actionMessage}
         </p>
       ) : null}
-
-      <section className="report-summary" aria-label="Credit summary">
-        <div className="report-summary-item">
-          <span>Balance</span>
-          <strong>{account.balance}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Granted</span>
-          <strong>{granted}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Used</span>
-          <strong>{used}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Burned</span>
-          <strong>{burned}</strong>
-        </div>
-      </section>
 
       <section className="grid-12">
         <article className="card table-card span-8">

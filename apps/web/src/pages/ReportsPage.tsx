@@ -173,7 +173,6 @@ export function ReportsPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Reports</span>
           <h2>Reports</h2>
           <p>
             Ringkasan pelajar, guru, kelas dan liputan jadual untuk operasi
@@ -202,25 +201,6 @@ export function ReportsPage() {
       </section>
 
       {error ? <p className="form-error">{error}</p> : null}
-
-      <section className="report-summary" aria-label="Report summary">
-        <div className="report-summary-item">
-          <span>Active students</span>
-          <strong>{report.summary.activeStudents}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Active teachers</span>
-          <strong>{report.summary.activeTeachers}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Active classes</span>
-          <strong>{report.summary.activeClasses}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Booked slots</span>
-          <strong>{report.summary.activeSchedules}</strong>
-        </div>
-      </section>
 
       <section className="grid-12 dashboard-lower">
         <DistributionCard

@@ -80,7 +80,6 @@ export function TeachersPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Teachers</span>
           <h2>Teachers</h2>
           <p>Urus profil guru, status, terma dan jadual pengajaran.</p>
         </div>

@@ -197,7 +197,6 @@ export function LessonCancelPage() {
       <>
         <section className="hero-row">
           <div>
-            <span className="eyebrow">Lessons</span>
             <h2>Cancel class</h2>
             <p>Pilih kelas dan tarikh untuk merekod pembatalan atau jadual semula.</p>
           </div>
@@ -290,7 +289,6 @@ export function LessonCancelPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Lessons</span>
           <h2>Cancel class</h2>
           <p>
             {classInfo?.studentName ?? 'Kelas'} · {date}

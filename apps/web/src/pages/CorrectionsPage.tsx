@@ -100,7 +100,6 @@ export function CorrectionsPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Lessons</span>
           <h2>Corrections</h2>
           <p>Semak dan putuskan permohonan pembetulan skor pelajaran.</p>
         </div>

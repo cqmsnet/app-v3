@@ -70,7 +70,6 @@ export function PayoutsPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Finance</span>
           <h2>Payouts</h2>
           <p>Rekod bayaran manual kepada guru dengan bukti dan kelulusan.</p>
         </div>

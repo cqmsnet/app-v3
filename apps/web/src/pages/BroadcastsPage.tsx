@@ -134,7 +134,6 @@ export function BroadcastsPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">System</span>
           <h2>Broadcasts</h2>
           <p>Siaran WhatsApp dengan pratonton penerima dan opt-out.</p>
         </div>

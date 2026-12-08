@@ -145,7 +145,6 @@ export function AppShell() {
       <div className="welcome-body">
         <main className="welcome-shell">
           <section className="welcome-card">
-            <span className="eyebrow">CQMS</span>
             <h1 className="welcome-brand">Memuatkan…</h1>
             <p className="welcome-description">Menyediakan ruang kerja anda.</p>
           </section>

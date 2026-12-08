@@ -51,7 +51,6 @@ export function PayoutReportPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Finance</span>
           <h2>Payout reports</h2>
           <p>Ringkasan payout, kelulusan dan bukti bayaran.</p>
         </div>
@@ -98,35 +97,6 @@ export function PayoutReportPage() {
 
       {data ? (
         <>
-          <section className="report-summary">
-            <div className="report-summary-item">
-              <span>Draft</span>
-              <strong>
-                {data.statusCounts.draft} ·{' '}
-                {formatSen(data.statusAmounts.draft)}
-              </strong>
-            </div>
-            <div className="report-summary-item">
-              <span>Submitted</span>
-              <strong>
-                {data.statusCounts.submitted} ·{' '}
-                {formatSen(data.statusAmounts.submitted)}
-              </strong>
-            </div>
-            <div className="report-summary-item">
-              <span>Approved</span>
-              <strong>
-                {data.statusCounts.approved} ·{' '}
-                {formatSen(data.statusAmounts.approved)}
-              </strong>
-            </div>
-            <div className="report-summary-item">
-              <span>Paid</span>
-              <strong>
-                {data.statusCounts.paid} · {formatSen(data.statusAmounts.paid)}
-              </strong>
-            </div>
-          </section>
 
           <section className="card table-card">
             <div className="card-header">

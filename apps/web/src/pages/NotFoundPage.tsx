@@ -5,7 +5,6 @@ export function NotFoundPage() {
     <div className="welcome-body">
       <main className="welcome-shell">
         <section className="welcome-card">
-          <span className="eyebrow">404</span>
           <h1 className="welcome-brand">Halaman tidak ditemui</h1>
           <p className="welcome-description">
             Alamat yang anda buka tidak wujud dalam CQMS v3.

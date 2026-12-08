@@ -122,7 +122,6 @@ export function TicketDetailPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">System</span>
           <h2>Ticket</h2>
           <p>
             {ticket.createdByName} · {ticket.openDate} ·{' '}
@@ -138,25 +137,6 @@ export function TicketDetailPage() {
       </section>
 
       {error ? <p className="form-error">{error}</p> : null}
-
-      <section className="report-summary">
-        <div className="report-summary-item">
-          <span>Status</span>
-          <strong>{ticket.status}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Elapsed days</span>
-          <strong>{ticket.elapsedDays ?? 0}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Messages</span>
-          <strong>{ticket.messages.length}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Assigned</span>
-          <strong>{ticket.assignedToName ?? '—'}</strong>
-        </div>
-      </section>
 
       <section className="grid-12">
         <article className="card card-pad span-7">

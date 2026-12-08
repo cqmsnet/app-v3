@@ -58,7 +58,6 @@ export function MyPayoutsPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">My work</span>
           <h2>My payouts</h2>
           <p>
             {data.teacher.code} · Rekod payout yang telah dihantar atau dibayar.

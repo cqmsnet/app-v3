@@ -213,7 +213,6 @@ export function TeacherFormPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Teachers</span>
           <h2>{isEdit ? 'Edit teacher' : 'Add teacher'}</h2>
           <p>
             {isEdit

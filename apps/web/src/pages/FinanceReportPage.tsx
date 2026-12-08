@@ -51,7 +51,6 @@ export function FinanceReportPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Finance</span>
           <h2>Finance report</h2>
           <p>Ringkasan invois, kutipan dan resit bulanan.</p>
         </div>
@@ -114,24 +113,6 @@ export function FinanceReportPage() {
 
       {data ? (
         <>
-          <section className="report-summary">
-            <div className="report-summary-item">
-              <span>Invoiced</span>
-              <strong>{formatSen(data.invoices.amountSen)}</strong>
-            </div>
-            <div className="report-summary-item">
-              <span>Collected</span>
-              <strong>{formatSen(data.collectedSen)}</strong>
-            </div>
-            <div className="report-summary-item">
-              <span>Outstanding</span>
-              <strong>{formatSen(data.outstandingSen)}</strong>
-            </div>
-            <div className="report-summary-item">
-              <span>Receipts</span>
-              <strong>{data.receipts.count}</strong>
-            </div>
-          </section>
 
           <section className="grid-12">
             <article className="card card-pad span-6">
@@ -199,33 +180,6 @@ export function FinanceReportPage() {
                 </table>
               </div>
             </article>
-          </section>
-
-          <section className="card card-pad">
-            <div className="card-header">
-              <div>
-                <h3 className="card-title">Receipts</h3>
-                <p className="card-subtitle">Resit yang dikeluarkan</p>
-              </div>
-            </div>
-            <div className="report-summary">
-              <div className="report-summary-item">
-                <span>Receipt count</span>
-                <strong>{data.receipts.count}</strong>
-              </div>
-              <div className="report-summary-item">
-                <span>Receipt amount</span>
-                <strong>{formatSen(data.receipts.amountSen)}</strong>
-              </div>
-              <div className="report-summary-item">
-                <span>Collected</span>
-                <strong>{formatSen(data.collectedSen)}</strong>
-              </div>
-              <div className="report-summary-item">
-                <span>Outstanding</span>
-                <strong>{formatSen(data.outstandingSen)}</strong>
-              </div>
-            </div>
           </section>
 
           <section className="grid-12">

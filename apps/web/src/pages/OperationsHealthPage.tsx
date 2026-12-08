@@ -51,7 +51,6 @@ export function OperationsHealthPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Reports</span>
           <h2>Operations health</h2>
           <p>Pantau queue, invois, bayaran dan integriti data.</p>
         </div>
@@ -106,24 +105,6 @@ export function OperationsHealthPage() {
 
       {data ? (
         <>
-          <section className="report-summary">
-            <div className="report-summary-item">
-              <span>Pending notifications</span>
-              <strong>{data.notifications.pending}</strong>
-            </div>
-            <div className="report-summary-item">
-              <span>Failed notifications</span>
-              <strong>{data.notifications.failed}</strong>
-            </div>
-            <div className="report-summary-item">
-              <span>Unpaid invoices</span>
-              <strong>{data.invoices.unpaid + data.invoices.partial}</strong>
-            </div>
-            <div className="report-summary-item">
-              <span>Pending payouts</span>
-              <strong>{data.payouts.pendingApprovals}</strong>
-            </div>
-          </section>
 
           <section className="grid-12">
             <article className="card card-pad span-6">

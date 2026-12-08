@@ -125,7 +125,6 @@ export function TeacherDetailPage() {
         <div className="teacher-identity">
           <span className="teacher-avatar">{initials || 'TE'}</span>
           <div>
-            <span className="eyebrow">Teacher profile</span>
             <h2>{teacher.name}</h2>
             <div className="teacher-meta">
               <span>{teacher.code}</span>

@@ -50,7 +50,6 @@ export function CreditReconciliationPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Finance</span>
           <h2>Credit reconciliation</h2>
           <p>Bandingkan ledger kredit dengan rekod pelajaran.</p>
         </div>
@@ -108,31 +107,6 @@ export function CreditReconciliationPage() {
 
       {data ? (
         <>
-          <section className="report-summary" aria-label="Reconciliation summary">
-            <div className="report-summary-item">
-              <span>Balance</span>
-              <strong>{data.balance}</strong>
-            </div>
-            <div className="report-summary-item">
-              <span>Monthly grant</span>
-              <strong>{data.monthlyGrant}</strong>
-            </div>
-            <div className="report-summary-item">
-              <span>Lesson credit</span>
-              <strong>{data.lessonCredit}</strong>
-            </div>
-            <div className="report-summary-item">
-              <span>Difference</span>
-              <strong
-                style={{
-                  color:
-                    data.difference === 0 ? 'var(--primary)' : 'var(--danger)',
-                }}
-              >
-                {data.difference}
-              </strong>
-            </div>
-          </section>
 
           <section className="grid-12">
             <article className="card table-card span-7">

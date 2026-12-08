@@ -99,7 +99,6 @@ export function LessonsPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Today</span>
           <h2>Lessons</h2>
           <p>
             {data
@@ -129,25 +128,6 @@ export function LessonsPage() {
       </section>
 
       {error ? <p className="form-error">{error}</p> : null}
-
-      <section className="report-summary" aria-label="Today's lesson summary">
-        <div className="report-summary-item">
-          <span>Scheduled today</span>
-          <strong>{summary?.total ?? '—'}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Scored</span>
-          <strong>{summary?.scored ?? '—'}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Pending</span>
-          <strong>{summary?.pending ?? '—'}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Canceled / resched.</span>
-          <strong>{summary ? nonScoreable : '—'}</strong>
-        </div>
-      </section>
 
       <section className="card card-pad">
         <div className="card-header">

@@ -228,7 +228,6 @@ export function TeacherSchedulePage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Teachers</span>
           <h2>Teacher schedule</h2>
           <p>
             {teacher.name} · {teacher.code}. Pilih slot untuk menugaskan pelajar

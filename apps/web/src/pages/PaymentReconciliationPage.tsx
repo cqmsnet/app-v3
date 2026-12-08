@@ -51,7 +51,6 @@ export function PaymentReconciliationPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Finance</span>
           <h2>Payment reconciliation</h2>
           <p>Bandingkan invois, bayaran dan pengecualian.</p>
         </div>
@@ -107,24 +106,6 @@ export function PaymentReconciliationPage() {
 
       {data ? (
         <>
-          <section className="report-summary">
-            <div className="report-summary-item">
-              <span>Invoiced</span>
-              <strong>{formatSen(data.invoicedSen)}</strong>
-            </div>
-            <div className="report-summary-item">
-              <span>Paid</span>
-              <strong>{formatSen(data.paidSen)}</strong>
-            </div>
-            <div className="report-summary-item">
-              <span>Outstanding</span>
-              <strong>{formatSen(data.outstandingSen)}</strong>
-            </div>
-            <div className="report-summary-item">
-              <span>Exceptions</span>
-              <strong>{data.exceptions.length}</strong>
-            </div>
-          </section>
 
           <section className="grid-12">
             <article className="card card-pad span-4">

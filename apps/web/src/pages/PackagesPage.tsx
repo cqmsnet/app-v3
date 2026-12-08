@@ -41,7 +41,6 @@ export function PackagesPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Finance</span>
           <h2>Packages</h2>
           <p>Urus pakej, harga dan kredit yang diberi kepada pelajar.</p>
         </div>

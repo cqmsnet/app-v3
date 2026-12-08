@@ -128,7 +128,6 @@ export function PackageFormPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Finance</span>
           <h2>{editing ? 'Edit package' : 'Add package'}</h2>
           <p>Tetapkan harga, kredit dan status pakej.</p>
         </div>

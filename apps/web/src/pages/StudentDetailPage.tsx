@@ -103,7 +103,6 @@ export function StudentDetailPage() {
         <div className="teacher-identity">
           <span className="teacher-avatar">{initials || 'ST'}</span>
           <div>
-            <span className="eyebrow">Student profile</span>
             <h2>{student.name}</h2>
             <div className="teacher-meta">
               <span className="badge badge-neutral">{modeLabels[student.mode]}</span>

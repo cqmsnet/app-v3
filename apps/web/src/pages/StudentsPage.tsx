@@ -73,7 +73,6 @@ export function StudentsPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Students</span>
           <h2>Students</h2>
           <p>Urus profil pelajar, status, guru dan pakej pembelajaran.</p>
         </div>

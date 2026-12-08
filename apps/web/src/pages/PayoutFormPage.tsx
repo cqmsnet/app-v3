@@ -149,7 +149,6 @@ export function PayoutFormPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Finance</span>
           <h2>{editing ? 'Edit payout' : 'Add payout'}</h2>
           <p>Rekod jumlah manual, bulan dan pecahan pilihan.</p>
         </div>

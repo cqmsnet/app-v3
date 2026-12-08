@@ -91,7 +91,6 @@ export function InvoicesPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Finance</span>
           <h2>Invoices</h2>
           <p>Jana invois bulanan daripada pakej pelajar aktif.</p>
         </div>
@@ -118,29 +117,6 @@ export function InvoicesPage() {
           {message}
         </p>
       ) : null}
-
-      <section className="report-summary" aria-label="Invoice summary">
-        <div className="report-summary-item">
-          <span>Invoices</span>
-          <strong>{data?.summary.total ?? '—'}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Invoiced</span>
-          <strong>
-            {data ? formatSen(data.summary.totalAmountSen) : '—'}
-          </strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Paid</span>
-          <strong>{data ? formatSen(data.summary.paidSen) : '—'}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Outstanding</span>
-          <strong>
-            {data ? formatSen(data.summary.outstandingSen) : '—'}
-          </strong>
-        </div>
-      </section>
 
       <section className="card card-pad form-card">
         <div className="card-header">

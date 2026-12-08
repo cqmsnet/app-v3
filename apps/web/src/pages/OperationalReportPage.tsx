@@ -55,7 +55,6 @@ export function OperationalReportPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Reports</span>
           <h2>Operational report</h2>
           <p>Pelajar, guru, kelas, kehadiran dan liputan skor bulanan.</p>
         </div>
@@ -114,24 +113,6 @@ export function OperationalReportPage() {
 
       {data ? (
         <>
-          <section className="report-summary">
-            <div className="report-summary-item">
-              <span>Active students</span>
-              <strong>{data.people.summary.activeStudents}</strong>
-            </div>
-            <div className="report-summary-item">
-              <span>Lessons</span>
-              <strong>{data.lessons.total}</strong>
-            </div>
-            <div className="report-summary-item">
-              <span>Attendance</span>
-              <strong>{attendanceRate}%</strong>
-            </div>
-            <div className="report-summary-item">
-              <span>Credit used</span>
-              <strong>{data.lessons.credit}</strong>
-            </div>
-          </section>
 
           <section className="grid-12">
             <article className="card table-card span-6">

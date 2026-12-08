@@ -104,7 +104,6 @@ export function NotificationsPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">System</span>
           <h2>Notifications</h2>
           <p>Log penghantaran, retry dan status provider WhatsApp.</p>
         </div>
@@ -135,25 +134,6 @@ export function NotificationsPage() {
           {message}
         </p>
       ) : null}
-
-      <section className="report-summary">
-        <div className="report-summary-item">
-          <span>Pending</span>
-          <strong>{data?.statusCounts.pending ?? '—'}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Sent</span>
-          <strong>{data?.statusCounts.sent ?? '—'}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Failed</span>
-          <strong>{data?.statusCounts.failed ?? '—'}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Cancelled</span>
-          <strong>{data?.statusCounts.cancelled ?? '—'}</strong>
-        </div>
-      </section>
 
       <section className="card table-card">
         <div className="card-header">

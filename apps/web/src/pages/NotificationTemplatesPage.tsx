@@ -96,7 +96,6 @@ export function NotificationTemplatesPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">System</span>
           <h2>Notification templates</h2>
           <p>Urus templat mesej WhatsApp mengikut locale.</p>
         </div>

@@ -107,7 +107,6 @@ export function DashboardPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">{today}</span>
           <h2>Selamat datang, {firstName}.</h2>
           <p>Pantau pelajar, guru, kelas dan jadual dalam satu pandangan.</p>
         </div>
@@ -183,25 +182,6 @@ export function DashboardPage() {
             <span>Data langsung</span>
           </div>
         </article>
-      </section>
-
-      <section className="report-summary" aria-label="Operations KPIs">
-        <div className="report-summary-item">
-          <span>Active classes</span>
-          <strong>{report ? report.people.summary.activeClasses : '—'}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Cancellations</span>
-          <strong>{report ? report.cancellations : '—'}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Credit granted</span>
-          <strong>{report ? report.credits.granted : '—'}</strong>
-        </div>
-        <div className="report-summary-item">
-          <span>Credit used</span>
-          <strong>{report ? report.credits.used : '—'}</strong>
-        </div>
       </section>
 
       <section className="grid-12">

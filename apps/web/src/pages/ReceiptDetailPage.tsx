@@ -79,7 +79,6 @@ export function ReceiptDetailPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Finance</span>
           <h2>{receipt.receiptNumber}</h2>
           <p>
             {receipt.studentName} · {receipt.periodMonth} ·{' '}

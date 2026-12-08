@@ -68,7 +68,6 @@ export function PaymentsPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Finance</span>
           <h2>Payments</h2>
           <p>Semak bayaran manual, Billplz dan bukti pembayaran.</p>
         </div>

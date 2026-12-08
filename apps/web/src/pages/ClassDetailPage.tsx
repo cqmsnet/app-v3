@@ -105,7 +105,6 @@ export function ClassDetailPage() {
               .join('') || 'CL'}
           </span>
           <div>
-            <span className="eyebrow">Class profile</span>
             <h2>{detail.studentName}</h2>
             <div className="teacher-meta">
               <span className={`badge ${statusClasses[detail.status]}`}>

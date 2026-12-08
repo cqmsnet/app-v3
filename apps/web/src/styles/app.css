@@ -455,24 +455,6 @@ button {
   margin-bottom: 24px;
 }
 
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin-bottom: 8px;
-  color: var(--primary);
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.eyebrow::before {
-  width: 18px;
-  height: 1px;
-  background: var(--gold);
-  content: '';
-}
 
 .hero-row h2 {
   max-width: 720px;
@@ -1271,13 +1253,6 @@ button {
   max-width: 610px;
 }
 
-.student-hero .eyebrow {
-  color: #e7c766;
-}
-
-.student-hero .eyebrow::before {
-  background: #e7c766;
-}
 
 .student-hero h2 {
   font-size: clamp(1.8rem, 3vw, 2.7rem);
@@ -1512,37 +1487,8 @@ button {
   margin-top: 14px;
 }
 
-/* ==========================================================================
-   Reports
-   ========================================================================== */
 
-.report-summary {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 20px;
-}
 
-.report-summary-item {
-  padding: 15px 16px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface);
-}
-
-.report-summary-item span {
-  color: var(--muted);
-  font-size: 0.66rem;
-}
-
-.report-summary-item strong {
-  display: block;
-  margin-top: 5px;
-  font-family: var(--font-display);
-  font-size: 1.3rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-}
 
 .filter-bar {
   display: flex;
@@ -1845,10 +1791,6 @@ button {
   width: min(430px, 100%);
 }
 
-.auth-card .eyebrow {
-  margin-bottom: 10px;
-}
-
 .auth-card h2 {
   font-size: clamp(1.7rem, 2.6vw, 2.25rem);
   font-weight: 800;
@@ -2061,10 +2003,6 @@ button {
   max-width: 1180px;
   margin: 0 auto;
   padding: 72px 28px 36px;
-}
-
-.mock-hero .eyebrow {
-  margin-bottom: 12px;
 }
 
 .mock-hero h1 {
@@ -3096,10 +3034,6 @@ button {
     grid-column: span 12;
   }
 
-  .report-summary {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .student-hero {
     align-items: flex-start;
     flex-direction: column;
@@ -3231,11 +3165,6 @@ button {
 
   .welcome-brand {
     font-size: 1.9rem;
-  }
-
-  .stats-grid,
-  .report-summary {
-    grid-template-columns: 1fr;
   }
 
   .grid-12 {

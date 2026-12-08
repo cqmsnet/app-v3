@@ -283,7 +283,6 @@ export function LessonScorePage() {
       <>
         <section className="hero-row">
           <div>
-            <span className="eyebrow">Lesson score</span>
             <h2>Lesson score</h2>
             <p>Pilih kelas dan tarikh untuk membuka borang skor.</p>
           </div>
@@ -383,7 +382,6 @@ export function LessonScorePage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Lesson score</span>
           <h2>{prefill.class.studentName}</h2>
           <p>
             {prefill.class.teacherCode} ·{' '}

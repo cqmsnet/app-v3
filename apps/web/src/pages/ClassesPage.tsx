@@ -75,7 +75,6 @@ export function ClassesPage() {
     <>
       <section className="hero-row">
         <div>
-          <span className="eyebrow">Classes</span>
           <h2>Classes</h2>
           <p>Urus kelas aktif, pindah guru dan tamatkan kelas.</p>
         </div>
