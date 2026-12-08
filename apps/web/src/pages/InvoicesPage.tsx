@@ -152,7 +152,7 @@ export function InvoicesPage() {
         </div>
       </section>
 
-      <section className="card card-pad form-card">
+      <section className="card card-pad form-card section-gap">
         <div className="card-header">
           <div>
             <h3 className="card-title">Monthly invoice generation</h3>
