@@ -17,7 +17,6 @@ import {
   Receipt,
   ReceiptText,
   Scale,
-  Search,
   Settings,
   ShieldCheck,
   ClipboardCheck,
@@ -28,7 +27,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react'
-import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
   getSession,
   logout as logoutRequest,
@@ -111,30 +110,10 @@ const navSections = [
 
 export function AppShell() {
   const navigate = useNavigate()
-  const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const [session, setSession] = useState<SessionData | null | undefined>(
     undefined,
   )
-
-  const navItems = navSections.flatMap((section) =>
-    section.items.map((item) => ({
-      ...item,
-      section: section.label,
-    })),
-  )
-  const currentNav =
-    navItems
-      .filter(
-        (item) =>
-          location.pathname === item.to ||
-          location.pathname.startsWith(`${item.to}/`),
-      )
-      .sort((a, b) => b.to.length - a.to.length)[0] ?? {
-      label: 'Dashboard',
-      to: '/dashboard',
-      section: 'Workspace',
-    }
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -247,45 +226,19 @@ export function AppShell() {
         </aside>
 
         <div className="main">
-          <header className="topbar">
-            <button
-              className="icon-btn mobile-menu"
-              type="button"
-              onClick={() => setMenuOpen((open) => !open)}
-              aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
-              aria-expanded={menuOpen}
-            >
-              {menuOpen ? (
-                <X className="icon" aria-hidden="true" />
-              ) : (
-                <Menu className="icon" aria-hidden="true" />
-              )}
-            </button>
-
-            <div className="topbar-title">
-              <div className="breadcrumb">
-                <span>{currentNav.section}</span>
-                <span className="sep">/</span>
-                <span>{currentNav.label}</span>
-              </div>
-              <h1>{currentNav.label}</h1>
-            </div>
-
-            <div className="topbar-actions">
-              <div className="search-pill" role="search">
-                <Search className="icon" aria-hidden="true" />
-                <span>Search students, invoices…</span>
-                <kbd>⌘ K</kbd>
-              </div>
-              <button
-                className="icon-btn has-dot"
-                type="button"
-                aria-label="Notifications"
-              >
-                <Bell className="icon" aria-hidden="true" />
-              </button>
-            </div>
-          </header>
+          <button
+            className="mobile-menu-fab"
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+            aria-expanded={menuOpen}
+          >
+            {menuOpen ? (
+              <X className="icon" aria-hidden="true" />
+            ) : (
+              <Menu className="icon" aria-hidden="true" />
+            )}
+          </button>
 
           <main className="content">
             <Outlet context={session} />
