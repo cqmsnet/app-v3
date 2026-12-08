@@ -18,12 +18,13 @@ import {
   voidPayout,
 } from '../services/payouts'
 import type { AppEnv } from '../types'
+import { uuidSchema } from '../lib/schemas'
 
 const monthSchema = z.string().regex(/^\d{4}-\d{2}$/)
 
 const listQuerySchema = z.object({
   q: z.string().optional(),
-  teacherUuid: z.string().uuid().optional(),
+  teacherUuid: uuidSchema.optional(),
   status: z.enum(PAYOUT_STATUSES).optional(),
   periodMonth: monthSchema.optional(),
   page: z.coerce.number().int().min(1).default(1),
@@ -37,7 +38,7 @@ const itemSchema = z.object({
 })
 
 const createSchema = z.object({
-  teacherUuid: z.string().uuid(),
+  teacherUuid: uuidSchema,
   periodMonth: monthSchema,
   amountSen: z.number().int().positive(),
   remarks: z.string().trim().nullable().optional(),
@@ -60,7 +61,7 @@ const voidSchema = z.object({
 })
 
 const proofSchema = z.object({
-  fileUuid: z.string().uuid(),
+  fileUuid: uuidSchema,
 })
 
 const reportQuerySchema = z.object({

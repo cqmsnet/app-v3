@@ -14,26 +14,27 @@ import {
   transferClass,
 } from '../services/classes'
 import type { AppEnv } from '../types'
+import { uuidSchema } from '../lib/schemas'
 
 const listQuerySchema = z.object({
   q: z.string().optional(),
   status: z.enum(CLASS_STATUSES).optional(),
-  teacherUuid: z.string().uuid().optional(),
-  studentUuid: z.string().uuid().optional(),
+  teacherUuid: uuidSchema.optional(),
+  studentUuid: uuidSchema.optional(),
   page: z.coerce.number().int().min(1).default(1),
   perPage: z.coerce.number().int().min(1).max(100).default(30),
 })
 
 const createSchema = z.object({
-  studentUuid: z.string().uuid(),
-  teacherUuid: z.string().uuid(),
+  studentUuid: uuidSchema,
+  teacherUuid: uuidSchema,
   moduleId: z.number().int().nullable().optional(),
   startedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   remarks: z.string().trim().nullable().optional(),
 })
 
 const transferSchema = z.object({
-  teacherUuid: z.string().uuid(),
+  teacherUuid: uuidSchema,
   moduleId: z.number().int().nullable().optional(),
   startedAt: z
     .string()

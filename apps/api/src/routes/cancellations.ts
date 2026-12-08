@@ -13,12 +13,13 @@ import {
   updateCancellation,
 } from '../services/cancellations'
 import type { AppEnv } from '../types'
+import { uuidSchema } from '../lib/schemas'
 
 const listQuerySchema = z.object({
   q: z.string().optional(),
-  classUuid: z.string().uuid().optional(),
-  studentUuid: z.string().uuid().optional(),
-  teacherUuid: z.string().uuid().optional(),
+  classUuid: uuidSchema.optional(),
+  studentUuid: uuidSchema.optional(),
+  teacherUuid: uuidSchema.optional(),
   status: z.enum(CANCELLATION_STATUSES).optional(),
   month: z.string().regex(/^\d{4}-\d{2}$/).optional(),
   from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
@@ -31,7 +32,7 @@ const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
 const timeSchema = z.string().regex(/^\d{2}:\d{2}$/)
 
 const createSchema = z.object({
-  classUuid: z.string().uuid(),
+  classUuid: uuidSchema,
   date: dateSchema,
   canceledBy: z.enum(CANCELED_BY),
   reason: z.string().trim().min(1),

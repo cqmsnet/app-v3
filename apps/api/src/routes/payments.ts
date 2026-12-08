@@ -15,6 +15,7 @@ import {
   PAYMENT_STATUSES,
 } from '../services/payments'
 import type { AppEnv } from '../types'
+import { uuidSchema } from '../lib/schemas'
 
 const monthSchema = z.string().regex(/^\d{4}-\d{2}$/)
 
@@ -22,20 +23,20 @@ const listQuerySchema = z.object({
   periodMonth: monthSchema.optional(),
   status: z.enum(PAYMENT_STATUSES).optional(),
   method: z.enum(PAYMENT_METHODS).optional(),
-  invoiceUuid: z.string().uuid().optional(),
-  studentUuid: z.string().uuid().optional(),
+  invoiceUuid: uuidSchema.optional(),
+  studentUuid: uuidSchema.optional(),
   q: z.string().optional(),
   page: z.coerce.number().int().min(1).default(1),
   perPage: z.coerce.number().int().min(1).max(100).default(30),
 })
 
 const createSchema = z.object({
-  invoiceUuid: z.string().uuid(),
+  invoiceUuid: uuidSchema,
   amountSen: z.number().int().positive(),
   method: z.enum(['cash', 'bank_transfer', 'manual']),
   paidAt: z.string().trim().nullable().optional(),
   vendorReference: z.string().trim().nullable().optional(),
-  proofFileUuid: z.string().uuid().nullable().optional(),
+  proofFileUuid: uuidSchema.nullable().optional(),
 })
 
 const monthQuerySchema = z.object({

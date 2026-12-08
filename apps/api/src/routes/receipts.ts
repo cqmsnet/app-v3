@@ -9,11 +9,12 @@ import {
   voidReceipt,
 } from '../services/receipts'
 import type { AppEnv } from '../types'
+import { uuidSchema } from '../lib/schemas'
 
 const listQuerySchema = z.object({
   periodMonth: z.string().regex(/^\d{4}-\d{2}$/).optional(),
-  studentUuid: z.string().uuid().optional(),
-  invoiceUuid: z.string().uuid().optional(),
+  studentUuid: uuidSchema.optional(),
+  invoiceUuid: uuidSchema.optional(),
   q: z.string().optional(),
   page: z.coerce.number().int().min(1).default(1),
   perPage: z.coerce.number().int().min(1).max(100).default(30),

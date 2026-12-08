@@ -13,6 +13,7 @@ import {
   rejectCorrection,
 } from '../services/corrections'
 import type { AppEnv } from '../types'
+import { uuidSchema } from '../lib/schemas'
 
 const proposalSchema = z.object({
   timeStart: z.string().regex(/^\d{2}:\d{2}$/).nullable().optional(),
@@ -32,8 +33,8 @@ const proposalSchema = z.object({
 
 const listQuerySchema = z.object({
   status: z.enum(CORRECTION_STATUSES).optional(),
-  lessonUuid: z.string().uuid().optional(),
-  teacherUuid: z.string().uuid().optional(),
+  lessonUuid: uuidSchema.optional(),
+  teacherUuid: uuidSchema.optional(),
   q: z.string().optional(),
   page: z.coerce.number().int().min(1).default(1),
   perPage: z.coerce.number().int().min(1).max(100).default(30),

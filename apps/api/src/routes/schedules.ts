@@ -9,10 +9,11 @@ import {
   unassignClassSchedule,
 } from '../services/schedules'
 import type { AppEnv } from '../types'
+import { uuidSchema } from '../lib/schemas'
 
 const assignSchema = z.object({
-  teacherUuid: z.string().uuid(),
-  studentUuid: z.string().uuid(),
+  teacherUuid: uuidSchema,
+  studentUuid: uuidSchema,
   day: z.enum(DAYS),
   startTime: z.string().regex(/^\d{2}:\d{2}$/),
 })

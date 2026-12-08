@@ -11,6 +11,7 @@ import {
   voidInvoice,
 } from '../services/invoices'
 import type { AppEnv } from '../types'
+import { uuidSchema } from '../lib/schemas'
 
 const monthSchema = z.string().regex(/^\d{4}-\d{2}$/)
 
@@ -19,7 +20,7 @@ const listQuerySchema = z.object({
   status: z
     .enum(['unpaid', 'partial', 'paid', 'void', 'carried_forward'])
     .optional(),
-  studentUuid: z.string().uuid().optional(),
+  studentUuid: uuidSchema.optional(),
   q: z.string().optional(),
   page: z.coerce.number().int().min(1).default(1),
   perPage: z.coerce.number().int().min(1).max(100).default(30),
@@ -27,7 +28,7 @@ const listQuerySchema = z.object({
 
 const generateSchema = z.object({
   periodMonth: monthSchema,
-  studentUuids: z.array(z.string().uuid()).optional(),
+  studentUuids: z.array(uuidSchema).optional(),
 })
 
 const voidSchema = z.object({

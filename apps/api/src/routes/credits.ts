@@ -16,12 +16,13 @@ import {
   runMonthlyGrant,
 } from '../services/credits'
 import type { AppEnv } from '../types'
+import { uuidSchema } from '../lib/schemas'
 
 const monthSchema = z.string().regex(/^\d{4}-\d{2}$/)
-const studentUuidsSchema = z.array(z.string().uuid()).optional()
+const studentUuidsSchema = z.array(uuidSchema).optional()
 
 const ledgerQuerySchema = z.object({
-  studentUuid: z.string().uuid().optional(),
+  studentUuid: uuidSchema.optional(),
   month: monthSchema.optional(),
   reason: z.enum(CREDIT_REASONS).optional(),
   q: z.string().optional(),
@@ -30,7 +31,7 @@ const ledgerQuerySchema = z.object({
 })
 
 const adjustmentSchema = z.object({
-  studentUuid: z.string().uuid(),
+  studentUuid: uuidSchema,
   delta: z.number().int().refine((value) => value !== 0),
   periodMonth: monthSchema,
   note: z.string().trim().min(1),
@@ -39,7 +40,7 @@ const adjustmentSchema = z.object({
 })
 
 const burnSchema = z.object({
-  studentUuid: z.string().uuid(),
+  studentUuid: uuidSchema,
   amount: z.number().int().positive(),
   periodMonth: monthSchema,
   note: z.string().trim().min(1),

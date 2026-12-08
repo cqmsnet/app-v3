@@ -15,22 +15,23 @@ import {
   updateLesson,
 } from '../services/lessons'
 import type { AppEnv } from '../types'
+import { uuidSchema } from '../lib/schemas'
 
 const todayQuerySchema = z.object({
   q: z.string().optional(),
-  teacherUuid: z.string().uuid().optional(),
+  teacherUuid: uuidSchema.optional(),
 })
 
 const prefillQuerySchema = z.object({
-  classUuid: z.string().uuid(),
+  classUuid: uuidSchema,
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 })
 
 const listQuerySchema = z.object({
   q: z.string().optional(),
-  studentUuid: z.string().uuid().optional(),
-  teacherUuid: z.string().uuid().optional(),
-  classUuid: z.string().uuid().optional(),
+  studentUuid: uuidSchema.optional(),
+  teacherUuid: uuidSchema.optional(),
+  classUuid: uuidSchema.optional(),
   month: z.string().regex(/^\d{4}-\d{2}$/).optional(),
   from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
@@ -43,7 +44,7 @@ const listQuerySchema = z.object({
 const timeSchema = z.string().regex(/^\d{2}:\d{2}$/).nullable().optional()
 
 const createSchema = z.object({
-  classUuid: z.string().uuid(),
+  classUuid: uuidSchema,
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   timeStart: timeSchema,
   timeEnd: timeSchema,

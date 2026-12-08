@@ -26,6 +26,7 @@ import {
   verifyWhatsAppSignature,
 } from '../services/notifications'
 import type { AppEnv } from '../types'
+import { uuidSchema } from '../lib/schemas'
 
 const templateQuerySchema = z.object({
   q: z.string().optional(),
@@ -79,7 +80,7 @@ const broadcastSendSchema = z.object({
 })
 
 const retrySchema = z.object({
-  uuid: z.string().uuid(),
+  uuid: uuidSchema,
 })
 
 const errorMessages: Record<string, string> = {

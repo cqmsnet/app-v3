@@ -16,12 +16,13 @@ import {
   type StudentInput,
 } from '../services/students'
 import type { AppEnv } from '../types'
+import { uuidSchema } from '../lib/schemas'
 
 const listQuerySchema = z.object({
   q: z.string().optional(),
   status: z.enum(STUDENT_STATUSES).optional(),
   mode: z.enum(STUDENT_MODES).optional(),
-  teacherUuid: z.string().uuid().optional(),
+  teacherUuid: uuidSchema.optional(),
   page: z.coerce.number().int().min(1).default(1),
   perPage: z.coerce.number().int().min(1).max(100).default(30),
 })
@@ -34,7 +35,7 @@ const studentInputSchema = z.object({
   phone: z.string().trim().min(5),
   intake: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   mode: z.enum(STUDENT_MODES).optional(),
-  teacherUuid: z.string().uuid().nullable().optional(),
+  teacherUuid: uuidSchema.nullable().optional(),
   currentPackageCode: z.string().trim().nullable().optional(),
   defaultPackageCode: z.string().trim().nullable().optional(),
   occupation: z.string().trim().nullable().optional(),
