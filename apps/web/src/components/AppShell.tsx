@@ -5,7 +5,6 @@ import {
   Bell,
   BookOpen,
   Calendar,
-  ChevronDown,
   CreditCard,
   Coins,
   FileText,
@@ -226,8 +225,25 @@ export function AppShell() {
           </nav>
 
           <div className="sidebar-footer">
-            <p className="preview-label">CQMS v3</p>
-            <p className="sidebar-version">Foundation build · 0.1.0</p>
+            <div className="sidebar-user">
+              <span className="avatar gold">{initials || 'CQ'}</span>
+              <div className="sidebar-user-copy">
+                <strong>{session.user.name}</strong>
+                <span>{session.roleLabel}</span>
+              </div>
+              <button
+                className="sidebar-logout"
+                type="button"
+                aria-label="Log out"
+                onClick={async () => {
+                  await logoutRequest().catch(() => null)
+                  navigate('/login')
+                }}
+              >
+                <LogOut className="icon" aria-hidden="true" />
+              </button>
+            </div>
+            <p className="sidebar-version">CQMS v3 · 0.1.0</p>
           </div>
         </aside>
 
@@ -268,25 +284,6 @@ export function AppShell() {
                 aria-label="Notifications"
               >
                 <Bell className="icon" aria-hidden="true" />
-              </button>
-              <button className="profile-btn" type="button" aria-label="Account menu">
-                <span className="avatar gold">{initials || 'CQ'}</span>
-                <span className="profile-copy">
-                  <strong>{session.user.name}</strong>
-                  <span>{session.roleLabel}</span>
-                </span>
-                <ChevronDown className="icon" aria-hidden="true" />
-              </button>
-              <button
-                className="icon-btn"
-                type="button"
-                aria-label="Log out"
-                onClick={async () => {
-                  await logoutRequest().catch(() => null)
-                  navigate('/login')
-                }}
-              >
-                <LogOut className="icon" aria-hidden="true" />
               </button>
             </div>
           </header>
