@@ -502,8 +502,14 @@ button {
   padding: 28px 32px 52px;
 }
 
-.section-gap {
+.content > .card,
+.content > .grid-12 {
   margin-bottom: 20px;
+}
+
+.content > .card:last-child,
+.content > .grid-12:last-child {
+  margin-bottom: 0;
 }
 
 /* ==========================================================================
