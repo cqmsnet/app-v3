@@ -75,11 +75,18 @@ export async function listInvoices(env: Env, filters: InvoiceListFilters) {
 
   const paidRow = await db
     .select({
-      paidSen: sql<number>`coalesce(sum(${paidAmountSql()}), 0)`,
+      paidSen: sql<number>`coalesce(sum(${payments.amountSen}), 0)`,
     })
     .from(invoices)
     .innerJoin(students, eq(invoices.studentId, students.id))
     .innerJoin(users, eq(students.userId, users.id))
+    .innerJoin(
+      payments,
+      and(
+        eq(payments.invoiceId, invoices.id),
+        eq(payments.status, 'succeeded'),
+      ),
+    )
     .where(where)
     .get()
 

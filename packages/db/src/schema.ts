@@ -947,6 +947,8 @@ export const invoices = sqliteTable(
     uniqueIndex('invoices_student_month_idx').on(t.studentId, t.periodMonth),
     index('invoices_month_idx').on(t.periodMonth),
     index('invoices_status_idx').on(t.status),
+    index('invoices_issued_idx').on(t.issuedAt, t.id),
+    index('invoices_month_issued_idx').on(t.periodMonth, t.issuedAt, t.id),
   ],
 )
 
@@ -1007,6 +1009,7 @@ export const payments = sqliteTable(
   (t) => [
     uniqueIndex('payments_uuid_idx').on(t.uuid),
     index('payments_invoice_idx').on(t.invoiceId),
+    index('payments_invoice_status_idx').on(t.invoiceId, t.status),
     index('payments_student_idx').on(t.studentId),
     index('payments_month_idx').on(t.periodMonth),
     index('payments_status_idx').on(t.status),
