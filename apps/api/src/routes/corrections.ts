@@ -2,7 +2,7 @@ import { Hono } from 'hono'
 import { z } from 'zod'
 import { errorResponse } from '../lib/errors'
 import { ok } from '../lib/response'
-import { requireAuth, requireRoles } from '../middleware/auth'
+import { requireRoles } from '../middleware/auth'
 import { findInternalUserId } from '../services/auth'
 import {
   approveCorrection,
@@ -59,7 +59,6 @@ const errorMessages: Record<string, string> = {
 
 export const correctionRoutes = new Hono<AppEnv>()
 
-correctionRoutes.use('*', requireAuth)
 correctionRoutes.use('*', requireRoles('operations_admin'))
 
 correctionRoutes.get('/corrections', async (c) => {

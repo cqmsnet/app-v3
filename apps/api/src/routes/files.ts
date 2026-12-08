@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import { errorResponse } from '../lib/errors'
 import { ok } from '../lib/response'
-import { requireAuth, requireRoles } from '../middleware/auth'
+import { requireRoles } from '../middleware/auth'
 import { findInternalUserId } from '../services/auth'
 import { getFile, uploadFile } from '../services/files'
 import type { AppEnv } from '../types'
@@ -16,7 +16,6 @@ const errorMessages: Record<string, string> = {
 
 export const fileRoutes = new Hono<AppEnv>()
 
-fileRoutes.use('*', requireAuth)
 fileRoutes.use('*', requireRoles('operations_admin'))
 
 fileRoutes.post('/files', async (c) => {

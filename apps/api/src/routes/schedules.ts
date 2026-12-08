@@ -2,7 +2,7 @@ import { Hono } from 'hono'
 import { z } from 'zod'
 import { errorResponse } from '../lib/errors'
 import { ok } from '../lib/response'
-import { requireAuth, requireRoles } from '../middleware/auth'
+import { requireRoles } from '../middleware/auth'
 import {
   assignClassSchedule,
   DAYS,
@@ -35,7 +35,6 @@ const errorMessages: Record<string, string> = {
 
 export const scheduleRoutes = new Hono<AppEnv>()
 
-scheduleRoutes.use('*', requireAuth)
 scheduleRoutes.use('*', requireRoles('operations_admin'))
 
 scheduleRoutes.post('/schedules', async (c) => {

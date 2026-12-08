@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { ApiError, errorResponse } from './lib/errors'
+import { requireAuth } from './middleware/auth'
 import { requestId } from './middleware/request-id'
 import { apiRoutes } from './routes'
 import type { AppEnv } from './types'
@@ -39,6 +40,19 @@ app.get('/', (c) =>
     health: '/api/v1/health',
   }),
 )
+
+app.use('/api/v1/*', async (c, next) => {
+  const path = c.req.path
+  const isPublic =
+    path === '/api/v1/health' ||
+    path === '/api/v1/meta' ||
+    path.startsWith('/api/v1/meta/') ||
+    path.startsWith('/api/v1/auth/') ||
+    path.startsWith('/api/v1/webhooks/')
+
+  if (isPublic) return next()
+  return requireAuth(c, next)
+})
 
 app.route('/api/v1', apiRoutes)
 

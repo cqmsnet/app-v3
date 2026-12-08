@@ -2,7 +2,7 @@ import { Hono } from 'hono'
 import { z } from 'zod'
 import { errorResponse } from '../lib/errors'
 import { ok } from '../lib/response'
-import { requireAuth, requireRoles } from '../middleware/auth'
+import { requireRoles } from '../middleware/auth'
 import {
   createPackage,
   getPackage,
@@ -38,7 +38,6 @@ const updateSchema = packageSchema.omit({ code: true }).partial()
 
 export const packageRoutes = new Hono<AppEnv>()
 
-packageRoutes.use('*', requireAuth)
 packageRoutes.use('*', requireRoles('operations_admin'))
 
 packageRoutes.get('/packages', async (c) => {

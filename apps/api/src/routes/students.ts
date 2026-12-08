@@ -2,7 +2,7 @@ import { Hono } from 'hono'
 import { z } from 'zod'
 import { errorResponse } from '../lib/errors'
 import { ok } from '../lib/response'
-import { requireAuth, requireRoles } from '../middleware/auth'
+import { requireRoles } from '../middleware/auth'
 import { findInternalUserId } from '../services/auth'
 import {
   createStudent,
@@ -65,7 +65,6 @@ const statusSchema = z.object({
 
 export const studentRoutes = new Hono<AppEnv>()
 
-studentRoutes.use('*', requireAuth)
 studentRoutes.use('*', requireRoles('operations_admin'))
 
 studentRoutes.get('/students/options', async (c) => {

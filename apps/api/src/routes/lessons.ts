@@ -2,7 +2,7 @@ import { Hono } from 'hono'
 import { z } from 'zod'
 import { errorResponse } from '../lib/errors'
 import { ok } from '../lib/response'
-import { requireAuth, requireRoles } from '../middleware/auth'
+import { requireRoles } from '../middleware/auth'
 import { findInternalUserId } from '../services/auth'
 import {
   createLesson,
@@ -93,7 +93,6 @@ const errorMessages: Record<string, string> = {
 
 export const lessonRoutes = new Hono<AppEnv>()
 
-lessonRoutes.use('*', requireAuth)
 lessonRoutes.use('*', requireRoles('operations_admin'))
 
 lessonRoutes.get('/lessons/class-options', async (c) => {

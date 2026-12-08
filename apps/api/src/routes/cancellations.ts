@@ -2,7 +2,7 @@ import { Hono } from 'hono'
 import { z } from 'zod'
 import { errorResponse } from '../lib/errors'
 import { ok } from '../lib/response'
-import { requireAuth, requireRoles } from '../middleware/auth'
+import { requireRoles } from '../middleware/auth'
 import { findInternalUserId } from '../services/auth'
 import {
   CANCELED_BY,
@@ -66,7 +66,6 @@ const errorMessages: Record<string, string> = {
 
 export const cancellationRoutes = new Hono<AppEnv>()
 
-cancellationRoutes.use('*', requireAuth)
 cancellationRoutes.use('*', requireRoles('operations_admin'))
 
 cancellationRoutes.get('/cancellations', async (c) => {

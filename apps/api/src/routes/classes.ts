@@ -2,7 +2,7 @@ import { Hono } from 'hono'
 import { z } from 'zod'
 import { errorResponse } from '../lib/errors'
 import { ok } from '../lib/response'
-import { requireAuth, requireRoles } from '../middleware/auth'
+import { requireRoles } from '../middleware/auth'
 import { findInternalUserId } from '../services/auth'
 import {
   CLASS_STATUSES,
@@ -50,7 +50,6 @@ const endSchema = z.object({
 
 export const classRoutes = new Hono<AppEnv>()
 
-classRoutes.use('*', requireAuth)
 classRoutes.use('*', requireRoles('operations_admin'))
 
 classRoutes.get('/classes/options', async (c) => {

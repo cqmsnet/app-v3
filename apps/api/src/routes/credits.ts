@@ -2,7 +2,7 @@ import { Hono } from 'hono'
 import { z } from 'zod'
 import { errorResponse } from '../lib/errors'
 import { ok } from '../lib/response'
-import { requireAuth, requireRoles } from '../middleware/auth'
+import { requireRoles } from '../middleware/auth'
 import { findInternalUserId } from '../services/auth'
 import {
   burnCredit,
@@ -76,7 +76,6 @@ const errorMessages: Record<string, string> = {
 
 export const creditRoutes = new Hono<AppEnv>()
 
-creditRoutes.use('*', requireAuth)
 creditRoutes.use('*', requireRoles('operations_admin'))
 
 creditRoutes.get('/credits/ledger', async (c) => {

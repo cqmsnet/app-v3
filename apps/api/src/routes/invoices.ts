@@ -2,7 +2,7 @@ import { Hono } from 'hono'
 import { z } from 'zod'
 import { errorResponse } from '../lib/errors'
 import { ok } from '../lib/response'
-import { requireAuth, requireRoles } from '../middleware/auth'
+import { requireRoles } from '../middleware/auth'
 import { findInternalUserId } from '../services/auth'
 import {
   generateInvoices,
@@ -43,7 +43,6 @@ const errorMessages: Record<string, string> = {
 
 export const invoiceRoutes = new Hono<AppEnv>()
 
-invoiceRoutes.use('*', requireAuth)
 invoiceRoutes.use('*', requireRoles('operations_admin'))
 
 invoiceRoutes.get('/invoices', async (c) => {

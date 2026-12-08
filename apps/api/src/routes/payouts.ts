@@ -2,7 +2,7 @@ import { Hono } from 'hono'
 import { z } from 'zod'
 import { errorResponse } from '../lib/errors'
 import { ok } from '../lib/response'
-import { requireAuth, requireRoles } from '../middleware/auth'
+import { requireRoles } from '../middleware/auth'
 import { findInternalUserId } from '../services/auth'
 import {
   addPayoutProof,
@@ -86,7 +86,6 @@ const errorMessages: Record<string, string> = {
 
 export const payoutRoutes = new Hono<AppEnv>()
 
-payoutRoutes.use('*', requireAuth)
 payoutRoutes.use('*', requireRoles('operations_admin'))
 
 payoutRoutes.get('/payouts', async (c) => {

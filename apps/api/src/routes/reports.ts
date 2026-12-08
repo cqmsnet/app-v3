@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { auditLog, createDb } from '@cqms/db'
 import { errorResponse } from '../lib/errors'
 import { ok } from '../lib/response'
-import { requireAuth, requireRoles } from '../middleware/auth'
+import { requireRoles } from '../middleware/auth'
 import { findInternalUserId } from '../services/auth'
 import { getFinanceReport } from '../services/payments'
 import {
@@ -47,7 +47,6 @@ async function auditExport(
 
 export const reportRoutes = new Hono<AppEnv>()
 
-reportRoutes.use('*', requireAuth)
 reportRoutes.use('*', requireRoles('operations_admin'))
 
 reportRoutes.get('/reports/people-classes', async (c) => {
