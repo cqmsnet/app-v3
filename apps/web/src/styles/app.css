@@ -371,11 +371,6 @@ button {
   color: #fff;
 }
 
-.sidebar-footer .sidebar-version {
-  margin-top: 10px;
-  text-align: center;
-}
-
 .preview-label {
   margin: 0 9px 7px;
   color: rgba(255, 255, 255, 0.36);
@@ -383,12 +378,6 @@ button {
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-}
-
-.sidebar-version {
-  margin: 0 9px;
-  color: rgba(255, 255, 255, 0.4);
-  font-size: 0.62rem;
 }
 
 .preview-links {

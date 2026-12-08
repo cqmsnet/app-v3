@@ -243,7 +243,6 @@ export function AppShell() {
                 <LogOut className="icon" aria-hidden="true" />
               </button>
             </div>
-            <p className="sidebar-version">CQMS v3 · 0.1.0</p>
           </div>
         </aside>
 
