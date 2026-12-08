@@ -21,18 +21,8 @@ const statusBadge: Record<string, string> = {
   carried_forward: 'badge-neutral',
 }
 
-function currentMonth() {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Kuala_Lumpur',
-    year: 'numeric',
-    month: '2-digit',
-  })
-    .format(new Date())
-    .slice(0, 7)
-}
-
 export function InvoicesPage() {
-  const [month, setMonth] = useState(currentMonth())
+  const [month, setMonth] = useState('')
   const [status, setStatus] = useState('')
   const [q, setQ] = useState('')
   const [page, setPage] = useState(1)
@@ -243,6 +233,7 @@ export function InvoicesPage() {
             className="btn btn-secondary btn-sm"
             type="button"
             onClick={() => {
+              setMonth('')
               setQ('')
               setStatus('')
               setPage(1)
