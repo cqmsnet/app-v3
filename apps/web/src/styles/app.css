@@ -629,6 +629,15 @@ button {
   font-size: 0.7rem;
 }
 
+.filter-bar .btn,
+.form-grid .btn,
+.field > .btn {
+  height: 38px;
+  min-height: 38px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
 .btn-block {
   width: 100%;
 }
