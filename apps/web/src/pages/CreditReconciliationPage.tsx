@@ -73,18 +73,7 @@ export function CreditReconciliationPage() {
       {error ? <p className="form-error">{error}</p> : null}
 
       <section className="card table-card">
-        <div className="card-header">
-          <div>
-            <h3 className="card-title">Reconciliation period</h3>
-            <p className="card-subtitle">
-              Pilih bulan untuk membandingkan entri kredit.
-            </p>
-          </div>
-          <span className="badge badge-info">
-            <Scale className="icon" aria-hidden="true" />
-            Ledger check
-          </span>
-        </div>
+        
         <div className="filter-bar">
           <div className="filter-field">
             <label htmlFor="reconciliation-month">Month</label>
@@ -110,14 +99,7 @@ export function CreditReconciliationPage() {
 
           <section className="grid-12">
             <article className="card table-card span-7">
-              <div className="card-header">
-                <div>
-                  <h3 className="card-title">By reason</h3>
-                  <p className="card-subtitle">
-                    Entri kredit untuk {data.periodMonth}
-                  </p>
-                </div>
-              </div>
+              
               <div className="table-wrap">
                 <table className="data-table">
                   <thead>

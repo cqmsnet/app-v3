@@ -136,20 +136,7 @@ export function NotificationsPage() {
       ) : null}
 
       <section className="card table-card">
-        <div className="card-header">
-          <div>
-            <h3 className="card-title">Delivery log</h3>
-            <p className="card-subtitle">
-              {loading
-                ? 'Memuatkan…'
-                : `${data?.pagination.total ?? 0} notifikasi ditemui`}
-            </p>
-          </div>
-          <span className="badge badge-info">
-            <Bell className="icon" aria-hidden="true" />
-            WhatsApp
-          </span>
-        </div>
+        
 
         <div className="filter-bar">
           <div className="filter-field search-field">

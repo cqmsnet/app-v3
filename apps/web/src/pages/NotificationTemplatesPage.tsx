@@ -261,14 +261,7 @@ export function NotificationTemplatesPage() {
       ) : null}
 
       <section className="card table-card">
-        <div className="card-header">
-          <div>
-            <h3 className="card-title">Template catalogue</h3>
-            <p className="card-subtitle">
-              {loading ? 'Memuatkan…' : `${items.length} templat`}
-            </p>
-          </div>
-        </div>
+        
         {loading ? (
           <div className="table-empty">
             <p>Memuatkan templat…</p>

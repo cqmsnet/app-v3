@@ -475,15 +475,7 @@ export function InvoiceDetailPage() {
 
       <section className="grid-12">
         <article className="card table-card span-7">
-          <div className="card-header">
-            <div>
-              <h3 className="card-title">Invoice lines</h3>
-              <p className="card-subtitle">
-                Jumlah invois boleh dihasilkan semula daripada baris ini.
-              </p>
-            </div>
-            <FileText className="icon" aria-hidden="true" />
-          </div>
+          
           <div className="table-wrap">
             <table className="data-table">
               <thead>
@@ -509,15 +501,7 @@ export function InvoiceDetailPage() {
         </article>
 
         <article className="card table-card span-5">
-          <div className="card-header">
-            <div>
-              <h3 className="card-title">Payments</h3>
-              <p className="card-subtitle">
-                Rekod pembayaran untuk invois ini.
-              </p>
-            </div>
-            <CreditCard className="icon" aria-hidden="true" />
-          </div>
+          
           {invoice.payments.length === 0 ? (
             <div className="table-empty">
               <p>Tiada pembayaran direkodkan.</p>

@@ -72,12 +72,7 @@ export function MyPayoutsPage() {
       </section>
 
       <section className="card table-card">
-        <div className="card-header">
-          <div>
-            <h3 className="card-title">Payout history</h3>
-            <p className="card-subtitle">Payout manual oleh pihak pentadbir.</p>
-          </div>
-        </div>
+        
 
         {data.items.length === 0 ? (
           <div className="table-empty">

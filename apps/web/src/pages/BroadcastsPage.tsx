@@ -306,14 +306,7 @@ export function BroadcastsPage() {
       </section>
 
       <section className="card table-card">
-        <div className="card-header">
-          <div>
-            <h3 className="card-title">Broadcast history</h3>
-            <p className="card-subtitle">
-              {loading ? 'Memuatkan…' : `${broadcasts.length} siaran`}
-            </p>
-          </div>
-        </div>
+        
         {loading ? (
           <div className="table-empty">
             <p>Memuatkan siaran…</p>

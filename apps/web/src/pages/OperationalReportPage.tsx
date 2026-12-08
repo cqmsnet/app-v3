@@ -85,12 +85,7 @@ export function OperationalReportPage() {
       {error ? <p className="form-error">{error}</p> : null}
 
       <section className="card table-card">
-        <div className="card-header">
-          <div>
-            <h3 className="card-title">Report period</h3>
-            <p className="card-subtitle">Pilih bulan laporan operasi.</p>
-          </div>
-        </div>
+        
         <div className="filter-bar">
           <div className="filter-field">
             <label htmlFor="operations-month">Month</label>
@@ -116,12 +111,7 @@ export function OperationalReportPage() {
 
           <section className="grid-12">
             <article className="card table-card span-6">
-              <div className="card-header">
-                <div>
-                  <h3 className="card-title">Teacher activity</h3>
-                  <p className="card-subtitle">Lessons and credit this month</p>
-                </div>
-              </div>
+              
               <div className="table-wrap">
                 <table className="data-table">
                   <thead>
@@ -159,12 +149,7 @@ export function OperationalReportPage() {
             </article>
 
             <article className="card table-card span-6">
-              <div className="card-header">
-                <div>
-                  <h3 className="card-title">Students by package</h3>
-                  <p className="card-subtitle">Active students</p>
-                </div>
-              </div>
+              
               <div className="table-wrap">
                 <table className="data-table">
                   <thead>
@@ -200,12 +185,7 @@ export function OperationalReportPage() {
 
           <section className="grid-12">
             <article className="card table-card span-6">
-              <div className="card-header">
-                <div>
-                  <h3 className="card-title">Attendance and grades</h3>
-                  <p className="card-subtitle">Lesson outcomes this month</p>
-                </div>
-              </div>
+              
               <div className="summary-list">
                 <div className="summary-row">
                   <span>Attended</span>
@@ -225,12 +205,7 @@ export function OperationalReportPage() {
             </article>
 
             <article className="card table-card span-6">
-              <div className="card-header">
-                <div>
-                  <h3 className="card-title">Cancellations</h3>
-                  <p className="card-subtitle">By source and status</p>
-                </div>
-              </div>
+              
               <div className="table-wrap">
                 <table className="data-table">
                   <thead>
@@ -261,17 +236,7 @@ export function OperationalReportPage() {
           </section>
 
           <section className="card table-card">
-            <div className="card-header">
-              <div>
-                <h3 className="card-title">Active classes without lesson</h3>
-                <p className="card-subtitle">
-                  Missing score candidates for this month
-                </p>
-              </div>
-              <span className="badge badge-warning">
-                {data.missingScores.length}
-              </span>
-            </div>
+            
             {data.missingScores.length === 0 ? (
               <div className="table-empty">
                 <p>Semua kelas aktif mempunyai rekod pelajaran.</p>

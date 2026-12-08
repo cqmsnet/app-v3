@@ -147,20 +147,7 @@ export function LessonsPage() {
       </section>
 
       <section className="card table-card">
-        <div className="card-header">
-          <div>
-            <h3 className="card-title">Today's classes</h3>
-            <p className="card-subtitle">
-              {loading
-                ? 'Memuatkan…'
-                : `${data?.items.length ?? 0} kelas dijadualkan`}
-            </p>
-          </div>
-          <span className="badge badge-neutral">
-            <CalendarDays className="icon" aria-hidden="true" />
-            {data?.date ?? '—'}
-          </span>
-        </div>
+        
 
         <div className="filter-bar">
           <div className="filter-field search-field">

@@ -309,12 +309,7 @@ export function ClassDetailPage() {
 
       <section className="grid-12 dashboard-lower">
         <article className="card table-card span-7">
-          <div className="card-header">
-            <div>
-              <h3 className="card-title">Class history</h3>
-              <p className="card-subtitle">Semua kelas untuk pelajar ini</p>
-            </div>
-          </div>
+          
           <div className="table-wrap">
             <table className="data-table">
               <thead>
@@ -344,12 +339,7 @@ export function ClassDetailPage() {
         </article>
 
         <article className="card table-card span-5">
-          <div className="card-header">
-            <div>
-              <h3 className="card-title">Recent lessons</h3>
-              <p className="card-subtitle">Kelas ini</p>
-            </div>
-          </div>
+          
           <div className="table-wrap">
             <table className="data-table">
               <thead>
@@ -374,20 +364,7 @@ export function ClassDetailPage() {
       </section>
 
       <section className="card table-card">
-        <div className="card-header">
-          <div>
-            <h3 className="card-title">Weekly schedule</h3>
-            <p className="card-subtitle">
-              {detail.classSchedules.length} slot mingguan untuk kelas ini
-            </p>
-          </div>
-          <Link
-            className="btn btn-secondary btn-sm"
-            to={`/teacher/${detail.teacherUuid}/schedule`}
-          >
-            Manage schedule
-          </Link>
-        </div>
+        
 
         {detail.classSchedules.length === 0 ? (
           <div className="table-empty">

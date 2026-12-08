@@ -276,15 +276,7 @@ export function ReportsPage() {
         </article>
 
         <article className="card table-card span-8">
-          <div className="card-header">
-            <div>
-              <h3 className="card-title">Active classes by module</h3>
-              <p className="card-subtitle">Taburan kelas aktif mengikut modul</p>
-            </div>
-            <span className="badge badge-neutral">
-              {report.summary.activeClasses} aktif
-            </span>
-          </div>
+          
           <div className="table-wrap">
             <table className="data-table">
               <thead>
@@ -317,22 +309,7 @@ export function ReportsPage() {
       </section>
 
       <section className="card table-card">
-        <div className="card-header">
-          <div>
-            <h3 className="card-title">Teacher workload</h3>
-            <p className="card-subtitle">
-              Pelajar aktif, kelas aktif dan slot mingguan
-            </p>
-          </div>
-          <span className="report-meta">
-            <span>{workload.length} guru</span>
-            <span className="dot" />
-            <span>
-              Dikemas kini{' '}
-              {new Date(report.generatedAt).toLocaleString('ms-MY')}
-            </span>
-          </span>
-        </div>
+        
 
         <div className="filter-bar">
           <div className="filter-field search-field">
@@ -401,23 +378,7 @@ export function ReportsPage() {
       </section>
 
       <section className="card table-card">
-        <div className="card-header">
-          <div>
-            <h3 className="card-title">Active classes without schedule</h3>
-            <p className="card-subtitle">
-              Kelas aktif yang belum mempunyai slot mingguan
-            </p>
-          </div>
-          <span
-            className={`badge ${
-              report.unscheduledClasses.length === 0
-                ? 'badge-success'
-                : 'badge-warning'
-            }`}
-          >
-            {report.unscheduledClasses.length} kelas
-          </span>
-        </div>
+        
 
         {report.unscheduledClasses.length === 0 ? (
           <div className="table-empty">

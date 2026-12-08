@@ -87,18 +87,7 @@ export function ClassesPage() {
       </section>
 
       <section className="card table-card">
-        <div className="card-header">
-          <div>
-            <h3 className="card-title">Class directory</h3>
-            <p className="card-subtitle">
-              {loading ? 'Memuatkan…' : `${total} kelas ditemui`}
-            </p>
-          </div>
-          <span className="badge badge-neutral">
-            {items.filter((item) => item.status === 'active').length} aktif di
-            halaman ini
-          </span>
-        </div>
+        
 
         <div className="filter-bar">
           <div className="filter-field search-field">

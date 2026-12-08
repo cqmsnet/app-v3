@@ -78,12 +78,7 @@ export function PaymentReconciliationPage() {
       {error ? <p className="form-error">{error}</p> : null}
 
       <section className="card table-card">
-        <div className="card-header">
-          <div>
-            <h3 className="card-title">Reconciliation period</h3>
-            <p className="card-subtitle">Pilih bulan untuk semakan kewangan.</p>
-          </div>
-        </div>
+        
         <div className="filter-bar">
           <div className="filter-field">
             <label htmlFor="payment-reconciliation-month">Month</label>
@@ -161,12 +156,7 @@ export function PaymentReconciliationPage() {
             </article>
 
             <article className="card table-card span-4">
-              <div className="card-header">
-                <div>
-                  <h3 className="card-title">Collections by method</h3>
-                  <p className="card-subtitle">Bayaran berjaya</p>
-                </div>
-              </div>
+              
               <div className="table-wrap">
                 <table className="data-table">
                   <thead>
@@ -197,14 +187,7 @@ export function PaymentReconciliationPage() {
           </section>
 
           <section className="card table-card">
-            <div className="card-header">
-              <div>
-                <h3 className="card-title">Exception queue</h3>
-                <p className="card-subtitle">
-                  Bayaran yang memerlukan tindakan
-                </p>
-              </div>
-            </div>
+            
             {data.exceptions.length === 0 ? (
               <div className="table-empty">
                 <p>Tiada pengecualian untuk bulan ini.</p>

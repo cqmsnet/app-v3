@@ -65,16 +65,7 @@ export function PayoutReportPage() {
       {error ? <p className="form-error">{error}</p> : null}
 
       <section className="card table-card">
-        <div className="card-header">
-          <div>
-            <h3 className="card-title">Report period</h3>
-            <p className="card-subtitle">Pilih bulan laporan payout.</p>
-          </div>
-          <span className="badge badge-info">
-            <Wallet className="icon" aria-hidden="true" />
-            Manual payouts
-          </span>
-        </div>
+        
         <div className="filter-bar">
           <div className="filter-field">
             <label htmlFor="payout-report-month">Month</label>
@@ -99,14 +90,7 @@ export function PayoutReportPage() {
         <>
 
           <section className="card table-card">
-            <div className="card-header">
-              <div>
-                <h3 className="card-title">By teacher</h3>
-                <p className="card-subtitle">
-                  Lesson totals are for reference only; payout is manual.
-                </p>
-              </div>
-            </div>
+            
             {data.byTeacher.length === 0 ? (
               <div className="table-empty">
                 <p>Tiada payout untuk bulan ini.</p>
@@ -148,17 +132,7 @@ export function PayoutReportPage() {
           </section>
 
           <section className="card table-card">
-            <div className="card-header">
-              <div>
-                <h3 className="card-title">Pending approvals</h3>
-                <p className="card-subtitle">
-                  Payout submitted dan menunggu kelulusan.
-                </p>
-              </div>
-              <span className="badge badge-warning">
-                {data.pending.length} menunggu
-              </span>
-            </div>
+            
             {data.pending.length === 0 ? (
               <div className="table-empty">
                 <p>Tiada payout menunggu kelulusan.</p>

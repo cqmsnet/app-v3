@@ -1008,11 +1008,6 @@ button {
   overflow: hidden;
 }
 
-.table-card .card-header {
-  margin-bottom: 0;
-  padding: 22px 22px 16px;
-}
-
 .table-wrap {
   width: 100%;
   overflow-x: auto;
@@ -3257,10 +3252,6 @@ button {
 
   .card-pad {
     padding: 17px;
-  }
-
-  .table-card .card-header {
-    padding: 17px 17px 13px;
   }
 
   .stat-card {

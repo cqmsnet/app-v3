@@ -259,14 +259,7 @@ export function CreditsPage() {
         </section>
 
         <section className="card table-card">
-          <div className="card-header">
-            <div>
-              <h3 className="card-title">Find student</h3>
-              <p className="card-subtitle">
-                Taip nama, e-mel atau telefon pelajar.
-              </p>
-            </div>
-          </div>
+          
           <div className="filter-bar">
             <div className="filter-field search-field">
               <label htmlFor="credit-student-search">Search</label>
@@ -386,23 +379,7 @@ export function CreditsPage() {
 
       <section className="grid-12">
         <article className="card table-card span-8">
-          <div className="card-header">
-            <div>
-              <h3 className="card-title">Credit ledger</h3>
-              <p className="card-subtitle">
-                {ledger?.pagination.total ?? 0} entri · baki dikira daripada
-                ledger
-              </p>
-            </div>
-            <button
-              className="btn btn-secondary btn-sm"
-              type="button"
-              onClick={() => void load()}
-            >
-              <RefreshCw className="icon" aria-hidden="true" />
-              Refresh
-            </button>
-          </div>
+          
 
           <div className="filter-bar">
             <div className="filter-field">

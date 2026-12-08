@@ -64,16 +64,7 @@ export function ReceiptsPage() {
       {error ? <p className="form-error">{error}</p> : null}
 
       <section className="card table-card">
-        <div className="card-header">
-          <div>
-            <h3 className="card-title">Receipt records</h3>
-            <p className="card-subtitle">
-              {loading
-                ? 'Memuatkan…'
-                : `${data?.pagination.total ?? 0} resit ditemui`}
-            </p>
-          </div>
-        </div>
+        
 
         <div className="filter-bar">
           <div className="filter-field search-field">

@@ -158,16 +158,7 @@ export function TicketsPage() {
       </section>
 
       <section className="card table-card">
-        <div className="card-header">
-          <div>
-            <h3 className="card-title">Ticket list</h3>
-            <p className="card-subtitle">
-              {loading
-                ? 'Memuatkan…'
-                : `${data?.pagination.total ?? 0} tiket ditemui`}
-            </p>
-          </div>
-        </div>
+        
 
         <div className="filter-bar">
           <div className="filter-field search-field">

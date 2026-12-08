@@ -92,21 +92,7 @@ export function LessonHistoryPage() {
       {error ? <p className="form-error">{error}</p> : null}
 
       <section className="card table-card">
-        <div className="card-header">
-          <div>
-            <h3 className="card-title">Lesson records</h3>
-            <p className="card-subtitle">
-              {loading ? 'Memuatkan…' : `${total} pelajaran ditemui`}
-            </p>
-          </div>
-          <span className="report-meta">
-            <span>Grade A: {summary?.gradeA ?? 0}</span>
-            <span className="dot" />
-            <span>B: {summary?.gradeB ?? 0}</span>
-            <span className="dot" />
-            <span>C: {summary?.gradeC ?? 0}</span>
-          </span>
-        </div>
+        
 
         <div className="filter-bar">
           <div className="filter-field search-field">

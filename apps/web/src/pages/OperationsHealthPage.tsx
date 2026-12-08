@@ -73,16 +73,7 @@ export function OperationsHealthPage() {
       {error ? <p className="form-error">{error}</p> : null}
 
       <section className="card table-card">
-        <div className="card-header">
-          <div>
-            <h3 className="card-title">Health period</h3>
-            <p className="card-subtitle">Pilih bulan semakan.</p>
-          </div>
-          <span className="badge badge-info">
-            <Activity className="icon" aria-hidden="true" />
-            Live
-          </span>
-        </div>
+        
         <div className="filter-bar">
           <div className="filter-field">
             <label htmlFor="health-month">Month</label>
@@ -169,17 +160,7 @@ export function OperationsHealthPage() {
           </section>
 
           <section className="card table-card">
-            <div className="card-header">
-              <div>
-                <h3 className="card-title">Recent failed notifications</h3>
-                <p className="card-subtitle">
-                  Perlu retry atau semakan provider.
-                </p>
-              </div>
-              <Link className="row-action" to="/notifications">
-                Open notifications
-              </Link>
-            </div>
+            
             {data.notifications.recentFailed.length === 0 ? (
               <div className="table-empty">
                 <p>Tiada notifikasi gagal.</p>

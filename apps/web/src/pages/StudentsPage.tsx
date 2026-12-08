@@ -85,18 +85,7 @@ export function StudentsPage() {
       </section>
 
       <section className="card table-card">
-        <div className="card-header">
-          <div>
-            <h3 className="card-title">Student directory</h3>
-            <p className="card-subtitle">
-              {loading ? 'Memuatkan…' : `${total} pelajar ditemui`}
-            </p>
-          </div>
-          <span className="badge badge-neutral">
-            <Users className="icon" aria-hidden="true" />
-            {items.filter((item) => item.status === 'active').length} aktif
-          </span>
-        </div>
+        
 
         <div className="filter-bar">
           <div className="filter-field search-field">

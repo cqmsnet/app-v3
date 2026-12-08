@@ -123,18 +123,7 @@ export function CorrectionsPage() {
       {error ? <p className="form-error">{error}</p> : null}
 
       <section className="card table-card">
-        <div className="card-header">
-          <div>
-            <h3 className="card-title">Correction requests</h3>
-            <p className="card-subtitle">
-              {loading ? 'Memuatkan…' : `${total} permohonan ditemui`}
-            </p>
-          </div>
-          <span className="badge badge-info">
-            <ClipboardCheck className="icon" aria-hidden="true" />
-            {items.filter((row) => row.status === 'pending').length} menunggu
-          </span>
-        </div>
+        
 
         <div className="filter-bar">
           <div className="filter-field">

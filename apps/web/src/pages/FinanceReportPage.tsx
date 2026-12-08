@@ -81,16 +81,7 @@ export function FinanceReportPage() {
       {error ? <p className="form-error">{error}</p> : null}
 
       <section className="card table-card">
-        <div className="card-header">
-          <div>
-            <h3 className="card-title">Report period</h3>
-            <p className="card-subtitle">Pilih bulan laporan kewangan.</p>
-          </div>
-          <span className="badge badge-info">
-            <BarChart3 className="icon" aria-hidden="true" />
-            Finance
-          </span>
-        </div>
+        
         <div className="filter-bar">
           <div className="filter-field">
             <label htmlFor="finance-report-month">Month</label>
@@ -147,12 +138,7 @@ export function FinanceReportPage() {
             </article>
 
             <article className="card table-card span-6">
-              <div className="card-header">
-                <div>
-                  <h3 className="card-title">Collections</h3>
-                  <p className="card-subtitle">Mengikut kaedah bayaran</p>
-                </div>
-              </div>
+              
               <div className="table-wrap">
                 <table className="data-table">
                   <thead>

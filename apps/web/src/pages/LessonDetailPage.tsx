@@ -238,16 +238,7 @@ export function LessonDetailPage() {
       </section>
 
       <section className="card table-card">
-        <div className="card-header">
-          <div>
-            <h3 className="card-title">Corrections</h3>
-            <p className="card-subtitle">Sejarah permohonan pembetulan</p>
-          </div>
-          <span className="badge badge-neutral">
-            <History className="icon" aria-hidden="true" />
-            {lesson.corrections.length} rekod
-          </span>
-        </div>
+        
 
         {lesson.corrections.length === 0 ? (
           <div className="table-empty">
