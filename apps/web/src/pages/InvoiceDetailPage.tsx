@@ -261,25 +261,6 @@ export function InvoiceDetailPage() {
               </div>
             </div>
 
-            <div className="invoice-doc-facts">
-              <div>
-                <span>Student</span>
-                <strong>{invoice.studentName}</strong>
-              </div>
-              <div>
-                <span>Package</span>
-                <strong>{invoice.packageCode}</strong>
-              </div>
-              <div>
-                <span>Period</span>
-                <strong>{invoice.periodMonth}</strong>
-              </div>
-              <div>
-                <span>Due date</span>
-                <strong>{invoice.dueDate ?? '—'}</strong>
-              </div>
-            </div>
-
             <div className="invoice-doc-table-wrap">
               <table className="invoice-doc-table">
                 <thead>
@@ -318,19 +299,109 @@ export function InvoiceDetailPage() {
               <strong>{formatSen(invoice.amountSen)}</strong>
             </div>
 
-            <div className="invoice-doc-summary">
-              <div>
-                <span>Paid</span>
-                <strong>{formatSen(invoice.paidSen)}</strong>
+            <div className="invoice-payment-record">
+              <div className="invoice-payment-record-header">
+                <div>
+                  <h4>Record payment</h4>
+                  <p>Bayaran manual, pindahan bank atau tunai.</p>
+                </div>
+                <span className="badge badge-neutral">
+                  Outstanding {formatSen(invoice.outstandingSen)}
+                </span>
               </div>
-              <div>
-                <span>Outstanding</span>
-                <strong>{formatSen(invoice.outstandingSen)}</strong>
-              </div>
-              <div>
-                <span>Carry forward</span>
-                <strong>{invoice.carryforwardCredit}</strong>
-              </div>
+
+              {invoice.status === 'void' ? (
+                <p className="muted">
+                  Invois ini dibatalkan; bayaran tidak diterima.
+                </p>
+              ) : invoice.status === 'paid' ? (
+                <p className="muted">Invois ini sudah dibayar sepenuhnya.</p>
+              ) : (
+                <>
+                  <div className="form-grid">
+                    <div className="field">
+                      <label htmlFor="payment-amount">Amount (RM)</label>
+                      <input
+                        className="input"
+                        id="payment-amount"
+                        type="number"
+                        min="0.01"
+                        step="0.01"
+                        value={amount}
+                        onChange={(event) => setAmount(event.target.value)}
+                      />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="payment-method">Method</label>
+                      <select
+                        className="select"
+                        id="payment-method"
+                        value={method}
+                        onChange={(event) =>
+                          setMethod(
+                            event.target.value as
+                              | 'cash'
+                              | 'bank_transfer'
+                              | 'manual',
+                          )
+                        }
+                      >
+                        <option value="bank_transfer">Bank transfer</option>
+                        <option value="cash">Cash</option>
+                        <option value="manual">Manual</option>
+                      </select>
+                    </div>
+                    <div className="field">
+                      <label htmlFor="payment-date">Paid at</label>
+                      <input
+                        className="input"
+                        id="payment-date"
+                        type="date"
+                        value={paidAt}
+                        onChange={(event) => setPaidAt(event.target.value)}
+                      />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="payment-reference">Reference</label>
+                      <input
+                        className="input"
+                        id="payment-reference"
+                        value={reference}
+                        onChange={(event) => setReference(event.target.value)}
+                        placeholder="Bank reference or note"
+                      />
+                    </div>
+                    <div className="field field-wide">
+                      <label htmlFor="payment-proof">Proof file</label>
+                      <input
+                        className="input"
+                        id="payment-proof"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,application/pdf"
+                        onChange={(event) =>
+                          setProofFile(event.target.files?.[0] ?? null)
+                        }
+                      />
+                      <p className="helper">
+                        JPEG, PNG, WebP atau PDF · maksimum 5MB.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    className="btn btn-primary invoice-action-button"
+                    type="button"
+                    disabled={savingPayment}
+                    onClick={() => void recordPayment()}
+                  >
+                    {savingPayment ? (
+                      <Loader2 className="icon" aria-hidden="true" />
+                    ) : (
+                      <Upload className="icon" aria-hidden="true" />
+                    )}
+                    {savingPayment ? 'Menyimpan…' : 'Record payment'}
+                  </button>
+                </>
+              )}
             </div>
 
             {invoice.voidedAt ? (
@@ -446,103 +517,6 @@ export function InvoiceDetailPage() {
                 <User className="icon" aria-hidden="true" />
                 View student
               </Link>
-            </div>
-
-            <div className="invoice-action-section">
-              <h4>Record payment</h4>
-
-              {invoice.status === 'void' ? (
-                <p className="muted">
-                  Invois ini dibatalkan; bayaran tidak diterima.
-                </p>
-              ) : invoice.status === 'paid' ? (
-                <p className="muted">Invois ini sudah dibayar sepenuhnya.</p>
-              ) : (
-                <>
-                  <div className="form-grid">
-                    <div className="field">
-                      <label htmlFor="payment-amount">Amount (RM)</label>
-                      <input
-                        className="input"
-                        id="payment-amount"
-                        type="number"
-                        min="0.01"
-                        step="0.01"
-                        value={amount}
-                        onChange={(event) => setAmount(event.target.value)}
-                      />
-                    </div>
-                    <div className="field">
-                      <label htmlFor="payment-method">Method</label>
-                      <select
-                        className="select"
-                        id="payment-method"
-                        value={method}
-                        onChange={(event) =>
-                          setMethod(
-                            event.target.value as
-                              | 'cash'
-                              | 'bank_transfer'
-                              | 'manual',
-                          )
-                        }
-                      >
-                        <option value="bank_transfer">Bank transfer</option>
-                        <option value="cash">Cash</option>
-                        <option value="manual">Manual</option>
-                      </select>
-                    </div>
-                    <div className="field">
-                      <label htmlFor="payment-date">Paid at</label>
-                      <input
-                        className="input"
-                        id="payment-date"
-                        type="date"
-                        value={paidAt}
-                        onChange={(event) => setPaidAt(event.target.value)}
-                      />
-                    </div>
-                    <div className="field">
-                      <label htmlFor="payment-reference">Reference</label>
-                      <input
-                        className="input"
-                        id="payment-reference"
-                        value={reference}
-                        onChange={(event) => setReference(event.target.value)}
-                        placeholder="Bank reference or note"
-                      />
-                    </div>
-                    <div className="field field-wide">
-                      <label htmlFor="payment-proof">Proof file</label>
-                      <input
-                        className="input"
-                        id="payment-proof"
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp,application/pdf"
-                        onChange={(event) =>
-                          setProofFile(event.target.files?.[0] ?? null)
-                        }
-                      />
-                      <p className="helper">
-                        JPEG, PNG, WebP atau PDF · maksimum 5MB.
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    className="btn btn-primary invoice-action-button"
-                    type="button"
-                    disabled={savingPayment}
-                    onClick={() => void recordPayment()}
-                  >
-                    {savingPayment ? (
-                      <Loader2 className="icon" aria-hidden="true" />
-                    ) : (
-                      <Upload className="icon" aria-hidden="true" />
-                    )}
-                    {savingPayment ? 'Menyimpan…' : 'Record payment'}
-                  </button>
-                </>
-              )}
             </div>
 
             <div className="invoice-action-section">
