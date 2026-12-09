@@ -9,6 +9,7 @@ import {
   Loader2,
   ReceiptText,
   Upload,
+  User,
 } from 'lucide-react'
 import {
   formatSen,
@@ -25,6 +26,14 @@ const statusBadge: Record<string, string> = {
   paid: 'badge-success',
   void: 'badge-neutral',
   carried_forward: 'badge-neutral',
+}
+
+function formatDate(value: string) {
+  return new Date(value).toLocaleDateString('en-MY', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
 }
 
 export function InvoiceDetailPage() {
@@ -183,30 +192,24 @@ export function InvoiceDetailPage() {
     )
   }
 
+  const invoiceNumber = `INV-${invoice.uuid
+    .replaceAll('-', '')
+    .slice(-8)
+    .toUpperCase()}`
+  const itemRows =
+    invoice.lines.length > 0
+      ? invoice.lines
+      : [
+          {
+            id: 0,
+            description: `${invoice.packageCode} · ${invoice.periodMonth}`,
+            quantity: 1,
+            amountSen: invoice.amountSen,
+          },
+        ]
+
   return (
     <>
-      <section className="hero-row">
-        <div>
-          <h2>{invoice.studentName}</h2>
-          <p>
-            {invoice.periodMonth} · {invoice.packageCode} ·{' '}
-            {formatSen(invoice.amountSen)}
-          </p>
-        </div>
-        <div className="hero-actions">
-          <Link className="btn btn-secondary" to="/invoices">
-            <ArrowLeft className="icon" aria-hidden="true" />
-            Back to invoices
-          </Link>
-          <Link
-            className="btn btn-secondary"
-            to={`/student/${invoice.studentUuid}`}
-          >
-            View student
-          </Link>
-        </div>
-      </section>
-
       {error ? <p className="form-error">{error}</p> : null}
       {paymentMessage ? (
         <p className="helper" style={{ marginBottom: '12px' }}>
@@ -214,362 +217,412 @@ export function InvoiceDetailPage() {
         </p>
       ) : null}
 
-      <section className="grid-12">
-        <article className="card card-pad span-7">
-          <div className="card-header">
-            <div>
-              <h3 className="card-title">Invoice details</h3>
-              <p className="card-subtitle">Snapshot semasa invois</p>
-            </div>
-            <span
-              className={`badge ${
-                statusBadge[invoice.status] ?? 'badge-neutral'
-              }`}
-            >
-              {invoice.status}
-            </span>
-          </div>
-          <div className="info-grid">
-            <div className="info-item">
-              <span>Student</span>
-              <strong>{invoice.studentName}</strong>
-            </div>
-            <div className="info-item">
-              <span>Phone</span>
-              <strong>{invoice.studentPhone}</strong>
-            </div>
-            <div className="info-item">
-              <span>Period</span>
-              <strong>{invoice.periodMonth}</strong>
-            </div>
-            <div className="info-item">
-              <span>Package</span>
-              <strong>{invoice.packageCode}</strong>
-            </div>
-            <div className="info-item">
-              <span>Issued</span>
-              <strong>
-                {new Date(invoice.issuedAt).toLocaleString('ms-MY')}
-              </strong>
-            </div>
-            <div className="info-item">
-              <span>Due date</span>
-              <strong>{invoice.dueDate ?? '—'}</strong>
-            </div>
-            {invoice.voidedAt ? (
-              <>
-                <div className="info-item">
-                  <span>Voided at</span>
-                  <strong>
-                    {new Date(invoice.voidedAt).toLocaleString('ms-MY')}
-                  </strong>
-                </div>
-                <div className="info-item info-item-wide">
-                  <span>Void reason</span>
-                  <strong>{invoice.voidReason ?? '—'}</strong>
-                </div>
-              </>
-            ) : null}
-          </div>
-        </article>
-
-        <article className="card card-pad span-5">
-          <div className="card-header">
-            <div>
-              <h3 className="card-title">Void invoice</h3>
-              <p className="card-subtitle">
-                Invois tidak dipadam; sejarah kekal.
-              </p>
-            </div>
-            <Ban className="icon" aria-hidden="true" />
-          </div>
-
-          {invoice.status === 'void' ? (
-            <p className="muted">Invois ini sudah dibatalkan.</p>
-          ) : invoice.status === 'paid' ? (
-            <p className="muted">
-              Invois yang sudah dibayar tidak boleh dibatalkan di sini.
-            </p>
-          ) : (
-            <>
-              <div className="field">
-                <label htmlFor="invoice-void-reason">Reason</label>
-                <textarea
-                  className="textarea"
-                  id="invoice-void-reason"
-                  value={voidReason}
-                  onChange={(event) => setVoidReason(event.target.value)}
-                  placeholder="Sebab pembatalan invois…"
-                />
-              </div>
-              <button
-                className="btn btn-secondary"
-                type="button"
-                disabled={voiding || !voidReason.trim()}
-                onClick={() => void voidCurrent()}
-                style={{ marginTop: '12px' }}
-              >
-                {voiding ? (
-                  <Loader2 className="icon" aria-hidden="true" />
-                ) : (
-                  <Ban className="icon" aria-hidden="true" />
-                )}
-                {voiding ? 'Membatalkan…' : 'Void invoice'}
-              </button>
-            </>
-          )}
-        </article>
-      </section>
-
-      <section className="grid-12">
-        <article className="card card-pad span-7">
-          <div className="card-header">
-            <div>
-              <h3 className="card-title">Record payment</h3>
-              <p className="card-subtitle">
-                Bayaran manual, pindahan bank atau tunai.
-              </p>
-            </div>
-            <CreditCard className="icon" aria-hidden="true" />
-          </div>
-
-          {invoice.status === 'void' ? (
-            <p className="muted">Invois ini dibatalkan; bayaran tidak diterima.</p>
-          ) : invoice.status === 'paid' ? (
-            <p className="muted">Invois ini sudah dibayar sepenuhnya.</p>
-          ) : (
-            <>
-              <div className="form-grid">
-                <div className="field">
-                  <label htmlFor="payment-amount">Amount (RM)</label>
-                  <input
-                    className="input"
-                    id="payment-amount"
-                    type="number"
-                    min="0.01"
-                    step="0.01"
-                    value={amount}
-                    onChange={(event) => setAmount(event.target.value)}
-                  />
-                </div>
-                <div className="field">
-                  <label htmlFor="payment-method">Method</label>
-                  <select
-                    className="select"
-                    id="payment-method"
-                    value={method}
-                    onChange={(event) =>
-                      setMethod(
-                        event.target.value as
-                          | 'cash'
-                          | 'bank_transfer'
-                          | 'manual',
-                      )
-                    }
-                  >
-                    <option value="bank_transfer">Bank transfer</option>
-                    <option value="cash">Cash</option>
-                    <option value="manual">Manual</option>
-                  </select>
-                </div>
-                <div className="field">
-                  <label htmlFor="payment-date">Paid at</label>
-                  <input
-                    className="input"
-                    id="payment-date"
-                    type="date"
-                    value={paidAt}
-                    onChange={(event) => setPaidAt(event.target.value)}
-                  />
-                </div>
-                <div className="field">
-                  <label htmlFor="payment-reference">Reference</label>
-                  <input
-                    className="input"
-                    id="payment-reference"
-                    value={reference}
-                    onChange={(event) => setReference(event.target.value)}
-                    placeholder="Bank reference or note"
-                  />
-                </div>
-                <div className="field field-wide">
-                  <label htmlFor="payment-proof">Proof file</label>
-                  <input
-                    className="input"
-                    id="payment-proof"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp,application/pdf"
-                    onChange={(event) =>
-                      setProofFile(event.target.files?.[0] ?? null)
-                    }
-                  />
-                  <p className="helper">JPEG, PNG, WebP atau PDF · maksimum 5MB.</p>
+      <section className="grid-12 invoice-detail-layout">
+        <div className="span-8 invoice-main">
+          <article className="card card-pad invoice-document">
+            <div className="invoice-doc-top">
+              <div className="invoice-doc-brand">
+                <img src="/cqms-icon.png" alt="CQMS" />
+                <div>
+                  <strong>CQMS</strong>
+                  <span>Celik Al-Quran</span>
+                  <span>app.celikquran.com</span>
                 </div>
               </div>
-              <button
-                className="btn btn-primary"
-                type="button"
-                disabled={savingPayment}
-                onClick={() => void recordPayment()}
-                style={{ marginTop: '12px' }}
-              >
-                {savingPayment ? (
-                  <Loader2 className="icon" aria-hidden="true" />
-                ) : (
-                  <Upload className="icon" aria-hidden="true" />
-                )}
-                {savingPayment ? 'Menyimpan…' : 'Record payment'}
-              </button>
-            </>
-          )}
-        </article>
-
-        <article className="card card-pad span-5">
-          <div className="card-header">
-            <div>
-              <h3 className="card-title">Billplz</h3>
-              <p className="card-subtitle">
-                Cipta bill online untuk baki invois.
-              </p>
+              <div className="invoice-doc-meta">
+                <div>
+                  <span>Date</span>
+                  <strong>{formatDate(invoice.issuedAt)}</strong>
+                </div>
+                <div>
+                  <span>Invoice No</span>
+                  <strong>{invoiceNumber}</strong>
+                </div>
+              </div>
             </div>
-            <ExternalLink className="icon" aria-hidden="true" />
-          </div>
 
-          {invoice.outstandingSen === 0 ? (
-            <p className="muted">Tiada baki untuk dibayar.</p>
-          ) : (
-            <>
-              <p className="helper">
-                Bill dicipta untuk baki {formatSen(invoice.outstandingSen)}.
-              </p>
-              <button
-                className="btn btn-secondary"
-                type="button"
-                disabled={billplzLoading}
-                onClick={() => void billplz()}
-                style={{ marginTop: '12px' }}
-              >
-                {billplzLoading ? (
-                  <Loader2 className="icon" aria-hidden="true" />
-                ) : (
-                  <ExternalLink className="icon" aria-hidden="true" />
-                )}
-                {billplzLoading ? 'Mencipta…' : 'Create Billplz bill'}
-              </button>
-              {billplzUrl ? (
-                <p style={{ marginTop: '12px' }}>
-                  <a
-                    className="row-action"
-                    href={billplzUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Open bill <ExternalLink className="icon" aria-hidden="true" />
-                  </a>
+            <div className="invoice-doc-parties">
+              <div>
+                <span className="invoice-doc-label">Bill to</span>
+                <strong>{invoice.studentName}</strong>
+                <p>{invoice.studentPhone}</p>
+                <p>
+                  {invoice.periodMonth} · {invoice.packageCode}
                 </p>
-              ) : null}
-            </>
-          )}
-        </article>
-      </section>
-
-      <section className="grid-12">
-        <article className="card table-card span-7">
-          
-          <div className="table-wrap">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Type</th>
-                  <th>Description</th>
-                  <th>Qty</th>
-                  <th>Amount</th>
-                </tr>
-              </thead>
-              <tbody>
-                {invoice.lines.map((line) => (
-                  <tr key={line.id}>
-                    <td>{line.type}</td>
-                    <td>{line.description}</td>
-                    <td className="num">{line.quantity}</td>
-                    <td className="num">{formatSen(line.amountSen)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </article>
-
-        <article className="card table-card span-5">
-          
-          {invoice.payments.length === 0 ? (
-            <div className="table-empty">
-              <p>Tiada pembayaran direkodkan.</p>
+              </div>
+              <div className="invoice-doc-status">
+                <span className="invoice-doc-label">Status</span>
+                <span
+                  className={`badge ${
+                    statusBadge[invoice.status] ?? 'badge-neutral'
+                  }`}
+                >
+                  {invoice.status}
+                </span>
+              </div>
             </div>
-          ) : (
-            <div className="table-wrap">
-              <table className="data-table">
+
+            <div className="invoice-doc-facts">
+              <div>
+                <span>Student</span>
+                <strong>{invoice.studentName}</strong>
+              </div>
+              <div>
+                <span>Package</span>
+                <strong>{invoice.packageCode}</strong>
+              </div>
+              <div>
+                <span>Period</span>
+                <strong>{invoice.periodMonth}</strong>
+              </div>
+              <div>
+                <span>Due date</span>
+                <strong>{invoice.dueDate ?? '—'}</strong>
+              </div>
+            </div>
+
+            <div className="invoice-doc-table-wrap">
+              <table className="invoice-doc-table">
                 <thead>
                   <tr>
-                    <th>Date</th>
-                    <th>Method</th>
-                    <th>Status</th>
-                    <th>Amount</th>
-                    <th></th>
+                    <th>Qty</th>
+                    <th>Items</th>
+                    <th className="num">Unit Price</th>
+                    <th className="num">Line Total</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {invoice.payments.map((payment) => (
-                    <tr key={payment.uuid}>
-                      <td className="num">
-                        {new Date(payment.createdAt).toLocaleDateString('ms-MY')}
-                      </td>
-                      <td>{payment.method}</td>
-                      <td>{payment.status}</td>
-                      <td className="num">{formatSen(payment.amountSen)}</td>
-                      <td>
-                        <div className="row-actions">
-                          {payment.proofFileUuid ? (
-                            <a
-                              className="row-action"
-                              href={fileUrl(payment.proofFileUuid)}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              Proof
-                            </a>
-                          ) : null}
-                          {payment.receiptUuid ? (
-                            <Link
-                              className="row-action"
-                              to={`/receipt/${payment.receiptUuid}`}
-                            >
-                              <ReceiptText
-                                className="icon"
-                                aria-hidden="true"
-                              />
-                              Receipt
-                            </Link>
-                          ) : null}
-                          {payment.vendorUrl ? (
-                            <a
-                              className="row-action"
-                              href={payment.vendorUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              Bill
-                            </a>
-                          ) : null}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
+                  {itemRows.map((line) => {
+                    const unitPriceSen =
+                      line.quantity > 0
+                        ? Math.round(line.amountSen / line.quantity)
+                        : line.amountSen
+                    return (
+                      <tr key={line.id}>
+                        <td>{line.quantity}</td>
+                        <td>{line.description}</td>
+                        <td className="num">
+                          {unitPriceSen === 0
+                            ? 'Included'
+                            : formatSen(unitPriceSen)}
+                        </td>
+                        <td className="num">{formatSen(line.amountSen)}</td>
+                      </tr>
+                    )
+                  })}
                 </tbody>
               </table>
             </div>
-          )}
-        </article>
+
+            <div className="invoice-doc-total">
+              <span>Total</span>
+              <strong>{formatSen(invoice.amountSen)}</strong>
+            </div>
+
+            <div className="invoice-doc-summary">
+              <div>
+                <span>Paid</span>
+                <strong>{formatSen(invoice.paidSen)}</strong>
+              </div>
+              <div>
+                <span>Outstanding</span>
+                <strong>{formatSen(invoice.outstandingSen)}</strong>
+              </div>
+              <div>
+                <span>Carry forward</span>
+                <strong>{invoice.carryforwardCredit}</strong>
+              </div>
+            </div>
+
+            {invoice.voidedAt ? (
+              <div className="invoice-doc-note">
+                <strong>Voided</strong>
+                <span>
+                  {formatDate(invoice.voidedAt)} ·{' '}
+                  {invoice.voidReason ?? 'Tiada sebab direkodkan.'}
+                </span>
+              </div>
+            ) : null}
+
+            <div className="invoice-doc-footer">
+              <span>Prepared by CQMS · app.celikquran.com</span>
+              <span>Payment status: {invoice.status}</span>
+            </div>
+          </article>
+
+          <article className="card table-card">
+            {invoice.payments.length === 0 ? (
+              <div className="table-empty">
+                <p>Tiada pembayaran direkodkan.</p>
+              </div>
+            ) : (
+              <div className="table-wrap">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Method</th>
+                      <th>Status</th>
+                      <th>Amount</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {invoice.payments.map((payment) => (
+                      <tr key={payment.uuid}>
+                        <td className="num">
+                          {new Date(payment.createdAt).toLocaleDateString(
+                            'ms-MY',
+                          )}
+                        </td>
+                        <td>{payment.method}</td>
+                        <td>{payment.status}</td>
+                        <td className="num">
+                          {formatSen(payment.amountSen)}
+                        </td>
+                        <td>
+                          <div className="row-actions">
+                            {payment.proofFileUuid ? (
+                              <a
+                                className="row-action"
+                                href={fileUrl(payment.proofFileUuid)}
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                                Proof
+                              </a>
+                            ) : null}
+                            {payment.receiptUuid ? (
+                              <Link
+                                className="row-action"
+                                to={`/receipt/${payment.receiptUuid}`}
+                              >
+                                <ReceiptText
+                                  className="icon"
+                                  aria-hidden="true"
+                                />
+                                Receipt
+                              </Link>
+                            ) : null}
+                            {payment.vendorUrl ? (
+                              <a
+                                className="row-action"
+                                href={payment.vendorUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                                Bill
+                              </a>
+                            ) : null}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </article>
+        </div>
+
+        <aside className="span-4 invoice-side">
+          <article className="card card-pad invoice-actions-card">
+            <div className="card-header">
+              <div>
+                <h3 className="card-title">Actions</h3>
+                <p className="card-subtitle">Invois dan bayaran</p>
+              </div>
+              <FileText className="icon" aria-hidden="true" />
+            </div>
+
+            <div className="invoice-action-links">
+              <Link className="btn btn-secondary" to="/invoices">
+                <ArrowLeft className="icon" aria-hidden="true" />
+                Back to invoices
+              </Link>
+              <Link
+                className="btn btn-secondary"
+                to={`/student/${invoice.studentUuid}`}
+              >
+                <User className="icon" aria-hidden="true" />
+                View student
+              </Link>
+            </div>
+
+            <div className="invoice-action-section">
+              <h4>Record payment</h4>
+
+              {invoice.status === 'void' ? (
+                <p className="muted">
+                  Invois ini dibatalkan; bayaran tidak diterima.
+                </p>
+              ) : invoice.status === 'paid' ? (
+                <p className="muted">Invois ini sudah dibayar sepenuhnya.</p>
+              ) : (
+                <>
+                  <div className="form-grid">
+                    <div className="field">
+                      <label htmlFor="payment-amount">Amount (RM)</label>
+                      <input
+                        className="input"
+                        id="payment-amount"
+                        type="number"
+                        min="0.01"
+                        step="0.01"
+                        value={amount}
+                        onChange={(event) => setAmount(event.target.value)}
+                      />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="payment-method">Method</label>
+                      <select
+                        className="select"
+                        id="payment-method"
+                        value={method}
+                        onChange={(event) =>
+                          setMethod(
+                            event.target.value as
+                              | 'cash'
+                              | 'bank_transfer'
+                              | 'manual',
+                          )
+                        }
+                      >
+                        <option value="bank_transfer">Bank transfer</option>
+                        <option value="cash">Cash</option>
+                        <option value="manual">Manual</option>
+                      </select>
+                    </div>
+                    <div className="field">
+                      <label htmlFor="payment-date">Paid at</label>
+                      <input
+                        className="input"
+                        id="payment-date"
+                        type="date"
+                        value={paidAt}
+                        onChange={(event) => setPaidAt(event.target.value)}
+                      />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="payment-reference">Reference</label>
+                      <input
+                        className="input"
+                        id="payment-reference"
+                        value={reference}
+                        onChange={(event) => setReference(event.target.value)}
+                        placeholder="Bank reference or note"
+                      />
+                    </div>
+                    <div className="field field-wide">
+                      <label htmlFor="payment-proof">Proof file</label>
+                      <input
+                        className="input"
+                        id="payment-proof"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,application/pdf"
+                        onChange={(event) =>
+                          setProofFile(event.target.files?.[0] ?? null)
+                        }
+                      />
+                      <p className="helper">
+                        JPEG, PNG, WebP atau PDF · maksimum 5MB.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    className="btn btn-primary invoice-action-button"
+                    type="button"
+                    disabled={savingPayment}
+                    onClick={() => void recordPayment()}
+                  >
+                    {savingPayment ? (
+                      <Loader2 className="icon" aria-hidden="true" />
+                    ) : (
+                      <Upload className="icon" aria-hidden="true" />
+                    )}
+                    {savingPayment ? 'Menyimpan…' : 'Record payment'}
+                  </button>
+                </>
+              )}
+            </div>
+
+            <div className="invoice-action-section">
+              <h4>Billplz</h4>
+              {invoice.outstandingSen === 0 ? (
+                <p className="muted">Tiada baki untuk dibayar.</p>
+              ) : (
+                <>
+                  <p className="helper">
+                    Bill dicipta untuk baki {formatSen(invoice.outstandingSen)}.
+                  </p>
+                  <button
+                    className="btn btn-secondary invoice-action-button"
+                    type="button"
+                    disabled={billplzLoading}
+                    onClick={() => void billplz()}
+                  >
+                    {billplzLoading ? (
+                      <Loader2 className="icon" aria-hidden="true" />
+                    ) : (
+                      <ExternalLink className="icon" aria-hidden="true" />
+                    )}
+                    {billplzLoading ? 'Mencipta…' : 'Create Billplz bill'}
+                  </button>
+                  {billplzUrl ? (
+                    <p style={{ marginTop: '12px' }}>
+                      <a
+                        className="row-action"
+                        href={billplzUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Open bill{' '}
+                        <ExternalLink className="icon" aria-hidden="true" />
+                      </a>
+                    </p>
+                  ) : null}
+                </>
+              )}
+            </div>
+
+            <div className="invoice-action-section">
+              <h4>Void invoice</h4>
+              {invoice.status === 'void' ? (
+                <p className="muted">Invois ini sudah dibatalkan.</p>
+              ) : invoice.status === 'paid' ? (
+                <p className="muted">
+                  Invois yang sudah dibayar tidak boleh dibatalkan di sini.
+                </p>
+              ) : (
+                <>
+                  <div className="field">
+                    <label htmlFor="invoice-void-reason">Reason</label>
+                    <textarea
+                      className="textarea"
+                      id="invoice-void-reason"
+                      value={voidReason}
+                      onChange={(event) => setVoidReason(event.target.value)}
+                      placeholder="Sebab pembatalan invois…"
+                    />
+                  </div>
+                  <button
+                    className="btn btn-secondary invoice-action-button"
+                    type="button"
+                    disabled={voiding || !voidReason.trim()}
+                    onClick={() => void voidCurrent()}
+                  >
+                    {voiding ? (
+                      <Loader2 className="icon" aria-hidden="true" />
+                    ) : (
+                      <Ban className="icon" aria-hidden="true" />
+                    )}
+                    {voiding ? 'Membatalkan…' : 'Void invoice'}
+                  </button>
+                </>
+              )}
+            </div>
+          </article>
+        </aside>
       </section>
     </>
   )
