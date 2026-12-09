@@ -3,7 +3,6 @@ import { Link, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
   Ban,
-  CreditCard,
   ExternalLink,
   FileText,
   Loader2,
