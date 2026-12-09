@@ -187,3 +187,4 @@ migration remain KIV until Cloudflare access is available.
 - Add blockers with the decision ID from `19-open-decisions.md`.
 - Update the progress table when a roadmap deliverable is complete.
 - Do not mark an item done until it is deployed and the intended user has used it.
+- Do not commit, push or deploy unless the project owner explicitly instructs it.

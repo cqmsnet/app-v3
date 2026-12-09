@@ -683,8 +683,8 @@ button {
   border-radius: 8px;
 }
 
-.invoice-payment-table {
-  min-width: 680px;
+.invoice-payment-table.data-table {
+  min-width: 360px;
 }
 
 .invoice-payment-form {
@@ -701,20 +701,60 @@ button {
   background: var(--surface-soft);
 }
 
-.receipt-detail-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.payment-receipt-modal {
+  width: min(560px, 100%);
+}
+
+.payment-receipt {
+  padding: 2px;
+}
+
+.payment-receipt-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.payment-receipt-brand {
+  display: flex;
+  align-items: flex-start;
   gap: 10px;
 }
 
-.receipt-detail-grid > div {
-  padding: 10px 12px;
+.payment-receipt-brand img {
+  width: 42px;
+  height: 42px;
+  padding: 3px;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface-soft);
+  border-radius: 50%;
+  background: #fff;
+  object-fit: contain;
 }
 
-.receipt-detail-grid span {
+.payment-receipt-brand strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+}
+
+.payment-receipt-brand span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.64rem;
+}
+
+.payment-receipt-heading {
+  text-align: right;
+}
+
+.payment-receipt-heading span,
+.payment-receipt-meta span,
+.payment-receipt-party span,
+.payment-receipt-lines span,
+.payment-receipt-balance span,
+.payment-receipt-proof span {
   display: block;
   color: var(--muted);
   font-size: 0.58rem;
@@ -723,22 +763,121 @@ button {
   text-transform: uppercase;
 }
 
-.receipt-detail-grid strong,
-.receipt-detail-grid a {
+.payment-receipt-heading strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.82rem;
+}
+
+.payment-receipt-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  padding: 14px 0;
+  border-bottom: 1px dashed var(--border-strong);
+}
+
+.payment-receipt-meta strong {
   display: block;
   margin-top: 3px;
-  color: var(--ink);
   font-size: 0.74rem;
+}
+
+.payment-receipt-party {
+  padding: 14px 0;
+  border-bottom: 1px dashed var(--border-strong);
+}
+
+.payment-receipt-party strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.9rem;
+}
+
+.payment-receipt-party p {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.payment-receipt-lines {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 14px 0;
+  border-bottom: 1px dashed var(--border-strong);
+}
+
+.payment-receipt-lines strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.74rem;
+}
+
+.payment-receipt-amount {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 14px 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #fff;
+}
+
+.payment-receipt-amount span {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.payment-receipt-amount strong {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+}
+
+.payment-receipt-balance {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed var(--border-strong);
+}
+
+.payment-receipt-balance strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.8rem;
+}
+
+.payment-receipt-proof {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--border-strong);
+  font-size: 0.72rem;
+}
+
+.payment-receipt-proof a {
+  color: var(--primary);
   font-weight: 700;
   text-decoration: none;
+  word-break: break-all;
 }
 
-.receipt-detail-grid a {
-  color: var(--primary);
-}
-
-.receipt-detail-grid a:hover {
+.payment-receipt-proof a:hover {
   text-decoration: underline;
+}
+
+.payment-receipt-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+  color: var(--muted);
+  font-size: 0.64rem;
 }
 
 .invoice-payment-record-header {
@@ -844,8 +983,22 @@ button {
     justify-content: flex-start;
   }
 
-  .receipt-detail-grid {
+  .payment-receipt-header {
+    flex-direction: column;
+  }
+
+  .payment-receipt-heading {
+    text-align: left;
+  }
+
+  .payment-receipt-meta,
+  .payment-receipt-lines,
+  .payment-receipt-balance {
     grid-template-columns: 1fr;
+  }
+
+  .payment-receipt-footer {
+    flex-direction: column;
   }
 }
 

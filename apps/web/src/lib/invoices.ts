@@ -76,6 +76,7 @@ export interface InvoiceDetail extends InvoiceRow {
     proofFileUuid: string | null
     proofObjectKey: string | null
     receiptUuid: string | null
+    receiptNumber: string | null
     paidAt: string | null
     createdAt: string
   }>

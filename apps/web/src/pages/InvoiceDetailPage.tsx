@@ -26,6 +26,7 @@ import {
 import { createBillplzBill, createManualPayment } from '../lib/payments'
 import { listPackages, type PackageRow } from '../lib/packages'
 import { fileUrl, uploadFile } from '../lib/files'
+import { downloadElementAsPdf } from '../lib/pdf'
 
 const statusBadge: Record<string, string> = {
   unpaid: 'badge-warning',
@@ -73,11 +74,13 @@ export function InvoiceDetailPage() {
   const [packageSaving, setPackageSaving] = useState(false)
   const [packageError, setPackageError] = useState<string | null>(null)
   const [downloadingPdf, setDownloadingPdf] = useState(false)
+  const [downloadingReceiptPdf, setDownloadingReceiptPdf] = useState(false)
   const [paymentFormOpen, setPaymentFormOpen] = useState(false)
   const [receiptPayment, setReceiptPayment] = useState<
     InvoiceDetail['payments'][number] | null
   >(null)
   const invoiceDocRef = useRef<HTMLElement>(null)
+  const receiptRef = useRef<HTMLDivElement>(null)
 
   const load = async () => {
     if (!uuid) return
@@ -253,49 +256,40 @@ export function InvoiceDetailPage() {
     setDownloadingPdf(true)
     setError(null)
     try {
-      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
-        import('html2canvas'),
-        import('jspdf'),
-      ])
-      const canvas = await html2canvas(invoiceDocRef.current, {
-        scale: 2,
-        backgroundColor: '#ffffff',
-        useCORS: true,
-        logging: false,
-      })
-      const imageData = canvas.toDataURL('image/png')
-      const pdf = new jsPDF({
-        orientation: 'portrait',
-        unit: 'mm',
-        format: 'a4',
-        compress: true,
-      })
-      const pageWidth = pdf.internal.pageSize.getWidth()
-      const pageHeight = pdf.internal.pageSize.getHeight()
-      const imageHeight = (canvas.height * pageWidth) / canvas.width
-      let heightLeft = imageHeight
-      let position = 0
-
-      pdf.addImage(imageData, 'PNG', 0, position, pageWidth, imageHeight)
-      heightLeft -= pageHeight
-
-      while (heightLeft > 0) {
-        position = heightLeft - imageHeight
-        pdf.addPage()
-        pdf.addImage(imageData, 'PNG', 0, position, pageWidth, imageHeight)
-        heightLeft -= pageHeight
-      }
-
       const invoiceNumber = `INV-${invoice.uuid
         .replaceAll('-', '')
         .slice(-8)
         .toUpperCase()}`
-      pdf.setProperties({ title: invoiceNumber })
-      pdf.save(`${invoiceNumber}.pdf`)
+      await downloadElementAsPdf(
+        invoiceDocRef.current,
+        `CQMS-${invoiceNumber}.pdf`,
+      )
     } catch {
       setError('PDF invois tidak dapat dijana.')
     } finally {
       setDownloadingPdf(false)
+    }
+  }
+
+  const downloadReceiptPdf = async () => {
+    if (!receiptPayment || !receiptRef.current) return
+    setDownloadingReceiptPdf(true)
+    setError(null)
+    try {
+      const receiptName =
+        receiptPayment.receiptNumber ??
+        `PAY-${receiptPayment.uuid
+          .replaceAll('-', '')
+          .slice(-8)
+          .toUpperCase()}`
+      await downloadElementAsPdf(
+        receiptRef.current,
+        `CQMS-${receiptName}.pdf`,
+      )
+    } catch {
+      setError('PDF resit tidak dapat dijana.')
+    } finally {
+      setDownloadingReceiptPdf(false)
     }
   }
 
@@ -457,11 +451,8 @@ export function InvoiceDetailPage() {
                     <thead>
                       <tr>
                         <th>Date</th>
-                        <th>Method</th>
                         <th>Amount</th>
-                        <th>Status</th>
-                        <th>Reference</th>
-                        <th></th>
+                        <th>Action</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -472,12 +463,9 @@ export function InvoiceDetailPage() {
                               payment.paidAt ?? payment.createdAt,
                             )}
                           </td>
-                          <td>{payment.method.replaceAll('_', ' ')}</td>
                           <td className="num">
                             {formatSen(payment.amountSen)}
                           </td>
-                          <td>{payment.status}</td>
-                          <td>{payment.vendorReference ?? '—'}</td>
                           <td>
                             <button
                               className="btn btn-secondary btn-sm"
@@ -844,7 +832,7 @@ export function InvoiceDetailPage() {
           onMouseDown={() => setReceiptPayment(null)}
         >
           <div
-            className="modal"
+            className="modal payment-receipt-modal"
             role="dialog"
             aria-modal="true"
             aria-labelledby="payment-receipt-title"
@@ -853,14 +841,9 @@ export function InvoiceDetailPage() {
             <div className="modal-header">
               <div>
                 <h3 className="modal-title" id="payment-receipt-title">
-                  Payment receipt
+                  Receipt
                 </h3>
-                <p className="card-subtitle">
-                  {formatSen(receiptPayment.amountSen)} ·{' '}
-                  {formatDate(
-                    receiptPayment.paidAt ?? receiptPayment.createdAt,
-                  )}
-                </p>
+                <p className="card-subtitle">Payment record details</p>
               </div>
               <button
                 className="modal-close"
@@ -872,35 +855,88 @@ export function InvoiceDetailPage() {
               </button>
             </div>
             <div className="modal-body">
-              <div className="receipt-detail-grid">
-                <div>
-                  <span>Date</span>
-                  <strong>
-                    {formatDate(
-                      receiptPayment.paidAt ?? receiptPayment.createdAt,
-                    )}
-                  </strong>
+              <div className="payment-receipt" ref={receiptRef}>
+                <div className="payment-receipt-header">
+                  <div className="payment-receipt-brand">
+                    <img src="/cqms-icon.png" alt="CQMS" />
+                    <div>
+                      <strong>CQMS</strong>
+                      <span>Celik Al-Quran</span>
+                      <span>app.celikquran.com</span>
+                    </div>
+                  </div>
+                  <div className="payment-receipt-heading">
+                    <span>Payment Receipt</span>
+                    <strong>
+                      {receiptPayment.receiptNumber ?? '—'}
+                    </strong>
+                  </div>
                 </div>
-                <div>
-                  <span>Method</span>
-                  <strong>
-                    {receiptPayment.method.replaceAll('_', ' ')}
-                  </strong>
+
+                <div className="payment-receipt-meta">
+                  <div>
+                    <span>Receipt date</span>
+                    <strong>
+                      {formatDate(
+                        receiptPayment.paidAt ?? receiptPayment.createdAt,
+                      )}
+                    </strong>
+                  </div>
+                  <div>
+                    <span>Payment method</span>
+                    <strong>
+                      {receiptPayment.method.replaceAll('_', ' ')}
+                    </strong>
+                  </div>
+                  <div>
+                    <span>Payment status</span>
+                    <strong>{receiptPayment.status}</strong>
+                  </div>
+                  <div>
+                    <span>Reference</span>
+                    <strong>{receiptPayment.vendorReference ?? '—'}</strong>
+                  </div>
                 </div>
-                <div>
-                  <span>Amount</span>
+
+                <div className="payment-receipt-party">
+                  <span>Received from</span>
+                  <strong>{invoice.studentName}</strong>
+                  <p>{invoice.studentPhone}</p>
+                </div>
+
+                <div className="payment-receipt-lines">
+                  <div>
+                    <span>Invoice</span>
+                    <strong>{invoiceNumber}</strong>
+                  </div>
+                  <div>
+                    <span>Billing period</span>
+                    <strong>{invoice.periodMonth}</strong>
+                  </div>
+                  <div>
+                    <span>Package</span>
+                    <strong>{invoice.packageCode}</strong>
+                  </div>
+                </div>
+
+                <div className="payment-receipt-amount">
+                  <span>Amount paid</span>
                   <strong>{formatSen(receiptPayment.amountSen)}</strong>
                 </div>
-                <div>
-                  <span>Status</span>
-                  <strong>{receiptPayment.status}</strong>
-                </div>
-                <div>
-                  <span>Reference</span>
-                  <strong>{receiptPayment.vendorReference ?? '—'}</strong>
-                </div>
-                {receiptPayment.proofFileUuid ? (
+
+                <div className="payment-receipt-balance">
                   <div>
+                    <span>Invoice total</span>
+                    <strong>{formatSen(invoice.amountSen)}</strong>
+                  </div>
+                  <div>
+                    <span>Outstanding balance</span>
+                    <strong>{formatSen(invoice.outstandingSen)}</strong>
+                  </div>
+                </div>
+
+                {receiptPayment.proofFileUuid ? (
+                  <div className="payment-receipt-proof">
                     <span>Proof file</span>
                     <a
                       href={fileUrl(receiptPayment.proofFileUuid)}
@@ -912,6 +948,11 @@ export function InvoiceDetailPage() {
                     </a>
                   </div>
                 ) : null}
+
+                <div className="payment-receipt-footer">
+                  <p>Thank you. This receipt is computer generated.</p>
+                  <span>{invoiceNumber}</span>
+                </div>
               </div>
             </div>
             <div className="modal-actions">
@@ -922,15 +963,19 @@ export function InvoiceDetailPage() {
               >
                 Close
               </button>
-              {receiptPayment.receiptUuid ? (
-                <Link
-                  className="btn btn-primary"
-                  to={`/receipt/${receiptPayment.receiptUuid}`}
-                >
-                  <ReceiptText className="icon" aria-hidden="true" />
-                  Open receipt
-                </Link>
-              ) : null}
+              <button
+                className="btn btn-primary"
+                type="button"
+                disabled={downloadingReceiptPdf}
+                onClick={() => void downloadReceiptPdf()}
+              >
+                {downloadingReceiptPdf ? (
+                  <Loader2 className="icon" aria-hidden="true" />
+                ) : (
+                  <Download className="icon" aria-hidden="true" />
+                )}
+                {downloadingReceiptPdf ? 'Generating PDF…' : 'Download PDF'}
+              </button>
             </div>
           </div>
         </div>

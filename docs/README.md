@@ -136,6 +136,12 @@ Every non-trivial statement is classified:
 Do not silently turn a proposal into a decision. Record the change in
 `19-open-decisions.md` and update `STATUS.md`.
 
+### Repository workflow
+
+- Do not commit, push or deploy unless the project owner explicitly instructs it.
+- The default is to make the requested changes and leave them uncommitted for review.
+- When deployment is requested, use the documented production workflow.
+
 ### Engineering rules
 
 - Money is stored as integer sen. Never use floating point for money.
