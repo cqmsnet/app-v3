@@ -669,6 +669,57 @@ button {
   font-size: 1.05rem;
 }
 
+.invoice-payment-list {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.invoice-payment-list h5 {
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.invoice-payment-item {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 14px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.invoice-payment-item span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.invoice-payment-item strong,
+.invoice-payment-item a {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.invoice-payment-item a {
+  color: var(--primary);
+}
+
+.invoice-payment-item a:hover {
+  text-decoration: underline;
+}
+
 .invoice-payment-record {
   margin-top: 4px;
   padding: 16px;
@@ -774,6 +825,10 @@ button {
 
   .invoice-payment-record-header {
     flex-direction: column;
+  }
+
+  .invoice-payment-item {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

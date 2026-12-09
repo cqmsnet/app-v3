@@ -35,6 +35,11 @@ function formatDate(value: string) {
   })
 }
 
+function fileNameFromKey(key: string | null) {
+  if (!key) return null
+  return key.split('/').pop() ?? key
+}
+
 export function InvoiceDetailPage() {
   const { uuid } = useParams<{ uuid: string }>()
   const [invoice, setInvoice] = useState<InvoiceDetail | null>(null)
@@ -309,6 +314,65 @@ export function InvoiceDetailPage() {
                   Outstanding {formatSen(invoice.outstandingSen)}
                 </span>
               </div>
+
+              {invoice.payments.length > 0 ? (
+                <div className="invoice-payment-list">
+                  <h5>Payment details</h5>
+                  {invoice.payments.map((payment) => {
+                    const proofName = fileNameFromKey(
+                      payment.proofObjectKey,
+                    )
+                    return (
+                      <div className="invoice-payment-item" key={payment.uuid}>
+                        <div>
+                          <span>Date</span>
+                          <strong>
+                            {formatDate(payment.paidAt ?? payment.createdAt)}
+                          </strong>
+                        </div>
+                        <div>
+                          <span>Method</span>
+                          <strong>{payment.method.replaceAll('_', ' ')}</strong>
+                        </div>
+                        <div>
+                          <span>Amount</span>
+                          <strong>{formatSen(payment.amountSen)}</strong>
+                        </div>
+                        <div>
+                          <span>Status</span>
+                          <strong>{payment.status}</strong>
+                        </div>
+                        {payment.vendorReference ? (
+                          <div>
+                            <span>Reference</span>
+                            <strong>{payment.vendorReference}</strong>
+                          </div>
+                        ) : null}
+                        {payment.proofFileUuid ? (
+                          <div>
+                            <span>Proof file</span>
+                            <a
+                              href={fileUrl(payment.proofFileUuid)}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              {proofName ?? 'View file'}
+                            </a>
+                          </div>
+                        ) : null}
+                        {payment.receiptUuid ? (
+                          <div>
+                            <span>Receipt</span>
+                            <Link to={`/receipt/${payment.receiptUuid}`}>
+                              View receipt
+                            </Link>
+                          </div>
+                        ) : null}
+                      </div>
+                    )
+                  })}
+                </div>
+              ) : null}
 
               {invoice.status === 'void' ? (
                 <p className="muted">

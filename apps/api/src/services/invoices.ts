@@ -194,6 +194,7 @@ export async function getInvoiceDetail(env: Env, uuid: string) {
         vendorUrl: payments.vendorUrl,
         status: payments.status,
         proofFileUuid: files.uuid,
+        proofObjectKey: files.objectKey,
         receiptUuid: receipts.uuid,
         paidAt: payments.paidAt,
         createdAt: payments.createdAt,
