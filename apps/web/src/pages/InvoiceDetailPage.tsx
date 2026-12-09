@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
   Ban,
+  Download,
   ExternalLink,
   FileText,
   Loader2,
@@ -68,6 +69,8 @@ export function InvoiceDetailPage() {
   const [selectedPackageCode, setSelectedPackageCode] = useState('')
   const [packageSaving, setPackageSaving] = useState(false)
   const [packageError, setPackageError] = useState<string | null>(null)
+  const [downloadingPdf, setDownloadingPdf] = useState(false)
+  const invoiceDocRef = useRef<HTMLElement>(null)
 
   const load = async () => {
     if (!uuid) return
@@ -235,6 +238,57 @@ export function InvoiceDetailPage() {
     }
   }
 
+  const downloadPdf = async () => {
+    if (!invoice || !invoiceDocRef.current) return
+    setDownloadingPdf(true)
+    setError(null)
+    try {
+      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+        import('html2canvas'),
+        import('jspdf'),
+      ])
+      const canvas = await html2canvas(invoiceDocRef.current, {
+        scale: 2,
+        backgroundColor: '#ffffff',
+        useCORS: true,
+        logging: false,
+      })
+      const imageData = canvas.toDataURL('image/png')
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4',
+        compress: true,
+      })
+      const pageWidth = pdf.internal.pageSize.getWidth()
+      const pageHeight = pdf.internal.pageSize.getHeight()
+      const imageHeight = (canvas.height * pageWidth) / canvas.width
+      let heightLeft = imageHeight
+      let position = 0
+
+      pdf.addImage(imageData, 'PNG', 0, position, pageWidth, imageHeight)
+      heightLeft -= pageHeight
+
+      while (heightLeft > 0) {
+        position = heightLeft - imageHeight
+        pdf.addPage()
+        pdf.addImage(imageData, 'PNG', 0, position, pageWidth, imageHeight)
+        heightLeft -= pageHeight
+      }
+
+      const invoiceNumber = `INV-${invoice.uuid
+        .replaceAll('-', '')
+        .slice(-8)
+        .toUpperCase()}`
+      pdf.setProperties({ title: invoiceNumber })
+      pdf.save(`${invoiceNumber}.pdf`)
+    } catch {
+      setError('PDF invois tidak dapat dijana.')
+    } finally {
+      setDownloadingPdf(false)
+    }
+  }
+
   if (loading) {
     return (
       <section className="card card-pad">
@@ -282,7 +336,7 @@ export function InvoiceDetailPage() {
 
       <section className="grid-12 invoice-detail-layout">
         <div className="span-8 invoice-main">
-          <article className="card card-pad invoice-document">
+          <article className="card card-pad invoice-document" ref={invoiceDocRef}>
             <div className="invoice-doc-top">
               <div className="invoice-doc-brand">
                 <img src="/cqms-icon.png" alt="CQMS" />
@@ -562,6 +616,19 @@ export function InvoiceDetailPage() {
                 <User className="icon" aria-hidden="true" />
                 View student
               </Link>
+              <button
+                className="btn btn-secondary"
+                type="button"
+                disabled={downloadingPdf}
+                onClick={() => void downloadPdf()}
+              >
+                {downloadingPdf ? (
+                  <Loader2 className="icon" aria-hidden="true" />
+                ) : (
+                  <Download className="icon" aria-hidden="true" />
+                )}
+                {downloadingPdf ? 'Generating PDF…' : 'Download PDF'}
+              </button>
               <button
                 className="btn btn-secondary"
                 type="button"
