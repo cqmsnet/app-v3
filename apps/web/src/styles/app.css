@@ -669,55 +669,28 @@ button {
   font-size: 1.05rem;
 }
 
-.invoice-payment-list {
-  display: grid;
-  gap: 10px;
-  margin-bottom: 16px;
+.invoice-payment-record-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
-.invoice-payment-list h5 {
-  color: var(--muted);
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.invoice-payment-item {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px 14px;
-  padding: 12px;
+.invoice-payment-table-wrap {
+  overflow: hidden;
+  margin-bottom: 14px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: #fff;
 }
 
-.invoice-payment-item span {
-  display: block;
-  color: var(--muted);
-  font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.invoice-payment-table {
+  min-width: 680px;
 }
 
-.invoice-payment-item strong,
-.invoice-payment-item a {
-  display: block;
-  margin-top: 3px;
-  color: var(--ink);
-  font-size: 0.74rem;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.invoice-payment-item a {
-  color: var(--primary);
-}
-
-.invoice-payment-item a:hover {
-  text-decoration: underline;
+.invoice-payment-form {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
 }
 
 .invoice-payment-record {
@@ -726,6 +699,46 @@ button {
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface-soft);
+}
+
+.receipt-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.receipt-detail-grid > div {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+
+.receipt-detail-grid span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.receipt-detail-grid strong,
+.receipt-detail-grid a {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.receipt-detail-grid a {
+  color: var(--primary);
+}
+
+.receipt-detail-grid a:hover {
+  text-decoration: underline;
 }
 
 .invoice-payment-record-header {
@@ -827,8 +840,12 @@ button {
     flex-direction: column;
   }
 
-  .invoice-payment-item {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .invoice-payment-record-meta {
+    justify-content: flex-start;
+  }
+
+  .receipt-detail-grid {
+    grid-template-columns: 1fr;
   }
 }
 

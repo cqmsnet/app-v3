@@ -7,6 +7,12 @@ export type InvoiceStatus =
   | 'void'
   | 'carried_forward'
 
+export function invoiceStatusLabel(status: string) {
+  if (status === 'partial') return 'partially-paid'
+  if (status === 'carried_forward') return 'carried forward'
+  return status
+}
+
 export interface InvoiceRow {
   id: number
   uuid: string

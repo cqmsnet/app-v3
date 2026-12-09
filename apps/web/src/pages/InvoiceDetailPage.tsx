@@ -8,6 +8,8 @@ import {
   FileText,
   Loader2,
   Package,
+  Plus,
+  ReceiptText,
   Upload,
   User,
   X,
@@ -17,6 +19,7 @@ import {
   changeInvoicePackage,
   formatSen,
   getInvoice,
+  invoiceStatusLabel,
   voidInvoice,
   type InvoiceDetail,
 } from '../lib/invoices'
@@ -70,6 +73,10 @@ export function InvoiceDetailPage() {
   const [packageSaving, setPackageSaving] = useState(false)
   const [packageError, setPackageError] = useState<string | null>(null)
   const [downloadingPdf, setDownloadingPdf] = useState(false)
+  const [paymentFormOpen, setPaymentFormOpen] = useState(false)
+  const [receiptPayment, setReceiptPayment] = useState<
+    InvoiceDetail['payments'][number] | null
+  >(null)
   const invoiceDocRef = useRef<HTMLElement>(null)
 
   const load = async () => {
@@ -151,8 +158,11 @@ export function InvoiceDetailPage() {
       setReference('')
       setProofFile(null)
       setPaymentMessage(
-        `Bayaran direkodkan. Status invois: ${result.invoiceStatus}.`,
+        `Bayaran direkodkan. Status invois: ${invoiceStatusLabel(
+          result.invoiceStatus,
+        )}.`,
       )
+      setPaymentFormOpen(false)
       await load()
     } catch (requestError) {
       setError(
@@ -374,7 +384,7 @@ export function InvoiceDetailPage() {
                     statusBadge[invoice.status] ?? 'badge-neutral'
                   }`}
                 >
-                  {invoice.status}
+                  {invoiceStatusLabel(invoice.status)}
                 </span>
               </div>
             </div>
@@ -420,70 +430,71 @@ export function InvoiceDetailPage() {
             <div className="invoice-payment-record">
               <div className="invoice-payment-record-header">
                 <div>
-                  <h4>Record payment</h4>
-                  <p>Bayaran manual, pindahan bank atau tunai.</p>
+                  <h4>Payment records</h4>
+                  <p>
+                    {invoice.payments.length === 0
+                      ? 'Tiada bayaran direkodkan.'
+                      : `${invoice.payments.length} bayaran direkodkan.`}
+                  </p>
                 </div>
-                <span className="badge badge-neutral">
-                  Outstanding {formatSen(invoice.outstandingSen)}
-                </span>
+                <div className="invoice-payment-record-meta">
+                  <span
+                    className={`badge ${
+                      statusBadge[invoice.status] ?? 'badge-neutral'
+                    }`}
+                  >
+                    {invoiceStatusLabel(invoice.status)}
+                  </span>
+                  <span className="badge badge-neutral">
+                    Outstanding {formatSen(invoice.outstandingSen)}
+                  </span>
+                </div>
               </div>
 
               {invoice.payments.length > 0 ? (
-                <div className="invoice-payment-list">
-                  <h5>Payment details</h5>
-                  {invoice.payments.map((payment) => {
-                    const proofName = fileNameFromKey(
-                      payment.proofObjectKey,
-                    )
-                    return (
-                      <div className="invoice-payment-item" key={payment.uuid}>
-                        <div>
-                          <span>Date</span>
-                          <strong>
-                            {formatDate(payment.paidAt ?? payment.createdAt)}
-                          </strong>
-                        </div>
-                        <div>
-                          <span>Method</span>
-                          <strong>{payment.method.replaceAll('_', ' ')}</strong>
-                        </div>
-                        <div>
-                          <span>Amount</span>
-                          <strong>{formatSen(payment.amountSen)}</strong>
-                        </div>
-                        <div>
-                          <span>Status</span>
-                          <strong>{payment.status}</strong>
-                        </div>
-                        {payment.vendorReference ? (
-                          <div>
-                            <span>Reference</span>
-                            <strong>{payment.vendorReference}</strong>
-                          </div>
-                        ) : null}
-                        {payment.proofFileUuid ? (
-                          <div>
-                            <span>Proof file</span>
-                            <a
-                              href={fileUrl(payment.proofFileUuid)}
-                              target="_blank"
-                              rel="noreferrer"
+                <div className="table-wrap invoice-payment-table-wrap">
+                  <table className="data-table invoice-payment-table">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Method</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Reference</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {invoice.payments.map((payment) => (
+                        <tr key={payment.uuid}>
+                          <td>
+                            {formatDate(
+                              payment.paidAt ?? payment.createdAt,
+                            )}
+                          </td>
+                          <td>{payment.method.replaceAll('_', ' ')}</td>
+                          <td className="num">
+                            {formatSen(payment.amountSen)}
+                          </td>
+                          <td>{payment.status}</td>
+                          <td>{payment.vendorReference ?? '—'}</td>
+                          <td>
+                            <button
+                              className="btn btn-secondary btn-sm"
+                              type="button"
+                              onClick={() => setReceiptPayment(payment)}
                             >
-                              {proofName ?? 'View file'}
-                            </a>
-                          </div>
-                        ) : null}
-                        {payment.receiptUuid ? (
-                          <div>
-                            <span>Receipt</span>
-                            <Link to={`/receipt/${payment.receiptUuid}`}>
-                              View receipt
-                            </Link>
-                          </div>
-                        ) : null}
-                      </div>
-                    )
-                  })}
+                              <ReceiptText
+                                className="icon"
+                                aria-hidden="true"
+                              />
+                              Receipt
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               ) : null}
 
@@ -495,83 +506,97 @@ export function InvoiceDetailPage() {
                 <p className="muted">Invois ini sudah dibayar sepenuhnya.</p>
               ) : (
                 <>
-                  <div className="form-grid">
-                    <div className="field">
-                      <label htmlFor="payment-amount">Amount (RM)</label>
-                      <input
-                        className="input"
-                        id="payment-amount"
-                        type="number"
-                        min="0.01"
-                        step="0.01"
-                        value={amount}
-                        onChange={(event) => setAmount(event.target.value)}
-                      />
-                    </div>
-                    <div className="field">
-                      <label htmlFor="payment-method">Method</label>
-                      <select
-                        className="select"
-                        id="payment-method"
-                        value={method}
-                        onChange={(event) =>
-                          setMethod(
-                            event.target.value as
-                              | 'cash'
-                              | 'bank_transfer'
-                              | 'manual',
-                          )
-                        }
-                      >
-                        <option value="bank_transfer">Bank transfer</option>
-                        <option value="cash">Cash</option>
-                        <option value="manual">Manual</option>
-                      </select>
-                    </div>
-                    <div className="field">
-                      <label htmlFor="payment-date">Paid at</label>
-                      <input
-                        className="input"
-                        id="payment-date"
-                        type="date"
-                        value={paidAt}
-                        onChange={(event) => setPaidAt(event.target.value)}
-                      />
-                    </div>
-                    <div className="field">
-                      <label htmlFor="payment-reference">Reference</label>
-                      <input
-                        className="input"
-                        id="payment-reference"
-                        value={reference}
-                        onChange={(event) => setReference(event.target.value)}
-                        placeholder="Bank reference or note"
-                      />
-                    </div>
-                    <div className="field field-wide">
-                      <label htmlFor="payment-proof">Proof file</label>
-                      <FileUploadButton
-                        id="payment-proof"
-                        accept="image/jpeg,image/png,image/webp,application/pdf"
-                        fileName={proofFile?.name}
-                        helper="JPEG, PNG, WebP atau PDF · maksimum 5MB."
-                        onChange={setProofFile}
-                      />
-                    </div>
-                  </div>
                   <button
                     className="btn btn-primary invoice-action-button"
                     type="button"
-                    disabled={savingPayment}
-                    onClick={() => void recordPayment()}
+                    onClick={() => setPaymentFormOpen((open) => !open)}
                   >
-                    {savingPayment ? (
-                      <Loader2 className="icon" aria-hidden="true" />
-                    ) : (
-                      <Upload className="icon" aria-hidden="true" />
-                    )}
-                    {savingPayment ? 'Menyimpan…' : 'Record payment'}
+                    <Plus className="icon" aria-hidden="true" />
+                    {paymentFormOpen ? 'Hide payment form' : 'Record Payment'}
                   </button>
+                  {paymentFormOpen ? (
+                    <div className="invoice-payment-form">
+                      <div className="form-grid">
+                        <div className="field">
+                          <label htmlFor="payment-amount">Amount (RM)</label>
+                          <input
+                            className="input"
+                            id="payment-amount"
+                            type="number"
+                            min="0.01"
+                            step="0.01"
+                            value={amount}
+                            onChange={(event) => setAmount(event.target.value)}
+                          />
+                        </div>
+                        <div className="field">
+                          <label htmlFor="payment-method">Method</label>
+                          <select
+                            className="select"
+                            id="payment-method"
+                            value={method}
+                            onChange={(event) =>
+                              setMethod(
+                                event.target.value as
+                                  | 'cash'
+                                  | 'bank_transfer'
+                                  | 'manual',
+                              )
+                            }
+                          >
+                            <option value="bank_transfer">Bank transfer</option>
+                            <option value="cash">Cash</option>
+                            <option value="manual">Manual</option>
+                          </select>
+                        </div>
+                        <div className="field">
+                          <label htmlFor="payment-date">Paid at</label>
+                          <input
+                            className="input"
+                            id="payment-date"
+                            type="date"
+                            value={paidAt}
+                            onChange={(event) => setPaidAt(event.target.value)}
+                          />
+                        </div>
+                        <div className="field">
+                          <label htmlFor="payment-reference">Reference</label>
+                          <input
+                            className="input"
+                            id="payment-reference"
+                            value={reference}
+                            onChange={(event) =>
+                              setReference(event.target.value)
+                            }
+                            placeholder="Bank reference or note"
+                          />
+                        </div>
+                        <div className="field field-wide">
+                          <label htmlFor="payment-proof">Proof file</label>
+                          <FileUploadButton
+                            id="payment-proof"
+                            accept="image/jpeg,image/png,image/webp,application/pdf"
+                            fileName={proofFile?.name}
+                            helper="JPEG, PNG, WebP atau PDF · maksimum 5MB."
+                            onChange={setProofFile}
+                          />
+                        </div>
+                      </div>
+                      <button
+                        className="btn btn-primary invoice-action-button"
+                        type="button"
+                        disabled={savingPayment}
+                        onClick={() => void recordPayment()}
+                      >
+                        {savingPayment ? (
+                          <Loader2 className="icon" aria-hidden="true" />
+                        ) : (
+                          <Upload className="icon" aria-hidden="true" />
+                        )}
+                        {savingPayment ? 'Menyimpan…' : 'Save payment'}
+                      </button>
+                    </div>
+                  ) : null}
                 </>
               )}
             </div>
@@ -588,7 +613,9 @@ export function InvoiceDetailPage() {
 
             <div className="invoice-doc-footer">
               <span>Prepared by CQMS · app.celikquran.com</span>
-              <span>Payment status: {invoice.status}</span>
+              <span>
+                Payment status: {invoiceStatusLabel(invoice.status)}
+              </span>
             </div>
           </article>
 
@@ -805,6 +832,105 @@ export function InvoiceDetailPage() {
                 )}
                 {packageSaving ? 'Menyimpan…' : 'Change package'}
               </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {receiptPayment ? (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onMouseDown={() => setReceiptPayment(null)}
+        >
+          <div
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="payment-receipt-title"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <div className="modal-header">
+              <div>
+                <h3 className="modal-title" id="payment-receipt-title">
+                  Payment receipt
+                </h3>
+                <p className="card-subtitle">
+                  {formatSen(receiptPayment.amountSen)} ·{' '}
+                  {formatDate(
+                    receiptPayment.paidAt ?? receiptPayment.createdAt,
+                  )}
+                </p>
+              </div>
+              <button
+                className="modal-close"
+                type="button"
+                aria-label="Close"
+                onClick={() => setReceiptPayment(null)}
+              >
+                <X className="icon" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="modal-body">
+              <div className="receipt-detail-grid">
+                <div>
+                  <span>Date</span>
+                  <strong>
+                    {formatDate(
+                      receiptPayment.paidAt ?? receiptPayment.createdAt,
+                    )}
+                  </strong>
+                </div>
+                <div>
+                  <span>Method</span>
+                  <strong>
+                    {receiptPayment.method.replaceAll('_', ' ')}
+                  </strong>
+                </div>
+                <div>
+                  <span>Amount</span>
+                  <strong>{formatSen(receiptPayment.amountSen)}</strong>
+                </div>
+                <div>
+                  <span>Status</span>
+                  <strong>{receiptPayment.status}</strong>
+                </div>
+                <div>
+                  <span>Reference</span>
+                  <strong>{receiptPayment.vendorReference ?? '—'}</strong>
+                </div>
+                {receiptPayment.proofFileUuid ? (
+                  <div>
+                    <span>Proof file</span>
+                    <a
+                      href={fileUrl(receiptPayment.proofFileUuid)}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {fileNameFromKey(receiptPayment.proofObjectKey) ??
+                        'View file'}
+                    </a>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+            <div className="modal-actions">
+              <button
+                className="btn btn-secondary"
+                type="button"
+                onClick={() => setReceiptPayment(null)}
+              >
+                Close
+              </button>
+              {receiptPayment.receiptUuid ? (
+                <Link
+                  className="btn btn-primary"
+                  to={`/receipt/${receiptPayment.receiptUuid}`}
+                >
+                  <ReceiptText className="icon" aria-hidden="true" />
+                  Open receipt
+                </Link>
+              ) : null}
             </div>
           </div>
         </div>

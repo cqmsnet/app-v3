@@ -10,6 +10,7 @@ import {
 import {
   formatSen,
   generateInvoices,
+  invoiceStatusLabel,
   listInvoices,
   type InvoiceListResponse,
 } from '../lib/invoices'
@@ -179,7 +180,7 @@ export function InvoicesPage() {
             >
               <option value="">All statuses</option>
               <option value="unpaid">Unpaid</option>
-              <option value="partial">Partial</option>
+              <option value="partial">Partially paid</option>
               <option value="paid">Paid</option>
               <option value="void">Void</option>
               <option value="carried_forward">Carried forward</option>
@@ -239,7 +240,7 @@ export function InvoicesPage() {
                           statusBadge[row.status] ?? 'badge-neutral'
                         }`}
                       >
-                        {row.status}
+                        {invoiceStatusLabel(row.status)}
                       </span>
                     </td>
                     <td>
