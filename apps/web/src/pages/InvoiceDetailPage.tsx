@@ -6,7 +6,6 @@ import {
   ExternalLink,
   FileText,
   Loader2,
-  ReceiptText,
   Upload,
   User,
 } from 'lucide-react'
@@ -484,79 +483,6 @@ export function InvoiceDetailPage() {
             </div>
           </article>
 
-          <article className="card table-card">
-            {invoice.payments.length === 0 ? (
-              <div className="table-empty">
-                <p>Tiada pembayaran direkodkan.</p>
-              </div>
-            ) : (
-              <div className="table-wrap">
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th>Date</th>
-                      <th>Method</th>
-                      <th>Status</th>
-                      <th>Amount</th>
-                      <th></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {invoice.payments.map((payment) => (
-                      <tr key={payment.uuid}>
-                        <td className="num">
-                          {new Date(payment.createdAt).toLocaleDateString(
-                            'ms-MY',
-                          )}
-                        </td>
-                        <td>{payment.method}</td>
-                        <td>{payment.status}</td>
-                        <td className="num">
-                          {formatSen(payment.amountSen)}
-                        </td>
-                        <td>
-                          <div className="row-actions">
-                            {payment.proofFileUuid ? (
-                              <a
-                                className="row-action"
-                                href={fileUrl(payment.proofFileUuid)}
-                                target="_blank"
-                                rel="noreferrer"
-                              >
-                                Proof
-                              </a>
-                            ) : null}
-                            {payment.receiptUuid ? (
-                              <Link
-                                className="row-action"
-                                to={`/receipt/${payment.receiptUuid}`}
-                              >
-                                <ReceiptText
-                                  className="icon"
-                                  aria-hidden="true"
-                                />
-                                Receipt
-                              </Link>
-                            ) : null}
-                            {payment.vendorUrl ? (
-                              <a
-                                className="row-action"
-                                href={payment.vendorUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                              >
-                                Bill
-                              </a>
-                            ) : null}
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </article>
         </div>
 
         <aside className="span-4 invoice-side">
