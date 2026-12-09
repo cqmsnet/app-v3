@@ -5,6 +5,7 @@ import { ok } from '../lib/response'
 import { requireRoles } from '../middleware/auth'
 import { findInternalUserId } from '../services/auth'
 import {
+  changeInvoicePackage,
   generateInvoices,
   getInvoiceDetail,
   listInvoices,
@@ -35,10 +36,19 @@ const voidSchema = z.object({
   reason: z.string().trim().min(1),
 })
 
+const changePackageSchema = z.object({
+  packageCode: z.string().trim().min(1).max(40),
+})
+
 const errorMessages: Record<string, string> = {
   NOT_FOUND: 'Invois tidak ditemui.',
   ALREADY_VOID: 'Invois ini sudah dibatalkan.',
-  INVOICE_PAID: 'Invois yang sudah dibayar tidak boleh dibatalkan.',
+  INVOICE_PAID: 'Invois yang sudah dibayar tidak boleh diubah.',
+  INVOICE_VOID: 'Invois ini sudah dibatalkan.',
+  PACKAGE_NOT_FOUND: 'Pakej tidak ditemui.',
+  PACKAGE_INACTIVE: 'Pakej ini tidak aktif.',
+  AMOUNT_BELOW_PAID:
+    'Harga pakej baru lebih rendah daripada jumlah yang telah dibayar.',
 }
 
 export const invoiceRoutes = new Hono<AppEnv>()
@@ -108,6 +118,40 @@ invoiceRoutes.post('/invoices/:uuid/void', async (c) => {
       code,
       'invoices.voidFailed',
       errorMessages[code] ?? 'Invois tidak dapat dibatalkan.',
+    )
+  }
+
+  return ok(c, result)
+})
+
+invoiceRoutes.patch('/invoices/:uuid/package', async (c) => {
+  const body = await c.req.json().catch(() => null)
+  const parsed = changePackageSchema.safeParse(body)
+
+  if (!parsed.success) {
+    return errorResponse(
+      c,
+      422,
+      'VALIDATION_FAILED',
+      'errors.validation',
+      'Pakej invois tidak sah.',
+    )
+  }
+
+  const result = await changeInvoicePackage(
+    c.env,
+    c.req.param('uuid'),
+    parsed.data.packageCode,
+  )
+
+  if ('error' in result) {
+    const code = result.error ?? 'NOT_FOUND'
+    return errorResponse(
+      c,
+      code === 'NOT_FOUND' || code === 'PACKAGE_NOT_FOUND' ? 404 : 409,
+      code,
+      'invoices.packageChangeFailed',
+      errorMessages[code] ?? 'Pakej invois tidak dapat diubah.',
     )
   }
 

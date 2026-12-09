@@ -6,16 +6,20 @@ import {
   ExternalLink,
   FileText,
   Loader2,
+  Package,
   Upload,
   User,
+  X,
 } from 'lucide-react'
 import {
+  changeInvoicePackage,
   formatSen,
   getInvoice,
   voidInvoice,
   type InvoiceDetail,
 } from '../lib/invoices'
 import { createBillplzBill, createManualPayment } from '../lib/payments'
+import { listPackages, type PackageRow } from '../lib/packages'
 import { fileUrl, uploadFile } from '../lib/files'
 
 const statusBadge: Record<string, string> = {
@@ -57,6 +61,12 @@ export function InvoiceDetailPage() {
   const [paymentMessage, setPaymentMessage] = useState<string | null>(null)
   const [billplzLoading, setBillplzLoading] = useState(false)
   const [billplzUrl, setBillplzUrl] = useState<string | null>(null)
+  const [packageModalOpen, setPackageModalOpen] = useState(false)
+  const [packageOptions, setPackageOptions] = useState<PackageRow[]>([])
+  const [packageLoading, setPackageLoading] = useState(false)
+  const [selectedPackageCode, setSelectedPackageCode] = useState('')
+  const [packageSaving, setPackageSaving] = useState(false)
+  const [packageError, setPackageError] = useState<string | null>(null)
 
   const load = async () => {
     if (!uuid) return
@@ -172,6 +182,55 @@ export function InvoiceDetailPage() {
       )
     } finally {
       setBillplzLoading(false)
+    }
+  }
+
+  const openPackageModal = async () => {
+    if (!invoice) return
+    setPackageModalOpen(true)
+    setPackageError(null)
+    setSelectedPackageCode(invoice.packageCode)
+    if (packageOptions.length > 0) return
+
+    setPackageLoading(true)
+    try {
+      const result = await listPackages({ status: 'active', perPage: 100 })
+      setPackageOptions(result.items)
+    } catch (requestError) {
+      setPackageError(
+        requestError instanceof Error
+          ? requestError.message
+          : 'Pakej tidak dapat dimuatkan.',
+      )
+    } finally {
+      setPackageLoading(false)
+    }
+  }
+
+  const savePackage = async () => {
+    if (!invoice || !selectedPackageCode) return
+    setPackageSaving(true)
+    setPackageError(null)
+    try {
+      const result = await changeInvoicePackage(
+        invoice.uuid,
+        selectedPackageCode,
+      )
+      setPaymentMessage(
+        `Pakej ditukar kepada ${result.packageName} (${formatSen(
+          result.amountSen,
+        )}).`,
+      )
+      setPackageModalOpen(false)
+      await load()
+    } catch (requestError) {
+      setPackageError(
+        requestError instanceof Error
+          ? requestError.message
+          : 'Pakej invois tidak dapat diubah.',
+      )
+    } finally {
+      setPackageSaving(false)
     }
   }
 
@@ -507,6 +566,17 @@ export function InvoiceDetailPage() {
                 <User className="icon" aria-hidden="true" />
                 View student
               </Link>
+              <button
+                className="btn btn-secondary"
+                type="button"
+                disabled={
+                  invoice.status === 'void' || invoice.status === 'paid'
+                }
+                onClick={() => void openPackageModal()}
+              >
+                <Package className="icon" aria-hidden="true" />
+                Change Package
+              </button>
             </div>
 
             <div className="invoice-action-section">
@@ -587,6 +657,95 @@ export function InvoiceDetailPage() {
           </article>
         </aside>
       </section>
+
+      {packageModalOpen ? (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onMouseDown={() => setPackageModalOpen(false)}
+        >
+          <div
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="change-package-title"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <div className="modal-header">
+              <div>
+                <h3 className="modal-title" id="change-package-title">
+                  Change Package
+                </h3>
+                <p className="card-subtitle">
+                  Current package: {invoice.packageCode} ·{' '}
+                  {formatSen(invoice.amountSen)}
+                </p>
+              </div>
+              <button
+                className="modal-close"
+                type="button"
+                aria-label="Close"
+                onClick={() => setPackageModalOpen(false)}
+              >
+                <X className="icon" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="modal-body">
+              {packageLoading ? (
+                <p className="muted">Memuatkan pakej…</p>
+              ) : (
+                <div className="field">
+                  <label htmlFor="invoice-package-code">Package</label>
+                  <select
+                    className="select"
+                    id="invoice-package-code"
+                    value={selectedPackageCode}
+                    onChange={(event) =>
+                      setSelectedPackageCode(event.target.value)
+                    }
+                  >
+                    <option value="">Select package</option>
+                    {packageOptions.map((pkg) => (
+                      <option key={pkg.code} value={pkg.code}>
+                        {pkg.name} · {formatSen(pkg.priceSen)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+              {packageError ? (
+                <p className="form-error" style={{ marginTop: '12px' }}>
+                  {packageError}
+                </p>
+              ) : null}
+            </div>
+            <div className="modal-actions">
+              <button
+                className="btn btn-secondary"
+                type="button"
+                onClick={() => setPackageModalOpen(false)}
+              >
+                Cancel
+              </button>
+              <button
+                className="btn btn-primary"
+                type="button"
+                disabled={
+                  packageSaving || packageLoading || !selectedPackageCode
+                }
+                onClick={() => void savePackage()}
+              >
+                {packageSaving ? (
+                  <Loader2 className="icon" aria-hidden="true" />
+                ) : (
+                  <Package className="icon" aria-hidden="true" />
+                )}
+                {packageSaving ? 'Menyimpan…' : 'Change package'}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </>
   )
 }

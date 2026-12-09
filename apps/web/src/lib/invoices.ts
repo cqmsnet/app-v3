@@ -116,6 +116,19 @@ export function generateInvoices(input: {
   })
 }
 
+export function changeInvoicePackage(uuid: string, packageCode: string) {
+  return request<{
+    ok: boolean
+    packageCode: string
+    packageName: string
+    amountSen: number
+    status: string
+  }>(`/invoices/${uuid}/package`, {
+    method: 'PATCH',
+    body: JSON.stringify({ packageCode }),
+  })
+}
+
 export function voidInvoice(uuid: string, reason: string) {
   return request<{ ok: boolean }>(`/invoices/${uuid}/void`, {
     method: 'POST',

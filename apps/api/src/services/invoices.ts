@@ -248,6 +248,119 @@ export async function voidInvoice(
   return { ok: true as const }
 }
 
+export async function changeInvoicePackage(
+  env: Env,
+  uuid: string,
+  packageCode: string,
+) {
+  const db = createDb(env.DB)
+  const invoice = await db
+    .select({
+      id: invoices.id,
+      status: invoices.status,
+    })
+    .from(invoices)
+    .where(eq(invoices.uuid, uuid))
+    .get()
+
+  if (!invoice) return { error: 'NOT_FOUND' as const }
+  if (invoice.status === 'void') return { error: 'INVOICE_VOID' as const }
+  if (invoice.status === 'paid') return { error: 'INVOICE_PAID' as const }
+
+  const pkg = await db
+    .select()
+    .from(packages)
+    .where(eq(packages.code, packageCode.trim()))
+    .get()
+
+  if (!pkg) return { error: 'PACKAGE_NOT_FOUND' as const }
+  if (pkg.status !== 'active') return { error: 'PACKAGE_INACTIVE' as const }
+
+  const paidRow = await db
+    .select({
+      paidSen: sql<number>`coalesce(sum(${payments.amountSen}), 0)`,
+    })
+    .from(payments)
+    .where(
+      and(
+        eq(payments.invoiceId, invoice.id),
+        eq(payments.status, 'succeeded'),
+      ),
+    )
+    .get()
+  const paidSen = Number(paidRow?.paidSen ?? 0)
+
+  if (paidSen > pkg.priceSen) {
+    return { error: 'AMOUNT_BELOW_PAID' as const }
+  }
+
+  const now = new Date().toISOString()
+  const status =
+    pkg.priceSen === 0 || paidSen >= pkg.priceSen
+      ? 'paid'
+      : paidSen > 0
+        ? 'partial'
+        : 'unpaid'
+  const metadata = JSON.stringify({
+    packageId: pkg.id,
+    packageCode: pkg.code,
+    credit: pkg.credit,
+    creditHour: pkg.creditHour,
+  })
+
+  await db
+    .update(invoices)
+    .set({
+      packageId: pkg.id,
+      packageCode: pkg.code,
+      amountSen: pkg.priceSen,
+      status,
+      updatedAt: now,
+    })
+    .where(eq(invoices.id, invoice.id))
+
+  const packageLine = await db
+    .select({ id: invoiceLines.id })
+    .from(invoiceLines)
+    .where(
+      and(
+        eq(invoiceLines.invoiceId, invoice.id),
+        eq(invoiceLines.type, 'package'),
+      ),
+    )
+    .get()
+
+  if (packageLine) {
+    await db
+      .update(invoiceLines)
+      .set({
+        description: pkg.name,
+        amountSen: pkg.priceSen,
+        quantity: 1,
+        metadata,
+      })
+      .where(eq(invoiceLines.id, packageLine.id))
+  } else {
+    await db.insert(invoiceLines).values({
+      invoiceId: invoice.id,
+      type: 'package',
+      description: pkg.name,
+      amountSen: pkg.priceSen,
+      quantity: 1,
+      metadata,
+      createdAt: now,
+    })
+  }
+
+  return {
+    ok: true as const,
+    packageCode: pkg.code,
+    packageName: pkg.name,
+    amountSen: pkg.priceSen,
+    status,
+  }
+}
+
 export async function generateInvoices(
   env: Env,
   input: {
