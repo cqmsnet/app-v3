@@ -969,6 +969,44 @@ button {
   width: 100%;
 }
 
+.file-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.file-upload-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.file-upload-button {
+  cursor: pointer;
+  margin: 0;
+}
+
+.file-upload-name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-upload .helper {
+  flex-basis: 100%;
+  margin: 0;
+}
+
 .card {
   min-width: 0;
   border: 1px solid var(--border);

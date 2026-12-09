@@ -11,6 +11,7 @@ import {
   User,
   X,
 } from 'lucide-react'
+import { FileUploadButton } from '../components/FileUploadButton'
 import {
   changeInvoicePackage,
   formatSen,
@@ -495,18 +496,13 @@ export function InvoiceDetailPage() {
                     </div>
                     <div className="field field-wide">
                       <label htmlFor="payment-proof">Proof file</label>
-                      <input
-                        className="input"
+                      <FileUploadButton
                         id="payment-proof"
-                        type="file"
                         accept="image/jpeg,image/png,image/webp,application/pdf"
-                        onChange={(event) =>
-                          setProofFile(event.target.files?.[0] ?? null)
-                        }
+                        fileName={proofFile?.name}
+                        helper="JPEG, PNG, WebP atau PDF · maksimum 5MB."
+                        onChange={setProofFile}
                       />
-                      <p className="helper">
-                        JPEG, PNG, WebP atau PDF · maksimum 5MB.
-                      </p>
                     </div>
                   </div>
                   <button

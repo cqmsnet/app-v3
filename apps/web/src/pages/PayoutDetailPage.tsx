@@ -10,6 +10,7 @@ import {
   Upload,
   Wallet,
 } from 'lucide-react'
+import { FileUploadButton } from '../components/FileUploadButton'
 import { fileUrl, uploadFile } from '../lib/files'
 import { formatSen } from '../lib/payments'
 import {
@@ -382,14 +383,11 @@ export function PayoutDetailPage() {
                 <>
                   <div className="field">
                     <label htmlFor="payout-proof">Proof file</label>
-                    <input
-                      className="input"
+                    <FileUploadButton
                       id="payout-proof"
-                      type="file"
                       accept="image/jpeg,image/png,image/webp,application/pdf"
-                      onChange={(event) =>
-                        setProofFile(event.target.files?.[0] ?? null)
-                      }
+                      fileName={proofFile?.name}
+                      onChange={setProofFile}
                     />
                   </div>
                   <button
