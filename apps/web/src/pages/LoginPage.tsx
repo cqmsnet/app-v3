@@ -27,7 +27,7 @@ export function LoginPage() {
 
           <div className="auth-copy">
             <h1>
-              Setiap kelas.
+              Setiap sesi.
               <br />
               <span>Setiap pelajar.</span>
               <br />
