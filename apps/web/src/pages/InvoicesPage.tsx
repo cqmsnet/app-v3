@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   Coins,
   FilePlus2,
@@ -34,6 +34,8 @@ function currentMonth() {
 }
 
 export function InvoicesPage() {
+  const [searchParams] = useSearchParams()
+  const studentUuid = searchParams.get('studentUuid') ?? ''
   const [month, setMonth] = useState('')
   const [generateOpen, setGenerateOpen] = useState(false)
   const [generateMonth, setGenerateMonth] = useState(currentMonth())
@@ -55,9 +57,10 @@ export function InvoicesPage() {
       const result = await listInvoices({
         periodMonth: month,
         status,
+        studentUuid: studentUuid || undefined,
         q,
         page,
-        perPage: 30,
+        perPage: studentUuid ? 100 : 30,
       })
       if (requestId !== loadRef.current) return
       setData(result)
@@ -76,7 +79,11 @@ export function InvoicesPage() {
   useEffect(() => {
     void load()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [month, status, q, page])
+  }, [month, status, q, page, studentUuid])
+
+  useEffect(() => {
+    setPage(1)
+  }, [studentUuid])
 
   useEffect(() => {
     if (!generateOpen) return
@@ -147,6 +154,16 @@ export function InvoicesPage() {
       {message ? (
         <p className="helper" style={{ marginBottom: '12px' }}>
           {message}
+        </p>
+      ) : null}
+
+      {studentUuid ? (
+        <p className="helper" style={{ marginBottom: '12px' }}>
+          Menunjukkan invois untuk{' '}
+          <strong>{data?.items[0]?.studentName ?? 'pelajar ini'}</strong>.{' '}
+          <Link className="text-link" to="/invoices">
+            Tunjuk semua invois
+          </Link>
         </p>
       ) : null}
 

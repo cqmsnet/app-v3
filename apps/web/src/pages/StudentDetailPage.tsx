@@ -207,11 +207,33 @@ export function StudentDetailPage() {
               </div>
               <div className="info-item">
                 <span>Current package</span>
-                <strong>{student.currentPackage?.name || '—'}</strong>
+                <strong>
+                  {student.currentPackage ? (
+                    <Link
+                      className="text-link"
+                      to={`/invoices?studentUuid=${student.uuid}`}
+                    >
+                      {student.currentPackage.name}
+                    </Link>
+                  ) : (
+                    '—'
+                  )}
+                </strong>
               </div>
               <div className="info-item">
                 <span>Default package</span>
-                <strong>{student.defaultPackage?.name || '—'}</strong>
+                <strong>
+                  {student.defaultPackage ? (
+                    <Link
+                      className="text-link"
+                      to={`/invoices?studentUuid=${student.uuid}`}
+                    >
+                      {student.defaultPackage.name}
+                    </Link>
+                  ) : (
+                    '—'
+                  )}
+                </strong>
               </div>
               <div className="info-item">
                 <span>Tag</span>
