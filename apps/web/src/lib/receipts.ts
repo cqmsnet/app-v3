@@ -35,14 +35,21 @@ export interface ReceiptDetail {
   paymentUuid: string
   paymentMethod: string
   paymentStatus: string
+  paidAt: string | null
   invoiceUuid: string
   invoiceStatus: string
+  invoiceAmountSen: number
+  packageCode: string
+  packageName: string | null
+  outstandingSen: number
   studentUuid: string
   studentName: string
+  studentPhone: string
 }
 
 export function listReceipts(params: {
   periodMonth?: string
+  periodYear?: string
   studentUuid?: string
   invoiceUuid?: string
   q?: string
@@ -51,6 +58,7 @@ export function listReceipts(params: {
 }) {
   const search = new URLSearchParams()
   if (params.periodMonth) search.set('periodMonth', params.periodMonth)
+  if (params.periodYear) search.set('periodYear', params.periodYear)
   if (params.studentUuid) search.set('studentUuid', params.studentUuid)
   if (params.invoiceUuid) search.set('invoiceUuid', params.invoiceUuid)
   if (params.q) search.set('q', params.q)
@@ -62,6 +70,12 @@ export function listReceipts(params: {
 
 export function getReceipt(uuid: string) {
   return request<ReceiptDetail>(`/receipts/${uuid}`)
+}
+
+export function getReceiptShareLink(uuid: string) {
+  return request<{ token: string; url: string }>(
+    `/receipts/${uuid}/share-link`,
+  )
 }
 
 export function voidReceipt(uuid: string) {

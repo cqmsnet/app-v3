@@ -29,6 +29,23 @@ export interface PublicInvoiceSummary {
   canPay: boolean
 }
 
+export interface PublicReceiptSummary {
+  receiptNumber: string
+  studentName: string
+  studentPhone: string
+  periodMonth: string
+  packageName: string | null
+  packageCode: string
+  amountSen: number
+  paidAt: string | null
+  issuedAt: string
+  status: string
+  method: string
+  invoiceNumber: string
+  outstandingSen: number
+  voidedAt: string | null
+}
+
 async function paymentLinkSignature(secret: string, invoiceUuid: string) {
   return hmacSha256Hex(secret, `payment-link:${invoiceUuid}`)
 }
@@ -162,5 +179,133 @@ export async function getPublicInvoiceSummary(
       ? { status: latestPayment.status, createdAt: latestPayment.createdAt }
       : null,
     canPay: invoice.status !== 'void' && outstandingSen > 0,
+  }
+}
+
+async function receiptLinkSignature(secret: string, receiptUuid: string) {
+  return hmacSha256Hex(secret, `receipt-link:${receiptUuid}`)
+}
+
+export async function createReceiptPaymentLink(
+  env: Env,
+  receiptUuid: string,
+) {
+  if (!env.PAYMENT_LINK_SECRET) {
+    return { error: 'PAYMENT_LINK_NOT_CONFIGURED' as const }
+  }
+
+  const db = createDb(env.DB)
+  const receipt = await db
+    .select({
+      uuid: receipts.uuid,
+      voidedAt: receipts.voidedAt,
+    })
+    .from(receipts)
+    .where(eq(receipts.uuid, receiptUuid))
+    .get()
+
+  if (!receipt) return { error: 'RECEIPT_NOT_FOUND' as const }
+  if (receipt.voidedAt) return { error: 'RECEIPT_VOID' as const }
+
+  const signature = await receiptLinkSignature(
+    env.PAYMENT_LINK_SECRET,
+    receipt.uuid,
+  )
+
+  return {
+    token: `${receipt.uuid}.${signature}`,
+    url: `${env.APP_ORIGIN}/r/${receipt.uuid}.${signature}`,
+  }
+}
+
+export async function readReceiptToken(env: Env, token: string) {
+  if (!env.PAYMENT_LINK_SECRET) return null
+
+  const separator = token.lastIndexOf('.')
+  if (separator <= 0) return null
+
+  const receiptUuid = token.slice(0, separator)
+  const signature = token.slice(separator + 1).toLowerCase()
+
+  if (!/^[0-9a-f]{64}$/.test(signature)) return null
+
+  const expected = await receiptLinkSignature(
+    env.PAYMENT_LINK_SECRET,
+    receiptUuid,
+  )
+
+  if (!constantTimeEqualHex(expected, signature)) return null
+
+  return receiptUuid
+}
+
+export async function getPublicReceiptSummary(
+  env: Env,
+  receiptUuid: string,
+): Promise<PublicReceiptSummary | null> {
+  const db = createDb(env.DB)
+
+  const row = await db
+    .select({
+      receiptNumber: receipts.receiptNumber,
+      amountSen: receipts.amountSen,
+      periodMonth: receipts.periodMonth,
+      issuedAt: receipts.issuedAt,
+      voidedAt: receipts.voidedAt,
+      paidAt: payments.paidAt,
+      status: payments.status,
+      method: payments.method,
+      invoiceId: invoices.id,
+      invoiceUuid: invoices.uuid,
+      invoiceAmountSen: invoices.amountSen,
+      packageCode: invoices.packageCode,
+      packageName: packages.name,
+      studentName: users.name,
+      studentPhone: users.phone,
+    })
+    .from(receipts)
+    .innerJoin(payments, eq(receipts.paymentId, payments.id))
+    .innerJoin(invoices, eq(payments.invoiceId, invoices.id))
+    .innerJoin(students, eq(invoices.studentId, students.id))
+    .innerJoin(users, eq(students.userId, users.id))
+    .leftJoin(packages, eq(packages.id, invoices.packageId))
+    .where(eq(receipts.uuid, receiptUuid))
+    .get()
+
+  if (!row) return null
+
+  const paidRow = await db
+    .select({
+      paid: sql<number>`coalesce(sum(${payments.amountSen}), 0)`,
+    })
+    .from(payments)
+    .where(
+      and(
+        eq(payments.invoiceId, row.invoiceId),
+        eq(payments.status, 'succeeded'),
+      ),
+    )
+    .get()
+
+  const paidSen = Number(paidRow?.paid ?? 0)
+
+  return {
+    receiptNumber: row.receiptNumber,
+    studentName: row.studentName,
+    studentPhone: row.studentPhone,
+    periodMonth: row.periodMonth,
+    packageName: row.packageName,
+    packageCode: row.packageCode,
+    amountSen: row.amountSen,
+    paidAt: row.paidAt,
+    issuedAt: row.issuedAt,
+    status: row.status,
+    method: row.method,
+    invoiceNumber: `INV-${row.invoiceUuid
+      .replaceAll('-', '')
+      .slice(-8)
+      .toUpperCase()}`,
+    outstandingSen: Math.max(row.invoiceAmountSen - paidSen, 0),
+    voidedAt: row.voidedAt,
   }
 }

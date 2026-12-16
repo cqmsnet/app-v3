@@ -8,11 +8,13 @@ import {
   listReceipts,
   voidReceipt,
 } from '../services/receipts'
+import { createReceiptPaymentLink } from '../services/publicPayments'
 import type { AppEnv } from '../types'
 import { uuidSchema } from '../lib/schemas'
 
 const listQuerySchema = z.object({
   periodMonth: z.string().regex(/^\d{4}-\d{2}$/).optional(),
+  periodYear: z.string().regex(/^\d{4}$/).optional(),
   studentUuid: uuidSchema.optional(),
   invoiceUuid: uuidSchema.optional(),
   q: z.string().optional(),
@@ -54,6 +56,27 @@ receiptRoutes.get('/receipts/:uuid', async (c) => {
   }
 
   return ok(c, detail)
+})
+
+receiptRoutes.get('/receipts/:uuid/share-link', async (c) => {
+  const result = await createReceiptPaymentLink(c.env, c.req.param('uuid'))
+
+  if ('error' in result) {
+    const code = result.error ?? 'RECEIPT_NOT_FOUND'
+    return errorResponse(
+      c,
+      code === 'RECEIPT_NOT_FOUND' ? 404 : 409,
+      code,
+      'receipts.shareLinkFailed',
+      code === 'RECEIPT_NOT_FOUND'
+        ? 'Resit tidak ditemui.'
+        : code === 'RECEIPT_VOID'
+          ? 'Resit yang dibatalkan tidak boleh dikongsi.'
+          : 'Pautan resit belum dikonfigurasikan.',
+    )
+  }
+
+  return ok(c, result)
 })
 
 receiptRoutes.post('/receipts/:uuid/void', async (c) => {

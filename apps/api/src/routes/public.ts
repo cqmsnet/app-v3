@@ -4,7 +4,9 @@ import { ok } from '../lib/response'
 import { createBayarcashIntent } from '../services/payments'
 import {
   getPublicInvoiceSummary,
+  getPublicReceiptSummary,
   readPaymentToken,
+  readReceiptToken,
 } from '../services/publicPayments'
 import type { AppEnv } from '../types'
 
@@ -40,6 +42,34 @@ publicRoutes.get('/public/invoices/:token', async (c) => {
       'NOT_FOUND',
       'errors.notFound',
       'Invois tidak ditemui.',
+    )
+  }
+
+  return ok(c, summary)
+})
+
+publicRoutes.get('/public/receipts/:token', async (c) => {
+  const receiptUuid = await readReceiptToken(c.env, c.req.param('token'))
+
+  if (!receiptUuid) {
+    return errorResponse(
+      c,
+      404,
+      'NOT_FOUND',
+      'errors.notFound',
+      'Pautan resit tidak sah.',
+    )
+  }
+
+  const summary = await getPublicReceiptSummary(c.env, receiptUuid)
+
+  if (!summary) {
+    return errorResponse(
+      c,
+      404,
+      'NOT_FOUND',
+      'errors.notFound',
+      'Resit tidak ditemui.',
     )
   }
 

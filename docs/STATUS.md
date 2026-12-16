@@ -43,6 +43,10 @@ Full list: [`19-open-decisions.md`](./19-open-decisions.md).
 
 ## Done this week
 
+- Added a Year filter to the Receipts list and public signed receipt links
+  (`/r/<token>`) with one-page PDF download, copy/open/WhatsApp sharing from
+  the invoice receipt modal and receipt detail page (local, pending owner
+  review).
 - Redesigned the payment receipt as a single-page A4 document matching the
   company letterhead, with CIMB bank details and a one-page PDF export
   (local, pending owner review).

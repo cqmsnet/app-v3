@@ -33,3 +33,26 @@ export function startBayarcashPayment(token: string) {
     },
   )
 }
+
+export interface PublicReceipt {
+  receiptNumber: string
+  studentName: string
+  studentPhone: string
+  periodMonth: string
+  packageName: string | null
+  packageCode: string
+  amountSen: number
+  paidAt: string | null
+  issuedAt: string
+  status: string
+  method: string
+  invoiceNumber: string
+  outstandingSen: number
+  voidedAt: string | null
+}
+
+export function getPublicReceipt(token: string) {
+  return request<PublicReceipt>(
+    `/public/receipts/${encodeURIComponent(token)}`,
+  )
+}

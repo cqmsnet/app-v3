@@ -195,3 +195,35 @@ without a public tunnel.
    generates the receipt.
 6. Keep the old Billplz secrets until historical reconciliation no longer
    needs them.
+
+---
+
+## 10. Public receipt link and sharing
+
+Receipts can be shared with students without a CQMS login.
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| `GET` | `/api/v1/receipts/:uuid/share-link` | session | Signed public receipt URL |
+| `GET` | `/api/v1/public/receipts/:token` | public | Receipt data for the public page |
+| SPA | `/r/:token` | public | `PublicReceiptPage` with Download PDF |
+
+- Token: `<receipt-uuid>.<hmac-sha256-hex>` signed with
+  `PAYMENT_LINK_SECRET` over `receipt-link:<receipt-uuid>`.
+- Void receipts cannot be shared (`409 RECEIPT_VOID`); voiding a receipt after
+  a link was generated shows a cancellation notice on the public page.
+- The public page renders the same one-page A4 `ReceiptDocument` component
+  used by the invoice receipt modal and receipt detail page, with a
+  **Download PDF** button (`singlePage: true`).
+- Staff can share from **invoice → Receipt modal** or
+  **Receipts → View**: **Create share link**, **Copy link**, **Open**, and
+  **WhatsApp** (opens `wa.me` with the student's phone prefilled when
+  available), or use **Download PDF** to attach the file manually.
+- Receipt data helpers live in
+  `apps/web/src/components/ReceiptDocument.tsx`.
+
+### Receipts list year filter
+
+`GET /api/v1/receipts?periodYear=YYYY` filters receipts by the invoice period
+year. The Receipts page has both **Month** and **Year** filters; selecting
+one clears the other. Searching and pagination work across the whole year.

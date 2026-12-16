@@ -1,12 +1,31 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, Ban, ReceiptText } from 'lucide-react'
+import {
+  ArrowLeft,
+  Ban,
+  Check,
+  Copy,
+  Download,
+  ExternalLink,
+  Loader2,
+  MessageCircle,
+  ReceiptText,
+} from 'lucide-react'
 import { formatSen } from '../lib/payments'
 import {
   getReceipt,
+  getReceiptShareLink,
   voidReceipt,
   type ReceiptDetail,
 } from '../lib/receipts'
+import {
+  ReceiptDocument,
+  invoiceNumberFor,
+  normalizeWaPhone,
+  receiptDescriptionFor,
+  receiptReferenceFor,
+} from '../components/ReceiptDocument'
+import { downloadElementAsPdf } from '../lib/pdf'
 
 export function ReceiptDetailPage() {
   const { uuid } = useParams<{ uuid: string }>()
@@ -14,6 +33,11 @@ export function ReceiptDetailPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [voiding, setVoiding] = useState(false)
+  const [downloadingPdf, setDownloadingPdf] = useState(false)
+  const [shareLoading, setShareLoading] = useState(false)
+  const [shareUrl, setShareUrl] = useState<string | null>(null)
+  const [shareCopied, setShareCopied] = useState(false)
+  const receiptRef = useRef<HTMLDivElement>(null)
 
   const load = async () => {
     if (!uuid) return
@@ -55,6 +79,52 @@ export function ReceiptDetailPage() {
     }
   }
 
+  const downloadPdf = async () => {
+    if (!receipt || !receiptRef.current) return
+    setDownloadingPdf(true)
+    setError(null)
+    try {
+      await downloadElementAsPdf(
+        receiptRef.current,
+        `CQMS-${receipt.receiptNumber}.pdf`,
+        { singlePage: true },
+      )
+    } catch {
+      setError('PDF resit tidak dapat dijana.')
+    } finally {
+      setDownloadingPdf(false)
+    }
+  }
+
+  const createShareLink = async () => {
+    if (!receipt) return
+    setShareLoading(true)
+    setError(null)
+    try {
+      const result = await getReceiptShareLink(receipt.uuid)
+      setShareUrl(result.url)
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : 'Pautan resit tidak dapat dijana.',
+      )
+    } finally {
+      setShareLoading(false)
+    }
+  }
+
+  const copyShareLink = async () => {
+    if (!shareUrl) return
+    try {
+      await navigator.clipboard.writeText(shareUrl)
+      setShareCopied(true)
+      window.setTimeout(() => setShareCopied(false), 2000)
+    } catch {
+      setError('Pautan tidak dapat disalin. Salin secara manual.')
+    }
+  }
+
   if (loading) {
     return (
       <section className="card card-pad">
@@ -74,6 +144,10 @@ export function ReceiptDetailPage() {
       </section>
     )
   }
+
+  const packageLabel = receipt.packageName ?? receipt.packageCode
+  const invoiceNumber = invoiceNumberFor(receipt.invoiceUuid)
+  const shareMessage = `${receipt.studentName}, resit CQMS ${receipt.receiptNumber} bagi ${receipt.periodMonth} sebanyak ${formatSen(receipt.amountSen)}: ${shareUrl ?? ''}`
 
   return (
     <>
@@ -101,7 +175,123 @@ export function ReceiptDetailPage() {
 
       {error ? <p className="form-error">{error}</p> : null}
 
-      <section className="grid-12">
+      <section className="card card-pad receipt-document-card">
+        <div className="public-receipt-actions">
+          <div>
+            <strong>Receipt document</strong>
+            <p>Satu halaman A4 · sedia untuk dihantar kepada pelajar.</p>
+          </div>
+          <div className="payment-link-actions">
+            <button
+              className="btn btn-primary btn-sm"
+              type="button"
+              disabled={downloadingPdf}
+              onClick={() => void downloadPdf()}
+            >
+              {downloadingPdf ? (
+                <Loader2 className="icon" aria-hidden="true" />
+              ) : (
+                <Download className="icon" aria-hidden="true" />
+              )}
+              {downloadingPdf ? 'Generating PDF…' : 'Download PDF'}
+            </button>
+            {!receipt.voidedAt ? (
+              <button
+                className="btn btn-secondary btn-sm"
+                type="button"
+                disabled={shareLoading}
+                onClick={() => void createShareLink()}
+              >
+                {shareLoading ? (
+                  <Loader2 className="icon" aria-hidden="true" />
+                ) : (
+                  <ExternalLink className="icon" aria-hidden="true" />
+                )}
+                {shareLoading
+                  ? 'Creating…'
+                  : shareUrl
+                    ? 'Regenerate link'
+                    : 'Create share link'}
+              </button>
+            ) : null}
+          </div>
+        </div>
+
+        {shareUrl ? (
+          <div className="receipt-share-box receipt-share-inline">
+            <div className="payment-link-box">
+              <input
+                className="input"
+                readOnly
+                value={shareUrl}
+                aria-label="Receipt share link"
+                onFocus={(event) => event.currentTarget.select()}
+              />
+              <div className="payment-link-actions">
+                <button
+                  className="btn btn-secondary btn-sm"
+                  type="button"
+                  onClick={() => void copyShareLink()}
+                >
+                  {shareCopied ? (
+                    <Check className="icon" aria-hidden="true" />
+                  ) : (
+                    <Copy className="icon" aria-hidden="true" />
+                  )}
+                  {shareCopied ? 'Copied' : 'Copy link'}
+                </button>
+                <a
+                  className="btn btn-secondary btn-sm"
+                  href={shareUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <ExternalLink className="icon" aria-hidden="true" />
+                  Open
+                </a>
+                <a
+                  className="btn btn-secondary btn-sm"
+                  href={`https://wa.me/${normalizeWaPhone(
+                    receipt.studentPhone,
+                  )}?text=${encodeURIComponent(shareMessage)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <MessageCircle className="icon" aria-hidden="true" />
+                  WhatsApp
+                </a>
+              </div>
+            </div>
+          </div>
+        ) : null}
+
+        <div className="payment-receipt receipt-document-wrap">
+          <ReceiptDocument
+            innerRef={receiptRef}
+            data={{
+              receiptNumber: receipt.receiptNumber,
+              date: receipt.paidAt ?? receipt.issuedAt,
+              status: receipt.paymentStatus,
+              studentName: receipt.studentName,
+              studentPhone: receipt.studentPhone,
+              reference: receiptReferenceFor(packageLabel),
+              method: receipt.paymentMethod,
+              periodMonth: receipt.periodMonth,
+              invoiceNumber,
+              description: receiptDescriptionFor(
+                packageLabel,
+                receipt.periodMonth,
+                receipt.studentName,
+                receipt.amountSen,
+              ),
+              amountSen: receipt.amountSen,
+              outstandingSen: receipt.outstandingSen,
+            }}
+          />
+        </div>
+      </section>
+
+      <section className="grid-12" style={{ marginTop: '18px' }}>
         <article className="card card-pad span-7">
           <div className="card-header">
             <div>

@@ -10,11 +10,17 @@ import {
 export function ReceiptsPage() {
   const [data, setData] = useState<ReceiptListResponse | null>(null)
   const [periodMonth, setPeriodMonth] = useState('')
+  const [periodYear, setPeriodYear] = useState('')
   const [q, setQ] = useState('')
   const [page, setPage] = useState(1)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const loadRef = useRef(0)
+  const currentYear = new Date().getFullYear()
+  const yearOptions = Array.from(
+    { length: Math.max(currentYear - 2014, 1) },
+    (_, index) => currentYear - index,
+  )
 
   const load = async () => {
     const requestId = ++loadRef.current
@@ -23,6 +29,7 @@ export function ReceiptsPage() {
     try {
       const result = await listReceipts({
         periodMonth,
+        periodYear,
         q,
         page,
         perPage: 30,
@@ -44,7 +51,7 @@ export function ReceiptsPage() {
   useEffect(() => {
     void load()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [periodMonth, q, page])
+  }, [periodMonth, periodYear, q, page])
 
   return (
     <>
@@ -91,15 +98,37 @@ export function ReceiptsPage() {
               value={periodMonth}
               onChange={(event) => {
                 setPeriodMonth(event.target.value)
+                if (event.target.value) setPeriodYear('')
                 setPage(1)
               }}
             />
+          </div>
+          <div className="filter-field">
+            <label htmlFor="receipt-year">Year</label>
+            <select
+              className="select"
+              id="receipt-year"
+              value={periodYear}
+              onChange={(event) => {
+                setPeriodYear(event.target.value)
+                if (event.target.value) setPeriodMonth('')
+                setPage(1)
+              }}
+            >
+              <option value="">All years</option>
+              {yearOptions.map((year) => (
+                <option key={year} value={String(year)}>
+                  {year}
+                </option>
+              ))}
+            </select>
           </div>
           <button
             className="btn btn-secondary btn-sm"
             type="button"
             onClick={() => {
               setPeriodMonth('')
+              setPeriodYear('')
               setQ('')
               setPage(1)
             }}

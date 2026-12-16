@@ -78,7 +78,7 @@ first and update it last.
 | [`37-manual-payouts.md`](./37-manual-payouts.md) | Manual payout records, workflow, proofs, reports and teacher self-view |
 | [`38-whatsapp-notifications.md`](./38-whatsapp-notifications.md) | WhatsApp provider, templates, queue, triggers, broadcasts and consent |
 | [`39-reports-exports-tickets.md`](./39-reports-exports-tickets.md) | Dashboard KPIs, operational and finance reports, CSV exports, operations health and tickets |
-| [`40-public-payment-bayarcash.md`](./40-public-payment-bayarcash.md) | Public student payment page, BayarCash FPX intents, signed links and callback handling |
+| [`40-public-payment-bayarcash.md`](./40-public-payment-bayarcash.md) | Public student payment page, public receipt page, signed links, BayarCash FPX intents and callback handling |
 | [`STATUS.md`](./STATUS.md) | Live progress dashboard |
 | [`../ui-mockup/index.html`](../ui-mockup/index.html) | Static UI mockup: welcome, login, Super Admin, student, class reports, lesson score |
 
