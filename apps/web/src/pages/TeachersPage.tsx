@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Plus, Search, Users } from 'lucide-react'
+import { Check, ChevronDown, Plus, Search, Users } from 'lucide-react'
 import {
   listTeachers,
+  setTeacherStatus,
   type TeacherListItem,
   type TeacherStatus,
   type TeacherTerm,
@@ -22,6 +23,12 @@ const statusClasses: Record<TeacherStatus, string> = {
   probation: 'badge-info',
   terminated: 'badge-danger',
 }
+
+const statusOptions: Array<{ value: TeacherStatus; label: string }> = [
+  { value: 'active', label: 'Aktif' },
+  { value: 'inactive', label: 'Tidak Aktif' },
+  { value: 'terminated', label: 'Berhenti' },
+]
 
 const typeLabels: Record<TeacherType, string> = {
   teacher: 'Guru',
@@ -45,6 +52,15 @@ export function TeachersPage() {
   const [type, setType] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [statusMenu, setStatusMenu] = useState<{
+    uuid: string
+    status: TeacherStatus
+    top: number
+    left: number
+  } | null>(null)
+  const [statusSavingUuid, setStatusSavingUuid] = useState<string | null>(null)
+  const [statusError, setStatusError] = useState<string | null>(null)
+  const statusMenuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     let active = true
@@ -76,6 +92,59 @@ export function TeachersPage() {
     }
   }, [q, status, type, page])
 
+  useEffect(() => {
+    if (!statusMenu) return
+
+    const handlePointerDown = (event: MouseEvent) => {
+      const target = event.target as Element
+      if (statusMenuRef.current?.contains(target)) return
+      if (target.closest('.status-badge-button')) return
+      setStatusMenu(null)
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setStatusMenu(null)
+    }
+    const closeMenu = () => setStatusMenu(null)
+
+    document.addEventListener('mousedown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    window.addEventListener('resize', closeMenu)
+    window.addEventListener('scroll', closeMenu, true)
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+      window.removeEventListener('resize', closeMenu)
+      window.removeEventListener('scroll', closeMenu, true)
+    }
+  }, [statusMenu])
+
+  const changeStatus = async (uuid: string, nextStatus: TeacherStatus) => {
+    const teacher = items.find((row) => row.uuid === uuid)
+    setStatusMenu(null)
+    if (!teacher || teacher.status === nextStatus) return
+
+    setStatusSavingUuid(uuid)
+    setStatusError(null)
+    try {
+      await setTeacherStatus(uuid, nextStatus)
+      const result = await listTeachers({ q, status, type, page, perPage: 30 })
+      setItems(result.items)
+      setTotal(result.pagination.total)
+      setTotalPages(result.pagination.totalPages)
+      if (result.pagination.totalPages < page) {
+        setPage(Math.max(1, result.pagination.totalPages))
+      }
+    } catch (requestError) {
+      setStatusError(
+        requestError instanceof Error
+          ? requestError.message
+          : 'Status guru tidak dapat dikemas kini.',
+      )
+    } finally {
+      setStatusSavingUuid(null)
+    }
+  }
+
   return (
     <>
       <section className="hero-row">
@@ -90,6 +159,8 @@ export function TeachersPage() {
           </Link>
         </div>
       </section>
+
+      {statusError ? <p className="form-error">{statusError}</p> : null}
 
       <section className="card table-card">
         
@@ -214,11 +285,45 @@ export function TeachersPage() {
                       </td>
                       <td>{typeLabels[teacher.type]}</td>
                       <td>
-                        <span
-                          className={`badge ${statusClasses[teacher.status]}`}
+                        <button
+                          className={`badge status-badge-button ${statusClasses[teacher.status]}`}
+                          type="button"
+                          aria-haspopup="menu"
+                          aria-label={`Change status for ${teacher.name}: ${statusLabels[teacher.status]}`}
+                          aria-expanded={statusMenu?.uuid === teacher.uuid}
+                          disabled={statusSavingUuid === teacher.uuid}
+                          onClick={(event) => {
+                            if (statusMenu?.uuid === teacher.uuid) {
+                              setStatusMenu(null)
+                              return
+                            }
+                            const rect =
+                              event.currentTarget.getBoundingClientRect()
+                            const menuWidth = 190
+                            const menuHeight = 170
+                            const left = Math.max(
+                              12,
+                              Math.min(
+                                rect.left,
+                                window.innerWidth - menuWidth - 12,
+                              ),
+                            )
+                            const top =
+                              rect.bottom + 6 + menuHeight >
+                              window.innerHeight
+                                ? Math.max(12, rect.top - menuHeight - 6)
+                                : rect.bottom + 6
+                            setStatusMenu({
+                              uuid: teacher.uuid,
+                              status: teacher.status,
+                              top,
+                              left,
+                            })
+                          }}
                         >
                           {statusLabels[teacher.status]}
-                        </span>
+                          <ChevronDown className="icon" aria-hidden="true" />
+                        </button>
                       </td>
                       <td className="num">{teacher.studentCount}</td>
                       <td>
@@ -268,6 +373,38 @@ export function TeachersPage() {
           </div>
         ) : null}
       </section>
+
+      {statusMenu ? (
+        <div
+          className="status-dropdown-menu is-floating"
+          ref={statusMenuRef}
+          role="menu"
+          aria-label="Teacher status"
+          style={{ top: statusMenu.top, left: statusMenu.left }}
+        >
+          {statusOptions.map((option) => (
+            <button
+              key={option.value}
+              className={`status-dropdown-item${
+                option.value === statusMenu.status ? ' is-active' : ''
+              }`}
+              type="button"
+              role="menuitemradio"
+              aria-checked={option.value === statusMenu.status}
+              onClick={() =>
+                void changeStatus(statusMenu.uuid, option.value)
+              }
+            >
+              <span className={`badge ${statusClasses[option.value]}`}>
+                {option.label}
+              </span>
+              {option.value === statusMenu.status ? (
+                <Check className="icon" aria-hidden="true" />
+              ) : null}
+            </button>
+          ))}
+        </div>
+      ) : null}
     </>
   )
 }
