@@ -2579,6 +2579,21 @@ button {
   text-decoration: underline;
 }
 
+.link-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.link-button:hover {
+  text-decoration: underline;
+}
+
 .auth-submit {
   height: 48px;
   border-radius: 8px;

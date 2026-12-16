@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
+  CalendarDays,
   Coins,
   FilePlus2,
   RefreshCw,
@@ -33,12 +34,41 @@ function currentMonth() {
     .slice(0, 7)
 }
 
+const monthNames = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+]
+
+const currentYear = Number(currentMonth().slice(0, 4))
+const yearOptions = Array.from({ length: 8 }, (_, index) =>
+  String(currentYear - 6 + index),
+)
+
+function formatPeriodMonth(periodMonth: string) {
+  const [year, month] = periodMonth.split('-')
+  const name = monthNames[Number(month) - 1]
+  return name ? `${name} ${year}` : periodMonth
+}
+
 export function InvoicesPage() {
   const [searchParams] = useSearchParams()
   const studentUuid = searchParams.get('studentUuid') ?? ''
   const [month, setMonth] = useState('')
   const [generateOpen, setGenerateOpen] = useState(false)
   const [generateMonth, setGenerateMonth] = useState(currentMonth())
+  const [monthFilterOpen, setMonthFilterOpen] = useState(false)
+  const [draftMonth, setDraftMonth] = useState(currentMonth().slice(5, 7))
+  const [draftYear, setDraftYear] = useState(currentMonth().slice(0, 4))
   const [status, setStatus] = useState('')
   const [q, setQ] = useState('')
   const [page, setPage] = useState(1)
@@ -86,13 +116,36 @@ export function InvoicesPage() {
   }, [studentUuid])
 
   useEffect(() => {
-    if (!generateOpen) return
+    if (!generateOpen && !monthFilterOpen) return
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setGenerateOpen(false)
+      if (event.key === 'Escape') {
+        setGenerateOpen(false)
+        setMonthFilterOpen(false)
+      }
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
-  }, [generateOpen])
+  }, [generateOpen, monthFilterOpen])
+
+  const openMonthFilter = () => {
+    const base = month || currentMonth()
+    setDraftMonth(base.slice(5, 7))
+    setDraftYear(base.slice(0, 4))
+    setMonthFilterOpen(true)
+  }
+
+  const applyMonthFilter = () => {
+    if (!draftMonth || !draftYear) return
+    setMonth(`${draftYear}-${draftMonth}`)
+    setPage(1)
+    setMonthFilterOpen(false)
+  }
+
+  const clearMonthFilter = () => {
+    setMonth('')
+    setPage(1)
+    setMonthFilterOpen(false)
+  }
 
   const generate = async () => {
     setGenerating(true)
@@ -134,6 +187,15 @@ export function InvoicesPage() {
             <FilePlus2 className="icon" aria-hidden="true" />
             Generate Invoice
           </button>
+          <button
+            className="btn btn-secondary"
+            type="button"
+            aria-haspopup="dialog"
+            onClick={openMonthFilter}
+          >
+            <CalendarDays className="icon" aria-hidden="true" />
+            Filter Monthly Invoice
+          </button>
           <Link className="btn btn-secondary" to="/packages">
             <Coins className="icon" aria-hidden="true" />
             Packages
@@ -164,6 +226,23 @@ export function InvoicesPage() {
           <Link className="text-link" to="/invoices">
             Tunjuk semua invois
           </Link>
+        </p>
+      ) : null}
+
+      {month ? (
+        <p className="helper" style={{ marginBottom: '12px' }}>
+          Menunjukkan invois bulan{' '}
+          <strong>{formatPeriodMonth(month)}</strong>.{' '}
+          <button
+            className="link-button"
+            type="button"
+            onClick={() => {
+              setMonth('')
+              setPage(1)
+            }}
+          >
+            Tunjuk semua bulan
+          </button>
         </p>
       ) : null}
 
@@ -367,6 +446,103 @@ export function InvoicesPage() {
               >
                 <FilePlus2 className="icon" aria-hidden="true" />
                 {generating ? 'Menjana…' : 'Generate invoices'}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {monthFilterOpen ? (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onMouseDown={() => setMonthFilterOpen(false)}
+        >
+          <div
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="filter-invoice-title"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <div className="modal-header">
+              <div>
+                <h3 className="modal-title" id="filter-invoice-title">
+                  Filter monthly invoices
+                </h3>
+                <p className="card-subtitle">
+                  Pilih bulan dan tahun untuk menapis senarai invois.
+                </p>
+              </div>
+              <button
+                className="modal-close"
+                type="button"
+                aria-label="Close"
+                onClick={() => setMonthFilterOpen(false)}
+              >
+                <X className="icon" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="modal-body">
+              <div className="form-grid">
+                <div className="field">
+                  <label htmlFor="invoice-filter-month">Month</label>
+                  <select
+                    className="select"
+                    id="invoice-filter-month"
+                    value={draftMonth}
+                    onChange={(event) => setDraftMonth(event.target.value)}
+                  >
+                    {monthNames.map((name, index) => (
+                      <option
+                        key={name}
+                        value={String(index + 1).padStart(2, '0')}
+                      >
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="field">
+                  <label htmlFor="invoice-filter-year">Year</label>
+                  <select
+                    className="select"
+                    id="invoice-filter-year"
+                    value={draftYear}
+                    onChange={(event) => setDraftYear(event.target.value)}
+                  >
+                    {yearOptions.map((year) => (
+                      <option key={year} value={year}>
+                        {year}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div className="modal-actions">
+              <button
+                className="btn btn-ghost"
+                type="button"
+                style={{ marginRight: 'auto' }}
+                disabled={!month}
+                onClick={clearMonthFilter}
+              >
+                Clear filter
+              </button>
+              <button
+                className="btn btn-secondary"
+                type="button"
+                onClick={() => setMonthFilterOpen(false)}
+              >
+                Cancel
+              </button>
+              <button
+                className="btn btn-primary"
+                type="button"
+                onClick={applyMonthFilter}
+              >
+                Apply filter
               </button>
             </div>
           </div>
