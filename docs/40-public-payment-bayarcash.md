@@ -146,8 +146,11 @@ When `BAYARCASH_SECRET_KEY` is missing the webhook answers
   paid.
 - After returning from BayarCash the page shows **Pembayaran sedang disahkan**
   and polls the summary every 5 seconds (up to 24 times); after that it stops
-  polling and keeps the confirmation message. A manual refresh re-checks the
-  invoice.
+  polling and keeps the confirmation message. The waiting panel also offers
+  **Cuba bayar semula dengan FPX** and **Semak status**. Retrying sends
+  `{ forceNew: true }`, which marks the previous pending attempt `failed`,
+  cancels its BayarCash payment intent when possible, and creates a fresh
+  intent/order number.
 - Paid invoices show the receipt number; void invoices show a cancellation
   notice.
 - No student login, cookie or token is required beyond the signed link.

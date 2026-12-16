@@ -24,12 +24,15 @@ export function getPublicInvoice(token: string) {
   )
 }
 
-export function startBayarcashPayment(token: string) {
+export function startBayarcashPayment(
+  token: string,
+  options?: { forceNew?: boolean },
+) {
   return request<{ url: string; amountSen: number; existing: boolean }>(
     `/public/invoices/${encodeURIComponent(token)}/bayarcash`,
     {
       method: 'POST',
-      body: JSON.stringify({}),
+      body: JSON.stringify({ forceNew: options?.forceNew === true }),
     },
   )
 }

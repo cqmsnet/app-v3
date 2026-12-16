@@ -5,6 +5,7 @@ import {
   ArrowRight,
   CheckCircle2,
   Loader2,
+  RefreshCw,
   ShieldCheck,
 } from 'lucide-react'
 import { formatSen } from '../lib/payments'
@@ -88,11 +89,11 @@ export function PublicPayPage() {
     return () => window.clearInterval(timer)
   }, [waitingForConfirmation, load])
 
-  const pay = async () => {
+  const pay = async (forceNew = false) => {
     setStarting(true)
     setError(null)
     try {
-      const result = await startBayarcashPayment(token)
+      const result = await startBayarcashPayment(token, { forceNew })
       window.location.assign(result.url)
     } catch (requestError) {
       setError(
@@ -217,16 +218,42 @@ export function PublicPayPage() {
                   Invois ini telah dibatalkan. Tiada pembayaran diperlukan.
                 </p>
               ) : waitingForConfirmation ? (
-                <div className="pay-waiting">
-                  <Loader2 className="icon spin" aria-hidden="true" />
-                  <div>
-                    <strong>Pembayaran sedang disahkan</strong>
-                    <p>
-                      Kami sedang menunggu pengesahan daripada bank. Halaman
-                      ini akan dikemas kini secara automatik.
-                    </p>
+                <>
+                  <div className="pay-waiting">
+                    <Loader2 className="icon spin" aria-hidden="true" />
+                    <div>
+                      <strong>Pembayaran sedang disahkan</strong>
+                      <p>
+                        Kami sedang menunggu pengesahan daripada bank. Halaman
+                        ini akan dikemas kini secara automatik.
+                      </p>
+                    </div>
                   </div>
-                </div>
+                  <div className="payment-link-actions pay-waiting-actions">
+                    <button
+                      className="btn btn-secondary btn-sm"
+                      type="button"
+                      disabled={starting || !invoice.canPay}
+                      onClick={() => void pay(true)}
+                    >
+                      {starting ? (
+                        <Loader2 className="icon spin" aria-hidden="true" />
+                      ) : (
+                        <RefreshCw className="icon" aria-hidden="true" />
+                      )}
+                      {starting
+                        ? 'Menyediakan…'
+                        : 'Cuba bayar semula dengan FPX'}
+                    </button>
+                    <button
+                      className="btn btn-secondary btn-sm"
+                      type="button"
+                      onClick={() => void load(true)}
+                    >
+                      Semak status
+                    </button>
+                  </div>
+                </>
               ) : (
                 <>
                   <button
@@ -255,7 +282,9 @@ export function PublicPayPage() {
                 </>
               )}
 
-              {invoice.payment?.status === 'pending' && !paid ? (
+              {invoice.payment?.status === 'pending' &&
+              !paid &&
+              !waitingForConfirmation ? (
                 <p className="pay-note">
                   Pembayaran sebelum ini masih menunggu pengesahan. Tekan butang
                   di atas untuk menyambung semula.

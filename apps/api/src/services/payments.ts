@@ -338,7 +338,7 @@ export async function createManualPayment(
 export async function createBayarcashIntent(
   env: Env,
   invoiceUuid: string,
-  options: { returnUrl: string },
+  options: { returnUrl: string; forceNew?: boolean },
 ) {
   if (
     !env.BAYARCASH_TOKEN ||
@@ -380,6 +380,7 @@ export async function createBayarcashIntent(
       vendorUrl: payments.vendorUrl,
       amountSen: payments.amountSen,
       createdAt: payments.createdAt,
+      data: payments.data,
     })
     .from(payments)
     .where(
@@ -393,6 +394,7 @@ export async function createBayarcashIntent(
     .get()
 
   if (
+    !options.forceNew &&
     existing?.vendorUrl &&
     Date.now() - new Date(existing.createdAt).getTime() <
       BAYARCASH_INTENT_REUSE_MS
@@ -467,6 +469,28 @@ export async function createBayarcashIntent(
   })
 
   if (existing) {
+    let existingIntentId: string | null = null
+    try {
+      const parsed = JSON.parse(existing.data || '{}') as {
+        bayarcash?: { intentId?: string | null }
+      }
+      existingIntentId = parsed.bayarcash?.intentId ?? null
+    } catch {
+      existingIntentId = null
+    }
+
+    if (existingIntentId) {
+      await fetch(
+        `${baseUrl}/payment-intents/${encodeURIComponent(existingIntentId)}`,
+        {
+          method: 'DELETE',
+          headers: {
+            Authorization: `Bearer ${env.BAYARCASH_TOKEN}`,
+          },
+        },
+      ).catch(() => null)
+    }
+
     await db
       .update(payments)
       .set({ status: 'failed', updatedAt: now })

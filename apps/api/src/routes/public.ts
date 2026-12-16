@@ -90,8 +90,13 @@ publicRoutes.post('/public/invoices/:token/bayarcash', async (c) => {
     )
   }
 
+  const body = (await c.req.json().catch(() => null)) as {
+    forceNew?: boolean
+  } | null
+
   const result = await createBayarcashIntent(c.env, invoiceUuid, {
     returnUrl: `${c.env.APP_ORIGIN}/pay/${token}?return=1`,
+    forceNew: body?.forceNew === true,
   })
 
   if ('error' in result) {
