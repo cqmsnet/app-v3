@@ -10,7 +10,7 @@ import {
 
 const statusLabels: Record<StudentStatus, string> = {
   active: 'Aktif',
-  inactive: 'Tidak Aktif',
+  inactive: 'Tak Aktif',
   removed: 'Berhenti',
   waiting: 'Menunggu',
 }
@@ -117,7 +117,7 @@ export function StudentsPage() {
             >
               <option value="">All statuses</option>
               <option value="active">Aktif</option>
-              <option value="inactive">Tidak Aktif</option>
+              <option value="inactive">Tak Aktif</option>
               <option value="removed">Berhenti</option>
               <option value="waiting">Menunggu</option>
             </select>

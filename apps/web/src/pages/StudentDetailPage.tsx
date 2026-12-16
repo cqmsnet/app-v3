@@ -1,6 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, CalendarDays, CreditCard, Pencil, Receipt, Users } from 'lucide-react'
+import {
+  ArrowLeft,
+  CalendarDays,
+  Check,
+  ChevronDown,
+  CreditCard,
+  Pencil,
+  Receipt,
+  Users,
+} from 'lucide-react'
 import { formatSen } from '../lib/teachers'
 import {
   getStudent,
@@ -11,10 +20,16 @@ import {
 
 const statusLabels: Record<StudentStatus, string> = {
   active: 'Aktif',
-  inactive: 'Tidak Aktif',
+  inactive: 'Tak Aktif',
   removed: 'Berhenti',
   waiting: 'Menunggu',
 }
+
+const statusOptions: Array<{ value: StudentStatus; label: string }> = [
+  { value: 'active', label: 'Aktif' },
+  { value: 'inactive', label: 'Tak Aktif' },
+  { value: 'removed', label: 'Berhenti' },
+]
 
 const statusClasses: Record<StudentStatus, string> = {
   active: 'badge-success',
@@ -45,6 +60,8 @@ export function StudentDetailPage() {
   const [status, setStatus] = useState<StudentStatus>('active')
   const [reason, setReason] = useState('')
   const [statusSaving, setStatusSaving] = useState(false)
+  const [statusMenuOpen, setStatusMenuOpen] = useState(false)
+  const statusMenuRef = useRef<HTMLDivElement>(null)
 
   const load = async () => {
     if (!uuid) return
@@ -69,6 +86,48 @@ export function StudentDetailPage() {
     void load()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [uuid])
+
+  useEffect(() => {
+    if (!statusMenuOpen) return
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (!statusMenuRef.current?.contains(event.target as Node)) {
+        setStatusMenuOpen(false)
+      }
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setStatusMenuOpen(false)
+    }
+
+    document.addEventListener('mousedown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [statusMenuOpen])
+
+  const applyStatus = async (nextStatus: StudentStatus) => {
+    setStatusMenuOpen(false)
+    if (!uuid || nextStatus === status) return
+    setStatusSaving(true)
+    try {
+      await setStudentStatus(uuid, {
+        status: nextStatus,
+        reason: reason || null,
+      })
+      await load()
+      setReason('')
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : 'Status tidak dapat dikemas kini.',
+      )
+    } finally {
+      setStatusSaving(false)
+    }
+  }
 
   if (loading) {
     return (
@@ -406,20 +465,57 @@ export function StudentDetailPage() {
                 </div>
                 <div className="form-grid">
                   <div className="field">
-                    <label htmlFor="student-new-status">Status</label>
-                    <select
-                      className="select"
-                      id="student-new-status"
-                      value={status}
-                      onChange={(event) =>
-                        setStatus(event.target.value as StudentStatus)
-                      }
-                    >
-                      <option value="active">Aktif</option>
-                      <option value="inactive">Tidak Aktif</option>
-                      <option value="removed">Berhenti</option>
-                      <option value="waiting">Menunggu</option>
-                    </select>
+                    <span className="field-label" id="student-status-label">
+                      Status
+                    </span>
+                    <div className="status-dropdown" ref={statusMenuRef}>
+                      <button
+                        className="btn btn-secondary status-dropdown-trigger"
+                        type="button"
+                        aria-haspopup="menu"
+                        aria-expanded={statusMenuOpen}
+                        aria-labelledby="student-status-label student-status-value"
+                        disabled={statusSaving}
+                        onClick={() => setStatusMenuOpen((open) => !open)}
+                      >
+                        <span
+                          className={`badge ${statusClasses[status]}`}
+                          id="student-status-value"
+                        >
+                          {statusLabels[status]}
+                        </span>
+                        <ChevronDown className="icon" aria-hidden="true" />
+                      </button>
+                      {statusMenuOpen ? (
+                        <div
+                          className="status-dropdown-menu"
+                          role="menu"
+                          aria-labelledby="student-status-label"
+                        >
+                          {statusOptions.map((option) => (
+                            <button
+                              key={option.value}
+                              className={`status-dropdown-item${
+                                option.value === status ? ' is-active' : ''
+                              }`}
+                              type="button"
+                              role="menuitemradio"
+                              aria-checked={option.value === status}
+                              onClick={() => void applyStatus(option.value)}
+                            >
+                              <span
+                                className={`badge ${statusClasses[option.value]}`}
+                              >
+                                {option.label}
+                              </span>
+                              {option.value === status ? (
+                                <Check className="icon" aria-hidden="true" />
+                              ) : null}
+                            </button>
+                          ))}
+                        </div>
+                      ) : null}
+                    </div>
                   </div>
                   <div className="field">
                     <label htmlFor="student-status-reason">Reason</label>
@@ -430,35 +526,6 @@ export function StudentDetailPage() {
                       onChange={(event) => setReason(event.target.value)}
                     />
                   </div>
-                </div>
-                <div className="form-actions">
-                  <button
-                    className="btn btn-primary"
-                    type="button"
-                    disabled={statusSaving}
-                    onClick={async () => {
-                      if (!uuid) return
-                      setStatusSaving(true)
-                      try {
-                        await setStudentStatus(uuid, {
-                          status,
-                          reason: reason || null,
-                        })
-                        await load()
-                        setReason('')
-                      } catch (requestError) {
-                        setError(
-                          requestError instanceof Error
-                            ? requestError.message
-                            : 'Status tidak dapat dikemas kini.',
-                        )
-                      } finally {
-                        setStatusSaving(false)
-                      }
-                    }}
-                  >
-                    {statusSaving ? 'Menyimpan…' : 'Update status'}
-                  </button>
                 </div>
               </div>
 
