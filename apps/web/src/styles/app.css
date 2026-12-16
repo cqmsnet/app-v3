@@ -709,12 +709,14 @@ button {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
 }
 
 .receipt-doc {
   display: flex;
   flex-direction: column;
   width: 100%;
+  min-width: 0;
   aspect-ratio: 210 / 297;
   padding: 30px 34px;
   border: 1px solid var(--border);
@@ -1071,33 +1073,134 @@ button {
     justify-content: flex-start;
   }
 
-  .receipt-doc {
+  .receipt-doc:not(.pdf-export) {
     aspect-ratio: auto;
+    padding: 22px 18px;
+    font-size: 0.72rem;
   }
 
-  .receipt-doc-head {
+  .receipt-doc:not(.pdf-export) .receipt-doc-head {
     flex-direction: column;
+    gap: 14px;
   }
 
-  .receipt-doc-title {
+  .receipt-doc:not(.pdf-export) .receipt-doc-title {
+    width: 100%;
     text-align: left;
   }
 
-  .receipt-doc-title dt {
+  .receipt-doc:not(.pdf-export) .receipt-doc-title dl {
+    margin-top: 8px;
+    gap: 4px;
+  }
+
+  .receipt-doc:not(.pdf-export) .receipt-doc-title dl div {
+    grid-template-columns: 48px auto;
+    justify-content: start;
+  }
+
+  .receipt-doc:not(.pdf-export) .receipt-doc-title dt {
     text-align: left;
   }
 
-  .receipt-doc-parties {
+  .receipt-doc:not(.pdf-export) .receipt-doc-rule {
+    margin-top: 12px;
+  }
+
+  .receipt-doc:not(.pdf-export) .receipt-doc-parties {
     grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 14px 0 4px;
+  }
+
+  .receipt-doc:not(.pdf-export) .receipt-doc-table {
+    display: block;
+    margin-top: 12px;
+  }
+
+  .receipt-doc:not(.pdf-export) .receipt-doc-table thead {
+    display: none;
+  }
+
+  .receipt-doc:not(.pdf-export) .receipt-doc-table tbody {
+    display: block;
+    border-top: 1px solid #1b1b1b;
+    border-bottom: 1px solid #e2ddd3;
+    padding: 4px 0;
+  }
+
+  .receipt-doc:not(.pdf-export) .receipt-doc-table tbody tr {
+    display: block;
+  }
+
+  .receipt-doc:not(.pdf-export) .receipt-doc-table tbody td {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    min-width: 0;
+    padding: 4px 0;
+    border: 0;
+    font-size: 0.66rem;
+    text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .receipt-doc:not(.pdf-export) .receipt-doc-company strong {
+    overflow-wrap: anywhere;
+  }
+
+  .receipt-doc:not(.pdf-export) .receipt-doc-table tbody td::before {
+    content: attr(data-label);
+    flex: none;
+    color: #5a5a5a;
+    font-size: 0.56rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  .receipt-doc:not(.pdf-export) .receipt-doc-table tfoot {
+    display: block;
+  }
+
+  .receipt-doc:not(.pdf-export) .receipt-doc-table tfoot tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
     gap: 12px;
   }
 
-  .receipt-doc-foot {
-    flex-direction: column;
-    align-items: flex-start;
+  .receipt-doc:not(.pdf-export) .receipt-doc-table tfoot td {
+    display: block;
+    padding: 8px 0 0;
+    border: 0;
+    font-size: 0.72rem;
+    text-align: right;
   }
 
-  .receipt-doc-foot > span {
+  .receipt-doc:not(.pdf-export) .receipt-doc-table tfoot td:first-child {
+    text-align: left;
+  }
+
+  .receipt-doc:not(.pdf-export) .receipt-doc-issued {
+    margin-top: 22px;
+  }
+
+  .receipt-doc:not(.pdf-export) .receipt-doc-signature {
+    width: 170px;
+    margin-top: 24px;
+  }
+
+  .receipt-doc:not(.pdf-export) .receipt-doc-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 12px;
+  }
+
+  .receipt-doc:not(.pdf-export) .receipt-doc-foot > span {
     text-align: left;
   }
 }
@@ -3971,6 +4074,7 @@ button {
   width: min(520px, 100%);
   margin: 0 auto;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 
@@ -4200,6 +4304,10 @@ button {
 
   .pay-card {
     padding: 19px;
+  }
+
+  .public-receipt-card {
+    padding: 14px;
   }
 
   .pay-card-head {

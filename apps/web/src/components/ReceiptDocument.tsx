@@ -143,10 +143,12 @@ export function ReceiptDocument({ data, innerRef }: ReceiptDocumentProps) {
         </thead>
         <tbody>
           <tr>
-            <td>{`${data.periodMonth}-01`}</td>
-            <td>{data.invoiceNumber}</td>
-            <td>{data.description}</td>
-            <td className="num">{amountText(data.amountSen)}</td>
+            <td data-label="Date">{`${data.periodMonth}-01`}</td>
+            <td data-label="Invoice">{data.invoiceNumber}</td>
+            <td data-label="Description">{data.description}</td>
+            <td className="num" data-label="Amount">
+              {amountText(data.amountSen)}
+            </td>
           </tr>
         </tbody>
         <tfoot>

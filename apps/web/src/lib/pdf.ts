@@ -27,12 +27,39 @@ export async function downloadElementAsPdf(
     import('jspdf'),
   ])
 
-  const canvas = await html2canvas(element, {
-    scale: 2,
-    backgroundColor: '#ffffff',
-    useCORS: true,
-    logging: false,
-  })
+  const singlePage = options.singlePage === true
+  let captureElement: HTMLElement = element
+  let exportHost: HTMLDivElement | null = null
+
+  if (singlePage) {
+    // Capture an off-screen clone at a fixed desktop width so mobile media
+    // queries never change the receipt layout or clip it inside a modal.
+    exportHost = document.createElement('div')
+    exportHost.className = 'pdf-export-host'
+    exportHost.style.cssText =
+      'position:fixed;top:0;left:0;width:720px;background:#ffffff;z-index:99999;pointer-events:none;'
+    const clone = element.cloneNode(true) as HTMLElement
+    clone.classList.add('pdf-export')
+    clone.style.width = '720px'
+    clone.style.maxWidth = 'none'
+    clone.style.border = '0'
+    exportHost.appendChild(clone)
+    document.body.appendChild(exportHost)
+    captureElement = clone
+  }
+
+  let canvas: HTMLCanvasElement
+  try {
+    canvas = await html2canvas(captureElement, {
+      scale: 2,
+      backgroundColor: '#ffffff',
+      useCORS: true,
+      logging: false,
+      ...(singlePage ? { windowWidth: 1280, windowHeight: 1600 } : {}),
+    })
+  } finally {
+    exportHost?.remove()
+  }
 
   const pdf = new jsPDF({
     orientation: 'portrait',
