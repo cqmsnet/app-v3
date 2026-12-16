@@ -37,6 +37,7 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { PackageFormPage } from './pages/PackageFormPage'
 import { PackagesPage } from './pages/PackagesPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
+import { PublicPayPage } from './pages/PublicPayPage'
 import { ReportsPage } from './pages/ReportsPage'
 import { StudentDetailPage } from './pages/StudentDetailPage'
 import { StudentFormPage } from './pages/StudentFormPage'
@@ -53,6 +54,7 @@ export function App() {
       <Route path="/" element={<WelcomePage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/accept-invite" element={<AcceptInvitePage />} />
+      <Route path="/pay/:token" element={<PublicPayPage />} />
 
       <Route element={<AppShell />}>
         <Route path="dashboard" element={<DashboardPage />} />

@@ -4,6 +4,7 @@ import { ArrowLeftRight, BarChart3, Download, RefreshCw } from 'lucide-react'
 import {
   formatSen,
   getFinanceReport,
+  paymentMethodLabel,
   type FinanceReport,
 } from '../lib/payments'
 
@@ -156,7 +157,7 @@ export function FinanceReportPage() {
                     ) : (
                       data.collections.map((row) => (
                         <tr key={row.method}>
-                          <td>{row.method}</td>
+                          <td>{paymentMethodLabel(row.method)}</td>
                           <td className="num">{row.count}</td>
                           <td className="num">{formatSen(row.amountSen)}</td>
                         </tr>

@@ -5,7 +5,6 @@ import { ok } from '../lib/response'
 import { requireRoles } from '../middleware/auth'
 import { findInternalUserId } from '../services/auth'
 import {
-  createBillplzBill,
   createManualPayment,
   getFinanceReport,
   getPaymentDetail,
@@ -50,8 +49,6 @@ const errorMessages: Record<string, string> = {
   INVOICE_PAID: 'Invois sudah dibayar.',
   OVERPAYMENT: 'Jumlah bayaran melebihi baki invois.',
   PROOF_NOT_FOUND: 'Fail bukti tidak ditemui.',
-  BILLPLZ_NOT_CONFIGURED: 'Billplz belum dikonfigurasikan.',
-  BILLPLZ_FAILED: 'Bill Billplz tidak dapat dicipta.',
 }
 
 export const paymentRoutes = new Hono<AppEnv>()
@@ -135,29 +132,6 @@ paymentRoutes.post('/payments', async (c) => {
       code,
       'payments.createFailed',
       errorMessages[code] ?? 'Bayaran tidak dapat direkodkan.',
-    )
-  }
-
-  return ok(c, result, 201)
-})
-
-paymentRoutes.post('/invoices/:uuid/billplz', async (c) => {
-  const session = c.get('session')!
-  const actorId = (await findInternalUserId(c.env, session.user.id)) ?? 0
-  const result = await createBillplzBill(
-    c.env,
-    c.req.param('uuid'),
-    actorId,
-  )
-
-  if ('error' in result) {
-    const code = result.error ?? 'BILLPLZ_FAILED'
-    return errorResponse(
-      c,
-      code === 'INVOICE_NOT_FOUND' ? 404 : 409,
-      code,
-      'payments.billplzFailed',
-      errorMessages[code] ?? 'Bill Billplz tidak dapat dicipta.',
     )
   }
 

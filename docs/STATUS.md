@@ -35,6 +35,7 @@ This is the live dashboard. Read it first. Update it last.
 | ID | Item | Waiting for |
 |---|---|---|
 | D-29 | D1 capacity | Monitoring plan until archive is delivered |
+| — | BayarCash FPX go-live | Sandbox/production PAT, Portal Key and API Secret Key |
 
 Full list: [`19-open-decisions.md`](./19-open-decisions.md).
 
@@ -42,6 +43,13 @@ Full list: [`19-open-decisions.md`](./19-open-decisions.md).
 
 ## Done this week
 
+- Redesigned the payment receipt as a single-page A4 document matching the
+  company letterhead, with CIMB bank details and a one-page PDF export
+  (local, pending owner review).
+- Replaced Billplz with BayarCash FPX for new online payments: payment intent
+  service, transaction callback with checksum verification, signed student
+  payment links and the public `/pay/<token>` page (local, pending BayarCash
+  credentials and owner approval).
 - Created `cqms-v3-live-db`, `cqms-v3-live-sessions`, `cqms-v3-live-files`, `cqms-v3-live-jobs` and `cqms-v3-live-jobs-dlq`.
 - Created the `cqms-v3-live-web` Pages project.
 - Applied all D1 migrations to the production database.

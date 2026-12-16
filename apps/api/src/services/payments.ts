@@ -11,11 +11,13 @@ import {
   users,
 } from '@cqms/db'
 import type { Env } from '../types'
+import { constantTimeEqualHex, hmacSha256Hex } from '../lib/crypto'
 import { createReceiptForPayment } from './receipts'
 import { queuePaymentReceivedNotification } from './notifications'
 import { modelUuid } from '@cqms/shared'
 
 export const PAYMENT_METHODS = [
+  'bayarcash',
   'billplz',
   'bank_transfer',
   'cash',
@@ -42,43 +44,18 @@ export interface PaymentListFilters {
   perPage: number
 }
 
-const encoder = new TextEncoder()
+const BAYARCASH_FPX_CHANNEL = 1
+const BAYARCASH_INTENT_REUSE_MS = 45 * 60 * 1000
 
-async function hmacSha256Hex(secret: string, message: string) {
-  const key = await crypto.subtle.importKey(
-    'raw',
-    encoder.encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign'],
-  )
-  const signature = await crypto.subtle.sign(
-    'HMAC',
-    key,
-    encoder.encode(message),
-  )
-  return Array.from(new Uint8Array(signature), (byte) =>
-    byte.toString(16).padStart(2, '0'),
-  ).join('')
-}
-
-function safeEqualHex(left: string, right: string) {
-  if (left.length !== right.length) return false
-  let difference = 0
-  for (let index = 0; index < left.length; index += 1) {
-    difference |= left.charCodeAt(index) ^ right.charCodeAt(index)
-  }
-  return difference === 0
-}
-
-function billplzSourceString(fields: Record<string, string>) {
-  return Object.keys(fields)
-    .filter((key) => key.toLowerCase() !== 'x_signature')
-    .sort((a, b) =>
-      a.toLowerCase().localeCompare(b.toLowerCase()),
-    )
-    .map((key) => `${key}${fields[key] ?? ''}`)
+async function bayarcashChecksum(
+  secret: string,
+  fields: Record<string, string>,
+) {
+  const source = Object.keys(fields)
+    .sort()
+    .map((key) => (fields[key] ?? '').trim())
     .join('|')
+  return hmacSha256Hex(secret, source)
 }
 
 async function invoiceOutstanding(env: Env, invoiceId: number) {
@@ -358,16 +335,17 @@ export async function createManualPayment(
   }
 }
 
-export async function createBillplzBill(
+export async function createBayarcashIntent(
   env: Env,
   invoiceUuid: string,
-  actorId: number,
+  options: { returnUrl: string },
 ) {
   if (
-    !env.BILLPLZ_API_KEY ||
-    !env.BILLPLZ_COLLECTION_ID
+    !env.BAYARCASH_TOKEN ||
+    !env.BAYARCASH_PORTAL_KEY ||
+    !env.BAYARCASH_SECRET_KEY
   ) {
-    return { error: 'BILLPLZ_NOT_CONFIGURED' as const }
+    return { error: 'BAYARCASH_NOT_CONFIGURED' as const }
   }
 
   const db = createDb(env.DB)
@@ -394,30 +372,36 @@ export async function createBillplzBill(
   if (invoice.status === 'void') return { error: 'INVOICE_VOID' as const }
   if (invoice.status === 'paid') return { error: 'INVOICE_PAID' as const }
 
-  const existingBill = await db
+  const existing = await db
     .select({
+      id: payments.id,
       uuid: payments.uuid,
       vendorReference: payments.vendorReference,
       vendorUrl: payments.vendorUrl,
       amountSen: payments.amountSen,
+      createdAt: payments.createdAt,
     })
     .from(payments)
     .where(
       and(
         eq(payments.invoiceId, invoice.id),
-        eq(payments.method, 'billplz'),
+        eq(payments.method, 'bayarcash'),
         eq(payments.status, 'pending'),
       ),
     )
     .orderBy(desc(payments.createdAt))
     .get()
 
-  if (existingBill) {
+  if (
+    existing?.vendorUrl &&
+    Date.now() - new Date(existing.createdAt).getTime() <
+      BAYARCASH_INTENT_REUSE_MS
+  ) {
     return {
-      paymentUuid: existingBill.uuid,
-      billId: existingBill.vendorReference,
-      url: existingBill.vendorUrl,
-      amountSen: existingBill.amountSen,
+      paymentUuid: existing.uuid,
+      orderNumber: existing.vendorReference ?? '',
+      url: existing.vendorUrl,
+      amountSen: existing.amountSen,
       existing: true,
     }
   }
@@ -427,143 +411,244 @@ export async function createBillplzBill(
     return { error: 'INVOICE_PAID' as const }
   }
 
-  const baseUrl = (env.BILLPLZ_BASE_URL || 'https://www.billplz.com').replace(
-    /\/$/,
-    '',
-  )
-  const body = new URLSearchParams({
-    collection_id: env.BILLPLZ_COLLECTION_ID,
-    email: invoice.studentEmail ?? '',
-    mobile: invoice.studentPhone ?? '',
-    name: invoice.studentName,
-    amount: String(outstanding),
-    callback_url: `${env.APP_ORIGIN}/api/v1/webhooks/billplz`,
-    redirect_url: `${env.APP_ORIGIN}/invoices/${invoice.uuid}`,
-    description: `Invoice ${invoice.periodMonth} - ${invoice.packageCode}`,
-    reference_1_label: 'Invoice',
-    reference_1: invoice.uuid,
-    reference_2_label: 'Student',
-    reference_2: String(invoice.studentId),
+  const paymentUuid = modelUuid('payments')
+  const orderNumber = `CQMS${paymentUuid.replaceAll('-', '').slice(-20)}`
+  const amount = (outstanding / 100).toFixed(2)
+  const payerName = invoice.studentName
+  const payerEmail = invoice.studentEmail ?? 'no-reply@celikquran.com'
+  const baseUrl = (
+    env.BAYARCASH_BASE_URL || 'https://api.console.bayar.cash/v3'
+  ).replace(/\/$/, '')
+
+  const checksum = await bayarcashChecksum(env.BAYARCASH_SECRET_KEY, {
+    payment_channel: String(BAYARCASH_FPX_CHANNEL),
+    order_number: orderNumber,
+    amount,
+    payer_name: payerName,
+    payer_email: payerEmail,
   })
 
-  const response = await fetch(`${baseUrl}/api/v3/bills`, {
+  const response = await fetch(`${baseUrl}/payment-intents`, {
     method: 'POST',
     headers: {
-      Authorization: `Basic ${btoa(`${env.BILLPLZ_API_KEY}:`)}`,
-      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: `Bearer ${env.BAYARCASH_TOKEN}`,
+      'Content-Type': 'application/json',
+      'Idempotency-Key': paymentUuid,
     },
-    body: body.toString(),
+    body: JSON.stringify({
+      payment_channel: BAYARCASH_FPX_CHANNEL,
+      portal_key: env.BAYARCASH_PORTAL_KEY,
+      order_number: orderNumber,
+      amount,
+      payer_name: payerName,
+      payer_email: payerEmail,
+      payer_telephone_number: invoice.studentPhone || undefined,
+      return_url: options.returnUrl,
+      callback_url: `${env.APP_ORIGIN}/api/v1/webhooks/bayarcash`,
+      metadata: invoice.uuid,
+      checksum,
+    }),
   }).catch(() => null)
 
-  if (!response || !response.ok) {
-    return { error: 'BILLPLZ_FAILED' as const }
-  }
+  const intent = response?.ok
+    ? ((await response.json().catch(() => null)) as
+        | { id?: string | number; url?: string }
+        | null)
+    : null
 
-  const bill = (await response.json().catch(() => null)) as
-    | { id?: string; url?: string }
-    | null
-
-  if (!bill?.id || !bill.url) return { error: 'BILLPLZ_FAILED' as const }
+  if (!intent?.url) return { error: 'BAYARCASH_FAILED' as const }
 
   const now = new Date().toISOString()
-  const uuid = modelUuid('payments')
+  const data = JSON.stringify({
+    bayarcash: {
+      intentId: intent.id ? String(intent.id) : null,
+      orderNumber,
+    },
+  })
+
+  if (existing) {
+    await db
+      .update(payments)
+      .set({ status: 'failed', updatedAt: now })
+      .where(eq(payments.id, existing.id))
+  }
 
   await db.insert(payments).values({
-    uuid,
+    uuid: paymentUuid,
     invoiceId: invoice.id,
     studentId: invoice.studentId,
     amountSen: outstanding,
-    method: 'billplz',
-    vendor: 'billplz',
-    vendorReference: bill.id,
-    vendorUrl: bill.url,
+    method: 'bayarcash',
+    vendor: 'bayarcash',
+    vendorReference: orderNumber,
+    vendorUrl: intent.url,
     status: 'pending',
     periodMonth: invoice.periodMonth,
-    recordedBy: actorId,
+    recordedBy: null,
     createdAt: now,
     updatedAt: now,
+    data,
   })
 
   return {
-    paymentUuid: uuid,
-    billId: bill.id,
-    url: bill.url,
+    paymentUuid,
+    orderNumber,
+    url: intent.url,
     amountSen: outstanding,
     existing: false,
   }
 }
 
-export async function handleBillplzWebhook(
+const BAYARCASH_CALLBACK_FIELDS = [
+  'record_type',
+  'transaction_id',
+  'exchange_reference_number',
+  'exchange_transaction_id',
+  'order_number',
+  'currency',
+  'amount',
+  'payer_name',
+  'payer_email',
+  'payer_bank_name',
+  'status',
+  'status_description',
+  'datetime',
+] as const
+
+type BayarcashPaymentRow = typeof payments.$inferSelect
+
+async function settleBayarcashPayment(
   env: Env,
-  fields: Record<string, string>,
+  payment: BayarcashPaymentRow,
+  input: { transactionId: string },
 ) {
-  if (!env.BILLPLZ_X_SIGNATURE_KEY) {
-    return { error: 'BILLPLZ_NOT_CONFIGURED' as const }
-  }
-
-  const received = fields.x_signature ?? ''
-  const expected = await hmacSha256Hex(
-    env.BILLPLZ_X_SIGNATURE_KEY,
-    billplzSourceString(fields),
-  )
-
-  if (!received || !safeEqualHex(expected, received)) {
-    return { error: 'INVALID_SIGNATURE' as const }
-  }
-
   const db = createDb(env.DB)
-  const billId = fields.id ?? ''
-  const payment = await db
-    .select()
-    .from(payments)
-    .where(
-      and(
-        eq(payments.vendorReference, billId),
-        eq(payments.method, 'billplz'),
-      ),
-    )
-    .get()
+  const now = new Date().toISOString()
 
-  if (!payment) return { error: 'PAYMENT_NOT_FOUND' as const }
-  if (payment.status === 'succeeded') {
-    return { ok: true as const, alreadyProcessed: true }
+  let data: Record<string, unknown> = {}
+  try {
+    const parsed = JSON.parse(payment.data || '{}')
+    if (parsed && typeof parsed === 'object') {
+      data = parsed as Record<string, unknown>
+    }
+  } catch {
+    data = {}
   }
-  if (fields.paid !== 'true') {
-    return { ok: true as const, ignored: true }
-  }
-
-  const amountSen = Number(fields.amount ?? 0)
-  if (amountSen !== payment.amountSen) {
-    return { error: 'AMOUNT_MISMATCH' as const }
-  }
-
-  const paidAt = fields.paid_at
-    ? new Date(fields.paid_at).toISOString()
-    : new Date().toISOString()
 
   await db
     .update(payments)
     .set({
       status: 'succeeded',
-      paidAt,
-      vendorReference: billId,
-      updatedAt: new Date().toISOString(),
+      paidAt: now,
+      updatedAt: now,
+      data: JSON.stringify({
+        ...data,
+        bayarcash: {
+          ...((data.bayarcash as Record<string, unknown> | undefined) ?? {}),
+          transactionId: input.transactionId,
+          settledAt: now,
+        },
+      }),
     })
     .where(eq(payments.id, payment.id))
 
-  if (payment.invoiceId) {
-    await recalculateInvoiceStatus(env, payment.invoiceId)
-    await createReceiptForPayment(env, {
-      paymentId: payment.id,
-      invoiceId: payment.invoiceId,
-      amountSen: payment.amountSen,
-      periodMonth: payment.periodMonth,
-      issuedBy: payment.recordedBy,
-    })
-    await queuePaymentReceivedNotification(env, payment.uuid)
+  if (!payment.invoiceId) return
+
+  await recalculateInvoiceStatus(env, payment.invoiceId)
+  await createReceiptForPayment(env, {
+    paymentId: payment.id,
+    invoiceId: payment.invoiceId,
+    amountSen: payment.amountSen,
+    periodMonth: payment.periodMonth,
+    issuedBy: payment.recordedBy,
+  })
+  await queuePaymentReceivedNotification(env, payment.uuid)
+}
+
+export async function handleBayarcashWebhook(
+  env: Env,
+  fields: Record<string, string>,
+) {
+  if (!env.BAYARCASH_SECRET_KEY) {
+    return { error: 'BAYARCASH_NOT_CONFIGURED' as const }
   }
 
-  return { ok: true as const, alreadyProcessed: false }
+  if (fields.record_type !== 'transaction') {
+    return { ok: true as const, ignored: true }
+  }
+
+  const checksumFields: Record<string, string> = {}
+  for (const key of BAYARCASH_CALLBACK_FIELDS) {
+    checksumFields[key] = fields[key] ?? ''
+  }
+
+  const expected = await bayarcashChecksum(
+    env.BAYARCASH_SECRET_KEY,
+    checksumFields,
+  )
+  const received = (fields.checksum ?? '').toLowerCase()
+
+  if (!received || !constantTimeEqualHex(expected, received)) {
+    return { error: 'INVALID_SIGNATURE' as const }
+  }
+
+  const db = createDb(env.DB)
+  const orderNumber = fields.order_number ?? ''
+  const payment = await db
+    .select()
+    .from(payments)
+    .where(
+      and(
+        eq(payments.vendorReference, orderNumber),
+        eq(payments.method, 'bayarcash'),
+      ),
+    )
+    .get()
+
+  if (!payment) return { error: 'PAYMENT_NOT_FOUND' as const }
+
+  const status = Number(fields.status ?? -1)
+
+  if (status === 3) {
+    if (payment.status === 'succeeded') {
+      return { ok: true as const, alreadyProcessed: true }
+    }
+
+    const amountSen = Math.round(Number(fields.amount ?? 0) * 100)
+    if (amountSen !== payment.amountSen) {
+      return { error: 'AMOUNT_MISMATCH' as const }
+    }
+
+    await settleBayarcashPayment(env, payment, {
+      transactionId: fields.transaction_id ?? '',
+    })
+
+    return { ok: true as const, alreadyProcessed: false }
+  }
+
+  if (status === 8 && payment.status === 'pending') {
+    await db
+      .update(payments)
+      .set({ status: 'refunded', updatedAt: new Date().toISOString() })
+      .where(eq(payments.id, payment.id))
+    return { ok: true as const, refunded: true }
+  }
+
+  if (
+    payment.status === 'pending' &&
+    (status === 2 ||
+      status === 4 ||
+      status === 5 ||
+      status === 7)
+  ) {
+    await db
+      .update(payments)
+      .set({ status: 'failed', updatedAt: new Date().toISOString() })
+      .where(eq(payments.id, payment.id))
+    return { ok: true as const, failed: true }
+  }
+
+  return { ok: true as const, ignored: true }
 }
 
 export async function getPaymentReconciliation(

@@ -1,6 +1,23 @@
 import { request } from './api'
 
-export type PaymentMethod = 'billplz' | 'bank_transfer' | 'cash' | 'manual'
+export type PaymentMethod =
+  | 'bayarcash'
+  | 'billplz'
+  | 'bank_transfer'
+  | 'cash'
+  | 'manual'
+
+const paymentMethodLabels: Record<string, string> = {
+  bayarcash: 'BayarCash (FPX)',
+  billplz: 'Billplz',
+  bank_transfer: 'Bank transfer',
+  cash: 'Cash',
+  manual: 'Manual',
+}
+
+export function paymentMethodLabel(method: string) {
+  return paymentMethodLabels[method] ?? method
+}
 export type PaymentStatus = 'pending' | 'succeeded' | 'failed' | 'refunded'
 
 export interface PaymentRow {
@@ -153,17 +170,10 @@ export function createManualPayment(input: {
   })
 }
 
-export function createBillplzBill(invoiceUuid: string) {
-  return request<{
-    paymentUuid: string
-    billId: string
-    url: string
-    amountSen: number
-    existing: boolean
-  }>(`/invoices/${invoiceUuid}/billplz`, {
-    method: 'POST',
-    body: JSON.stringify({}),
-  })
+export function getPaymentLink(invoiceUuid: string) {
+  return request<{ token: string; url: string }>(
+    `/invoices/${invoiceUuid}/payment-link`,
+  )
 }
 
 export function getPaymentReconciliation(periodMonth: string) {

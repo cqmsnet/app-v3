@@ -6,10 +6,11 @@ export interface Env {
   ENVIRONMENT: string
   APP_ORIGIN: string
   SESSION_SECRET?: string
-  BILLPLZ_API_KEY?: string
-  BILLPLZ_COLLECTION_ID?: string
-  BILLPLZ_X_SIGNATURE_KEY?: string
-  BILLPLZ_BASE_URL?: string
+  BAYARCASH_TOKEN?: string
+  BAYARCASH_PORTAL_KEY?: string
+  BAYARCASH_SECRET_KEY?: string
+  BAYARCASH_BASE_URL?: string
+  PAYMENT_LINK_SECRET?: string
   WHATSAPP_PROVIDER?: string
   WHATSAPP_API_URL?: string
   WHATSAPP_ACCESS_TOKEN?: string

@@ -48,6 +48,7 @@ app.use('/api/v1/*', async (c, next) => {
     path === '/api/v1/meta' ||
     path.startsWith('/api/v1/meta/') ||
     path.startsWith('/api/v1/auth/') ||
+    path.startsWith('/api/v1/public/') ||
     path.startsWith('/api/v1/webhooks/')
 
   if (isPublic) return next()

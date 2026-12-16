@@ -1,3 +1,8 @@
 ENVIRONMENT=development
 APP_ORIGIN=http://localhost:5177
 SESSION_SECRET=replace-with-a-local-secret
+PAYMENT_LINK_SECRET=replace-with-a-random-64-char-secret
+BAYARCASH_TOKEN=replace-with-bayarcash-personal-access-token
+BAYARCASH_PORTAL_KEY=replace-with-bayarcash-portal-key
+BAYARCASH_SECRET_KEY=replace-with-bayarcash-api-secret-key
+BAYARCASH_BASE_URL=https://api.console.bayarcash-sandbox.com/v3

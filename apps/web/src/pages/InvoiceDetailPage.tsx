@@ -4,9 +4,12 @@ import {
   ArrowLeft,
   Ban,
   Download,
+  Check,
+  Copy,
   ExternalLink,
   FileText,
   Loader2,
+  MessageCircle,
   Package,
   Plus,
   ReceiptText,
@@ -23,7 +26,7 @@ import {
   voidInvoice,
   type InvoiceDetail,
 } from '../lib/invoices'
-import { createBillplzBill, createManualPayment } from '../lib/payments'
+import { createManualPayment, getPaymentLink } from '../lib/payments'
 import { listPackages, type PackageRow } from '../lib/packages'
 import { fileUrl, uploadFile } from '../lib/files'
 import { downloadElementAsPdf } from '../lib/pdf'
@@ -49,6 +52,31 @@ function fileNameFromKey(key: string | null) {
   return key.split('/').pop() ?? key
 }
 
+const receiptCompany = {
+  name: 'Celik Quran Sdn Bhd',
+  registration: '(202201032381 | 1478078-K)',
+  addressLines: [
+    'Tingkat 2, Kompleks Serai Al-Sobah, Jalan 3/4,',
+    'Seksyen 3, 43650 Bandar Baru Bangi, Selangor',
+  ],
+  bankName: 'CIMB Bank',
+  bankAccount: '8605353617',
+  bankAccountName: 'Celik Quran Sdn Bhd',
+}
+
+function formatReceiptDate(value: string) {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return '—'
+  const day = String(date.getDate()).padStart(2, '0')
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const year = String(date.getFullYear()).slice(-2)
+  return `${day}/${month}/${year}`
+}
+
+function amountText(sen: number) {
+  return (sen / 100).toFixed(2)
+}
+
 export function InvoiceDetailPage() {
   const { uuid } = useParams<{ uuid: string }>()
   const [invoice, setInvoice] = useState<InvoiceDetail | null>(null)
@@ -65,8 +93,9 @@ export function InvoiceDetailPage() {
   const [proofFile, setProofFile] = useState<File | null>(null)
   const [savingPayment, setSavingPayment] = useState(false)
   const [paymentMessage, setPaymentMessage] = useState<string | null>(null)
-  const [billplzLoading, setBillplzLoading] = useState(false)
-  const [billplzUrl, setBillplzUrl] = useState<string | null>(null)
+  const [linkLoading, setLinkLoading] = useState(false)
+  const [paymentLink, setPaymentLink] = useState<string | null>(null)
+  const [linkCopied, setLinkCopied] = useState(false)
   const [packageModalOpen, setPackageModalOpen] = useState(false)
   const [packageOptions, setPackageOptions] = useState<PackageRow[]>([])
   const [packageLoading, setPackageLoading] = useState(false)
@@ -90,9 +119,6 @@ export function InvoiceDetailPage() {
       const data = await getInvoice(uuid)
       setInvoice(data)
       setAmount(String(data.outstandingSen / 100))
-      setBillplzUrl(
-        data.payments.find((payment) => payment.vendorUrl)?.vendorUrl ?? null,
-      )
     } catch (requestError) {
       setError(
         requestError instanceof Error
@@ -178,27 +204,33 @@ export function InvoiceDetailPage() {
     }
   }
 
-  const billplz = async () => {
+  const openPaymentLink = async () => {
     if (!invoice) return
-    setBillplzLoading(true)
+    setLinkLoading(true)
     setError(null)
+    setPaymentMessage(null)
     try {
-      const result = await createBillplzBill(invoice.uuid)
-      setBillplzUrl(result.url)
-      setPaymentMessage(
-        result.existing
-          ? 'Bill Billplz sedia ada digunakan semula.'
-          : 'Bill Billplz dicipta.',
-      )
-      await load()
+      const result = await getPaymentLink(invoice.uuid)
+      setPaymentLink(result.url)
     } catch (requestError) {
       setError(
         requestError instanceof Error
           ? requestError.message
-          : 'Bill Billplz tidak dapat dicipta.',
+          : 'Pautan pembayaran tidak dapat dijana.',
       )
     } finally {
-      setBillplzLoading(false)
+      setLinkLoading(false)
+    }
+  }
+
+  const copyPaymentLink = async () => {
+    if (!paymentLink) return
+    try {
+      await navigator.clipboard.writeText(paymentLink)
+      setLinkCopied(true)
+      window.setTimeout(() => setLinkCopied(false), 2000)
+    } catch {
+      setError('Pautan tidak dapat disalin. Salin secara manual.')
     }
   }
 
@@ -285,6 +317,7 @@ export function InvoiceDetailPage() {
       await downloadElementAsPdf(
         receiptRef.current,
         `CQMS-${receiptName}.pdf`,
+        { singlePage: true },
       )
     } catch {
       setError('PDF resit tidak dapat dijana.')
@@ -329,6 +362,17 @@ export function InvoiceDetailPage() {
             amountSen: invoice.amountSen,
           },
         ]
+
+  const packageMode = (
+    (invoice.packageName ?? invoice.packageCode).split(' ')[0] ?? ''
+  ).toUpperCase()
+  const receiptReference = `YURAN ${packageMode}`
+  const receiptPeriodLabel = new Date(`${invoice.periodMonth}-01T00:00:00`)
+    .toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })
+    .toUpperCase()
+  const receiptDescription = receiptPayment
+    ? `SALE ${packageMode} ${receiptPeriodLabel} ${invoice.studentName} x 1 Unit x ${amountText(receiptPayment.amountSen)}`
+    : ''
 
   return (
     <>
@@ -659,39 +703,82 @@ export function InvoiceDetailPage() {
             </div>
 
             <div className="invoice-action-section">
-              <h4>Billplz</h4>
-              {invoice.outstandingSen === 0 ? (
+              <h4>Student payment link</h4>
+              {invoice.status === 'void' ? (
+                <p className="muted">
+                  Invois ini dibatalkan. Pautan pembayaran tidak tersedia.
+                </p>
+              ) : invoice.outstandingSen === 0 ? (
                 <p className="muted">Tiada baki untuk dibayar.</p>
               ) : (
                 <>
                   <p className="helper">
-                    Bill dicipta untuk baki {formatSen(invoice.outstandingSen)}.
+                    Pautan FPX untuk pelajar membayar baki{' '}
+                    {formatSen(invoice.outstandingSen)} melalui BayarCash.
                   </p>
                   <button
                     className="btn btn-secondary invoice-action-button"
                     type="button"
-                    disabled={billplzLoading}
-                    onClick={() => void billplz()}
+                    disabled={linkLoading}
+                    onClick={() => void openPaymentLink()}
                   >
-                    {billplzLoading ? (
+                    {linkLoading ? (
                       <Loader2 className="icon" aria-hidden="true" />
                     ) : (
                       <ExternalLink className="icon" aria-hidden="true" />
                     )}
-                    {billplzLoading ? 'Mencipta…' : 'Create Billplz bill'}
+                    {linkLoading
+                      ? 'Menjana…'
+                      : paymentLink
+                        ? 'Regenerate link'
+                        : 'Generate payment link'}
                   </button>
-                  {billplzUrl ? (
-                    <p style={{ marginTop: '12px' }}>
-                      <a
-                        className="row-action"
-                        href={billplzUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        Open bill{' '}
-                        <ExternalLink className="icon" aria-hidden="true" />
-                      </a>
-                    </p>
+                  {paymentLink ? (
+                    <div className="payment-link-box">
+                      <input
+                        className="input"
+                        readOnly
+                        value={paymentLink}
+                        aria-label="Student payment link"
+                        onFocus={(event) => event.currentTarget.select()}
+                      />
+                      <div className="payment-link-actions">
+                        <button
+                          className="btn btn-secondary btn-sm"
+                          type="button"
+                          onClick={() => void copyPaymentLink()}
+                        >
+                          {linkCopied ? (
+                            <Check className="icon" aria-hidden="true" />
+                          ) : (
+                            <Copy className="icon" aria-hidden="true" />
+                          )}
+                          {linkCopied ? 'Copied' : 'Copy link'}
+                        </button>
+                        <a
+                          className="btn btn-secondary btn-sm"
+                          href={paymentLink}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          <ExternalLink className="icon" aria-hidden="true" />
+                          Open
+                        </a>
+                        <a
+                          className="btn btn-secondary btn-sm"
+                          href={`https://wa.me/?text=${encodeURIComponent(
+                            `${invoice.studentName}, sila bayar invois CQMS (${invoice.periodMonth}) sebanyak ${formatSen(
+                              invoice.outstandingSen,
+                            )} melalui pautan ini: ${paymentLink}`,
+                          )}`}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          <MessageCircle className="icon" aria-hidden="true" />
+                          WhatsApp
+                        </a>
+                      </div>
+                    </div>
                   ) : null}
                 </>
               )}
@@ -856,83 +943,118 @@ export function InvoiceDetailPage() {
               </button>
             </div>
             <div className="modal-body">
-              <div className="payment-receipt" ref={receiptRef}>
-                <div className="payment-receipt-header">
-                  <div className="payment-receipt-brand">
-                    <img src="/cqms-icon.png" alt="CQMS" />
+              <div className="payment-receipt">
+                <div className="receipt-doc" ref={receiptRef}>
+                  <header className="receipt-doc-head">
+                    <div className="receipt-doc-brand">
+                      <div className="receipt-doc-logo">
+                        <img src="/cqms-icon.png" alt="CQMS" />
+                        <span>Celik Al-Quran</span>
+                      </div>
+                      <div className="receipt-doc-company">
+                        <strong>
+                          {receiptCompany.name}{' '}
+                          <span>{receiptCompany.registration}</span>
+                        </strong>
+                        {receiptCompany.addressLines.map((line) => (
+                          <p key={line}>{line}</p>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="receipt-doc-title">
+                      <strong>RECEIPT</strong>
+                      <dl>
+                        <div>
+                          <dt>RCP#</dt>
+                          <dd>{receiptPayment.receiptNumber ?? '—'}</dd>
+                        </div>
+                        <div>
+                          <dt>Date</dt>
+                          <dd>
+                            {formatReceiptDate(
+                              receiptPayment.paidAt ??
+                                receiptPayment.createdAt,
+                            )}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>Status</dt>
+                          <dd>{receiptPayment.status}</dd>
+                        </div>
+                      </dl>
+                    </div>
+                  </header>
+
+                  <div className="receipt-doc-rule" />
+
+                  <div className="receipt-doc-parties">
                     <div>
-                      <strong>CQMS</strong>
-                      <span>Celik Al-Quran</span>
-                      <span>app.celikquran.com</span>
+                      <span>Customer:</span>
+                      <strong>{invoice.studentName}</strong>
+                      <p>{invoice.studentPhone}</p>
+                    </div>
+                    <div>
+                      <span>Reference:</span>
+                      <strong>{receiptReference}</strong>
+                      <p>
+                        {receiptPayment.method.replaceAll('_', ' ')} ·{' '}
+                        {invoice.periodMonth}
+                      </p>
                     </div>
                   </div>
-                  <div className="payment-receipt-heading">
-                    <span>Payment Receipt</span>
-                    <strong>
-                      {receiptPayment.receiptNumber ?? '—'}
-                    </strong>
-                  </div>
-                </div>
 
-                <div className="payment-receipt-meta">
-                  <div>
-                    <span>Receipt date</span>
-                    <strong>
-                      {formatDate(
-                        receiptPayment.paidAt ?? receiptPayment.createdAt,
-                      )}
-                    </strong>
-                  </div>
-                  <div>
-                    <span>Payment method</span>
-                    <strong>
-                      {receiptPayment.method.replaceAll('_', ' ')}
-                    </strong>
-                  </div>
-                  <div>
-                    <span>Payment status</span>
-                    <strong>{receiptPayment.status}</strong>
-                  </div>
-                  <div>
-                    <span>Reference</span>
-                    <strong>{receiptPayment.vendorReference ?? '—'}</strong>
-                  </div>
-                </div>
+                  <table className="receipt-doc-table">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>INV#</th>
+                        <th>Description</th>
+                        <th className="num">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>{`${invoice.periodMonth}-01`}</td>
+                        <td>{invoiceNumber}</td>
+                        <td>{receiptDescription}</td>
+                        <td className="num">
+                          {amountText(receiptPayment.amountSen)}
+                        </td>
+                      </tr>
+                    </tbody>
+                    <tfoot>
+                      <tr>
+                        <td className="num" colSpan={3}>
+                          Total
+                        </td>
+                        <td className="num">
+                          MYR {amountText(receiptPayment.amountSen)}
+                        </td>
+                      </tr>
+                    </tfoot>
+                  </table>
 
-                <div className="payment-receipt-party">
-                  <span>Received from</span>
-                  <strong>{invoice.studentName}</strong>
-                  <p>{invoice.studentPhone}</p>
-                </div>
+                  {invoice.outstandingSen > 0 ? (
+                    <p className="receipt-doc-note">
+                      Outstanding balance: {formatSen(invoice.outstandingSen)}
+                    </p>
+                  ) : null}
 
-                <div className="payment-receipt-lines">
-                  <div>
-                    <span>Invoice</span>
-                    <strong>{invoiceNumber}</strong>
+                  <div className="receipt-doc-issued">
+                    <span>issued by:</span>
+                    <div className="receipt-doc-signature" />
                   </div>
-                  <div>
-                    <span>Billing period</span>
-                    <strong>{invoice.periodMonth}</strong>
-                  </div>
-                  <div>
-                    <span>Package</span>
-                    <strong>{packageLabel}</strong>
-                  </div>
-                </div>
 
-                <div className="payment-receipt-amount">
-                  <span>Amount paid</span>
-                  <strong>{formatSen(receiptPayment.amountSen)}</strong>
-                </div>
-
-                <div className="payment-receipt-balance">
-                  <div>
-                    <span>Invoice total</span>
-                    <strong>{formatSen(invoice.amountSen)}</strong>
-                  </div>
-                  <div>
-                    <span>Outstanding balance</span>
-                    <strong>{formatSen(invoice.outstandingSen)}</strong>
+                  <div className="receipt-doc-foot">
+                    <div>
+                      <span>Bank transfer</span>
+                      <strong>
+                        {receiptCompany.bankName} ·{' '}
+                        {receiptCompany.bankAccount}
+                      </strong>
+                      <p>{receiptCompany.bankAccountName}</p>
+                    </div>
+                    <span>Thank you. This receipt is computer generated.</span>
                   </div>
                 </div>
 
@@ -949,11 +1071,6 @@ export function InvoiceDetailPage() {
                     </a>
                   </div>
                 ) : null}
-
-                <div className="payment-receipt-footer">
-                  <p>Thank you. This receipt is computer generated.</p>
-                  <span>{invoiceNumber}</span>
-                </div>
               </div>
             </div>
             <div className="modal-actions">

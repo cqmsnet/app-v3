@@ -4,6 +4,7 @@ import { errorResponse } from '../lib/errors'
 import { ok } from '../lib/response'
 import { requireRoles } from '../middleware/auth'
 import { findInternalUserId } from '../services/auth'
+import { createPaymentLink } from '../services/publicPayments'
 import {
   changeInvoicePackage,
   generateInvoices,
@@ -85,6 +86,25 @@ invoiceRoutes.get('/invoices/:uuid', async (c) => {
   }
 
   return ok(c, detail)
+})
+
+invoiceRoutes.get('/invoices/:uuid/payment-link', async (c) => {
+  const result = await createPaymentLink(c.env, c.req.param('uuid'))
+
+  if ('error' in result) {
+    const code = result.error ?? 'INVOICE_NOT_FOUND'
+    return errorResponse(
+      c,
+      code === 'INVOICE_NOT_FOUND' ? 404 : 409,
+      code,
+      'payments.paymentLinkFailed',
+      code === 'INVOICE_NOT_FOUND'
+        ? 'Invois tidak ditemui.'
+        : 'Pautan pembayaran belum dikonfigurasikan.',
+    )
+  }
+
+  return ok(c, result)
 })
 
 invoiceRoutes.post('/invoices/:uuid/void', async (c) => {

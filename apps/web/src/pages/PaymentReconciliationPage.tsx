@@ -4,6 +4,7 @@ import { ArrowLeftRight, BarChart3, RefreshCw } from 'lucide-react'
 import {
   formatSen,
   getPaymentReconciliation,
+  paymentMethodLabel,
   type PaymentReconciliation,
 } from '../lib/payments'
 
@@ -174,7 +175,7 @@ export function PaymentReconciliationPage() {
                     ) : (
                       data.collectionsByMethod.map((row) => (
                         <tr key={row.method}>
-                          <td>{row.method}</td>
+                          <td>{paymentMethodLabel(row.method)}</td>
                           <td className="num">{row.count}</td>
                           <td className="num">{formatSen(row.amountSen)}</td>
                         </tr>
@@ -213,7 +214,7 @@ export function PaymentReconciliationPage() {
                           {new Date(row.createdAt).toLocaleDateString('ms-MY')}
                         </td>
                         <td>{row.studentName}</td>
-                        <td>{row.method}</td>
+                        <td>{paymentMethodLabel(row.method)}</td>
                         <td>{row.status}</td>
                         <td className="num">{formatSen(row.amountSen)}</td>
                         <td>{row.vendorReference ?? '—'}</td>

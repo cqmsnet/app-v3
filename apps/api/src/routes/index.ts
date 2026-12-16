@@ -17,6 +17,7 @@ import {
 import { packageRoutes } from './packages'
 import { paymentRoutes } from './payments'
 import { payoutRoutes } from './payouts'
+import { publicRoutes } from './public'
 import { receiptRoutes } from './receipts'
 import { reportRoutes } from './reports'
 import { scheduleRoutes } from './schedules'
@@ -33,6 +34,7 @@ apiRoutes.route('/', metaRoutes)
 apiRoutes.route('/', authRoutes)
 apiRoutes.route('/', webhookRoutes)
 apiRoutes.route('/', whatsappWebhookRoutes)
+apiRoutes.route('/', publicRoutes)
 apiRoutes.route('/', meRoutes)
 apiRoutes.route('/', teacherRoutes)
 apiRoutes.route('/', studentRoutes)

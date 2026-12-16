@@ -2,14 +2,25 @@ const A4_WIDTH_MM = 210
 const A4_HEIGHT_MM = 297
 const PAGE_MARGIN_MM = 12
 
+interface PdfOptions {
+  /**
+   * Scale the whole element onto a single A4 page instead of slicing it
+   * across multiple pages. Used for documents such as receipts that must
+   * stay on one page.
+   */
+  singlePage?: boolean
+}
+
 /**
  * Render an element to an A4 portrait PDF with consistent margins.
  * The canvas is sliced into page-sized chunks so no content is lost between
- * pages and every page keeps the bottom margin.
+ * pages and every page keeps the bottom margin. When `singlePage` is set the
+ * element is fitted onto one A4 page instead.
  */
 export async function downloadElementAsPdf(
   element: HTMLElement,
   filename: string,
+  options: PdfOptions = {},
 ) {
   const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
     import('html2canvas'),
@@ -32,6 +43,26 @@ export async function downloadElementAsPdf(
 
   const contentWidth = A4_WIDTH_MM - PAGE_MARGIN_MM * 2
   const contentHeight = A4_HEIGHT_MM - PAGE_MARGIN_MM * 2
+
+  if (options.singlePage) {
+    const scale = Math.min(
+      contentWidth / canvas.width,
+      contentHeight / canvas.height,
+    )
+    const imageWidth = canvas.width * scale
+    const imageHeight = canvas.height * scale
+    pdf.addImage(
+      canvas.toDataURL('image/png'),
+      'PNG',
+      PAGE_MARGIN_MM + (contentWidth - imageWidth) / 2,
+      PAGE_MARGIN_MM + (contentHeight - imageHeight) / 2,
+      imageWidth,
+      imageHeight,
+    )
+    pdf.save(filename)
+    return
+  }
+
   const pixelsPerPage = Math.max(
     1,
     Math.floor((contentHeight * canvas.width) / contentWidth),

@@ -11,6 +11,7 @@ import { fileUrl } from '../lib/files'
 import {
   formatSen,
   listPayments,
+  paymentMethodLabel,
   type PaymentListResponse,
 } from '../lib/payments'
 
@@ -69,7 +70,7 @@ export function PaymentsPage() {
       <section className="hero-row">
         <div>
           <h2>Payments</h2>
-          <p>Semak bayaran manual, Billplz dan bukti pembayaran.</p>
+          <p>Semak bayaran FPX, manual dan bukti pembayaran.</p>
         </div>
         <div className="hero-actions">
           <Link className="btn btn-secondary" to="/payments/reconciliation">
@@ -147,7 +148,8 @@ export function PaymentsPage() {
               }}
             >
               <option value="">All methods</option>
-              <option value="billplz">Billplz</option>
+              <option value="bayarcash">BayarCash (FPX)</option>
+              <option value="billplz">Billplz (legacy)</option>
               <option value="bank_transfer">Bank transfer</option>
               <option value="cash">Cash</option>
               <option value="manual">Manual</option>
@@ -198,7 +200,7 @@ export function PaymentsPage() {
                     </td>
                     <td>{row.studentName}</td>
                     <td>{row.invoicePeriodMonth ?? '—'}</td>
-                    <td>{row.method}</td>
+                    <td>{paymentMethodLabel(row.method)}</td>
                     <td>
                       <span
                         className={`badge ${

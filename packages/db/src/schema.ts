@@ -985,7 +985,7 @@ export const payments = sqliteTable(
       .references(() => students.id),
     amountSen: integer('amount_sen').notNull(),
     method: text('method', {
-      enum: ['billplz', 'bank_transfer', 'cash', 'manual'],
+      enum: ['bayarcash', 'billplz', 'bank_transfer', 'cash', 'manual'],
     }).notNull(),
     vendor: text('vendor'),
     vendorReference: text('vendor_reference'),

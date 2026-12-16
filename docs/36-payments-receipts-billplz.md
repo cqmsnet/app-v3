@@ -1,8 +1,12 @@
 # 36 — Payments, Receipts and Billplz
 
 **Status:** M5 complete locally — M5-03 to M5-08
-**Last updated:** 2026-12-04
+**Last updated:** 2026-12-16
 **Source:** payments, receipts, files, Billplz v3 API and finance reporting
+
+> **Superseded for new online payments:** Billplz is retired in favour of
+> BayarCash FPX. See [`40-public-payment-bayarcash.md`](./40-public-payment-bayarcash.md).
+> Historical `billplz` rows remain readable and are kept for reconciliation.
 
 ---
 
