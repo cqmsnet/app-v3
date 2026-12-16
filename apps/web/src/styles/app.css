@@ -1654,6 +1654,32 @@ button {
 .badge-info { background: var(--info-soft); color: var(--info); }
 .badge-neutral { background: #f0ede6; color: #6e766f; }
 
+.status-badge-button {
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-family: inherit;
+  line-height: 1;
+}
+
+.status-badge-button:hover {
+  border-color: currentColor;
+}
+
+.status-badge-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(15, 107, 79, 0.15);
+}
+
+.status-badge-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.status-badge-button .icon {
+  width: 12px;
+  height: 12px;
+}
+
 .row-action {
   display: inline-flex;
   align-items: center;
@@ -2193,6 +2219,13 @@ button {
   border-radius: 9px;
   background: #fff;
   box-shadow: 0 14px 30px rgba(15, 36, 28, 0.14);
+}
+
+.status-dropdown-menu.is-floating {
+  position: fixed;
+  z-index: 80;
+  width: 190px;
+  min-width: 190px;
 }
 
 .status-dropdown-item {
