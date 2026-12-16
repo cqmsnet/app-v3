@@ -317,13 +317,14 @@ export function InvoiceDetailPage() {
     .replaceAll('-', '')
     .slice(-8)
     .toUpperCase()}`
+  const packageLabel = invoice.packageName ?? invoice.packageCode
   const itemRows =
     invoice.lines.length > 0
       ? invoice.lines
       : [
           {
             id: 0,
-            description: `${invoice.packageCode} · ${invoice.periodMonth}`,
+            description: `${packageLabel} · ${invoice.periodMonth}`,
             quantity: 1,
             amountSen: invoice.amountSen,
           },
@@ -368,7 +369,7 @@ export function InvoiceDetailPage() {
                 <strong>{invoice.studentName}</strong>
                 <p>{invoice.studentPhone}</p>
                 <p>
-                  {invoice.periodMonth} · {invoice.packageCode}
+                  {invoice.periodMonth} · {packageLabel}
                 </p>
               </div>
               <div className="invoice-doc-status">
@@ -755,7 +756,7 @@ export function InvoiceDetailPage() {
                   Change Package
                 </h3>
                 <p className="card-subtitle">
-                  Current package: {invoice.packageCode} ·{' '}
+                  Current package: {packageLabel} ·{' '}
                   {formatSen(invoice.amountSen)}
                 </p>
               </div>
@@ -915,7 +916,7 @@ export function InvoiceDetailPage() {
                   </div>
                   <div>
                     <span>Package</span>
-                    <strong>{invoice.packageCode}</strong>
+                    <strong>{packageLabel}</strong>
                   </div>
                 </div>
 

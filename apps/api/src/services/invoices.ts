@@ -160,6 +160,7 @@ export async function getInvoiceDetail(env: Env, uuid: string) {
       periodMonth: invoices.periodMonth,
       packageId: invoices.packageId,
       packageCode: invoices.packageCode,
+      packageName: packages.name,
       amountSen: invoices.amountSen,
       carryforwardCredit: invoices.carryforwardCredit,
       status: invoices.status,
@@ -172,6 +173,7 @@ export async function getInvoiceDetail(env: Env, uuid: string) {
     .from(invoices)
     .innerJoin(students, eq(invoices.studentId, students.id))
     .innerJoin(users, eq(students.userId, users.id))
+    .leftJoin(packages, eq(packages.id, invoices.packageId))
     .where(eq(invoices.uuid, uuid))
     .get()
 

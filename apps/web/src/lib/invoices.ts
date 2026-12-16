@@ -52,6 +52,7 @@ export interface InvoiceListResponse {
 export interface InvoiceDetail extends InvoiceRow {
   studentPhone: string
   packageId: number
+  packageName: string | null
   voidedAt: string | null
   voidReason: string | null
   lines: Array<{
