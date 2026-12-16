@@ -22,6 +22,20 @@ Payment, receipts, Billplz and reconciliation remain later M5 items.
 
 ---
 
+## Automatic invoice on registration and package edit
+
+- Creating a student (with a current or default package) automatically creates
+  one invoice for the current month in `Asia/Kuala_Lumpur` and queues the
+  `invoice.issued` notification. The same idempotency rule applies: if an
+  invoice already exists for that student and month it is skipped.
+- Updating a student with package fields also runs the current-month check, so
+  assigning a package from the edit form generates the first invoice without a
+  manual **Generate Invoice** run.
+- Inactive students and students without a package are skipped.
+- `GET /api/v1/invoices?studentUuid=…` returns `studentName` even when the
+  student has no invoices, so the filtered invoice page always names the
+  student.
+
 ## Generation rules
 
 For a selected `periodMonth`:

@@ -35,6 +35,7 @@ function paidAmountSql() {
 export async function listInvoices(env: Env, filters: InvoiceListFilters) {
   const db = createDb(env.DB)
   const conditions = []
+  let selectedStudentName: string | null = null
 
   if (filters.periodMonth) {
     conditions.push(eq(invoices.periodMonth, filters.periodMonth))
@@ -44,11 +45,17 @@ export async function listInvoices(env: Env, filters: InvoiceListFilters) {
   }
   if (filters.studentUuid) {
     const student = await db
-      .select({ id: students.id })
+      .select({ id: students.id, name: users.name })
       .from(students)
+      .innerJoin(users, eq(students.userId, users.id))
       .where(eq(students.uuid, filters.studentUuid))
       .get()
-    if (student) conditions.push(eq(invoices.studentId, student.id))
+    if (student) {
+      conditions.push(eq(invoices.studentId, student.id))
+      selectedStudentName = student.name
+    } else {
+      conditions.push(sql`1 = 0`)
+    }
   }
   if (filters.q?.trim()) {
     const search = `%${filters.q.trim()}%`
@@ -129,6 +136,7 @@ export async function listInvoices(env: Env, filters: InvoiceListFilters) {
 
   return {
     items: rows,
+    studentName: selectedStudentName,
     summary: {
       total,
       unpaid: Number(statusSummary.get('unpaid')?.count ?? 0),
@@ -364,6 +372,161 @@ export async function changeInvoicePackage(
   }
 }
 
+async function insertInvoiceForStudent(
+  env: Env,
+  input: {
+    studentId: number
+    pkg: typeof packages.$inferSelect
+    periodMonth: string
+    carryforwardCredit: number
+    actorId: number
+    now: string
+  },
+) {
+  const db = createDb(env.DB)
+  const { pkg, periodMonth, carryforwardCredit, actorId, now } = input
+  const uuid = modelUuid('invoices')
+  const status = pkg.priceSen === 0 ? 'paid' : 'unpaid'
+
+  await db.insert(invoices).values({
+    uuid,
+    studentId: input.studentId,
+    periodMonth,
+    packageId: pkg.id,
+    packageCode: pkg.code,
+    amountSen: pkg.priceSen,
+    carryforwardCredit,
+    status,
+    issuedAt: now,
+    dueDate: null,
+    createdBy: actorId,
+    createdAt: now,
+    updatedAt: now,
+  })
+
+  const invoiceRow = await db
+    .select({ id: invoices.id })
+    .from(invoices)
+    .where(eq(invoices.uuid, uuid))
+    .get()
+
+  if (invoiceRow) {
+    await db.insert(invoiceLines).values({
+      invoiceId: invoiceRow.id,
+      type: 'package',
+      description: pkg.name,
+      amountSen: pkg.priceSen,
+      quantity: 1,
+      metadata: JSON.stringify({
+        packageId: pkg.id,
+        packageCode: pkg.code,
+        credit: pkg.credit,
+        creditHour: pkg.creditHour,
+      }),
+      createdAt: now,
+    })
+
+    if (carryforwardCredit > 0) {
+      await db.insert(invoiceLines).values({
+        invoiceId: invoiceRow.id,
+        type: 'carry_forward',
+        description: `Carry forward ${carryforwardCredit} credit`,
+        amountSen: 0,
+        quantity: 1,
+        metadata: JSON.stringify({ credit: carryforwardCredit }),
+        createdAt: now,
+      })
+    }
+  }
+
+  await queueInvoiceIssuedNotification(env, uuid)
+  return { uuid, status }
+}
+
+export function currentPeriodMonthKualaLumpur() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kuala_Lumpur',
+    year: 'numeric',
+    month: '2-digit',
+  })
+    .format(new Date())
+    .slice(0, 7)
+}
+
+export async function ensureCurrentMonthInvoiceForStudent(
+  env: Env,
+  studentUuid: string,
+  actorId: number,
+) {
+  const db = createDb(env.DB)
+  const student = await db
+    .select({
+      id: students.id,
+      status: students.status,
+      currentPackageId: students.currentPackageId,
+      defaultPackageId: students.defaultPackageId,
+    })
+    .from(students)
+    .where(eq(students.uuid, studentUuid))
+    .get()
+
+  if (!student || student.status !== 'active') {
+    return { skipped: true as const, invoiceUuid: null }
+  }
+
+  const packageId = student.currentPackageId ?? student.defaultPackageId
+  if (!packageId) return { skipped: true as const, invoiceUuid: null }
+
+  const periodMonth = currentPeriodMonthKualaLumpur()
+  const existing = await db
+    .select({ id: invoices.id })
+    .from(invoices)
+    .where(
+      and(
+        eq(invoices.studentId, student.id),
+        eq(invoices.periodMonth, periodMonth),
+      ),
+    )
+    .get()
+
+  if (existing) {
+    return { skipped: true as const, invoiceUuid: null }
+  }
+
+  const pkg = await db
+    .select()
+    .from(packages)
+    .where(eq(packages.id, packageId))
+    .get()
+  if (!pkg) return { skipped: true as const, invoiceUuid: null }
+
+  const carryRow = await db
+    .select({
+      total: sql<number>`coalesce(sum(${creditLedger.delta}), 0)`,
+    })
+    .from(creditLedger)
+    .where(
+      and(
+        eq(creditLedger.studentId, student.id),
+        eq(creditLedger.periodMonth, periodMonth),
+        eq(creditLedger.reason, 'carry_forward'),
+      ),
+    )
+    .get()
+
+  const carryforwardCredit = Math.max(0, Number(carryRow?.total ?? 0))
+  const created = await insertInvoiceForStudent(env, {
+    studentId: student.id,
+    pkg,
+    periodMonth,
+    carryforwardCredit,
+    actorId,
+    now: new Date().toISOString(),
+  })
+
+  return { skipped: false as const, invoiceUuid: created.uuid }
+}
+
 export async function generateInvoices(
   env: Env,
   input: {
@@ -456,64 +619,18 @@ export async function generateInvoices(
     }
 
     const carryforwardCredit = Math.max(0, carryMap.get(student.id) ?? 0)
-    const uuid = modelUuid('invoices')
-    const status = pkg.priceSen === 0 ? 'paid' : 'unpaid'
-
-    await db.insert(invoices).values({
-      uuid,
+    await insertInvoiceForStudent(env, {
       studentId: student.id,
+      pkg,
       periodMonth: input.periodMonth,
-      packageId: pkg.id,
-      packageCode: pkg.code,
-      amountSen: pkg.priceSen,
       carryforwardCredit,
-      status,
-      issuedAt: now,
-      dueDate: null,
-      createdBy: actorId,
-      createdAt: now,
-      updatedAt: now,
+      actorId,
+      now,
     })
-
-    const invoiceRow = await db
-      .select({ id: invoices.id })
-      .from(invoices)
-      .where(eq(invoices.uuid, uuid))
-      .get()
-
-    if (invoiceRow) {
-      await db.insert(invoiceLines).values({
-        invoiceId: invoiceRow.id,
-        type: 'package',
-        description: pkg.name,
-        amountSen: pkg.priceSen,
-        quantity: 1,
-        metadata: JSON.stringify({
-          packageId: pkg.id,
-          packageCode: pkg.code,
-          credit: pkg.credit,
-          creditHour: pkg.creditHour,
-        }),
-        createdAt: now,
-      })
-
-      if (carryforwardCredit > 0) {
-        await db.insert(invoiceLines).values({
-          invoiceId: invoiceRow.id,
-          type: 'carry_forward',
-          description: `Carry forward ${carryforwardCredit} credit`,
-          amountSen: 0,
-          quantity: 1,
-          metadata: JSON.stringify({ credit: carryforwardCredit }),
-          createdAt: now,
-        })
-      }
-    }
 
     generated += 1
     totalAmountSen += pkg.priceSen
     totalCarryforwardCredit += carryforwardCredit
-    await queueInvoiceIssuedNotification(env, uuid)
   }
 
   return {

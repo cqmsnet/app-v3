@@ -107,6 +107,11 @@ The status tab records a reason and writes a status history row.
 - Email is optional, but must be unique when present.
 - Phone is not unique because families often share numbers.
 - A student can be created without a teacher or package.
+- Creating a student with a package generates the current-month invoice
+  automatically; editing package fields does the same when no current-month
+  invoice exists.
+- `/student/new` teacher options are sorted A–Z by teacher name and show
+  `name · code`.
 - Selecting a teacher during registration creates an active class.
 - Selecting a current package creates a student package record.
 - Selecting a package creates an opening `monthly_grant` credit entry.

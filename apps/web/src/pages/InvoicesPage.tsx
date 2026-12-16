@@ -222,7 +222,10 @@ export function InvoicesPage() {
       {studentUuid ? (
         <p className="helper" style={{ marginBottom: '12px' }}>
           Menunjukkan invois untuk{' '}
-          <strong>{data?.items[0]?.studentName ?? 'pelajar ini'}</strong>.{' '}
+          <strong>
+            {data?.studentName ?? data?.items[0]?.studentName ?? 'pelajar ini'}
+          </strong>
+          .{' '}
           <Link className="text-link" to="/invoices">
             Tunjuk semua invois
           </Link>

@@ -19,6 +19,7 @@ import {
 } from '@cqms/db'
 import type { Env } from '../types'
 import { modelUuid } from '@cqms/shared'
+import { ensureCurrentMonthInvoiceForStudent } from './invoices'
 
 export const STUDENT_STATUSES = [
   'active',
@@ -325,7 +326,7 @@ export async function getStudentOptions(env: Env) {
       .from(teachers)
       .innerJoin(users, eq(teachers.userId, users.id))
       .where(eq(teachers.status, 'active'))
-      .orderBy(asc(users.name))
+      .orderBy(sql`lower(${users.name})`, asc(users.name))
       .all(),
     db
       .select()
@@ -510,6 +511,19 @@ export async function createStudent(
     createdAt: now,
   })
 
+  try {
+    await ensureCurrentMonthInvoiceForStudent(env, studentUuid, actorId)
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        level: 'error',
+        message: 'Auto invoice generation failed on student create',
+        studentUuid,
+        error: error instanceof Error ? error.message : String(error),
+      }),
+    )
+  }
+
   return { studentUuid }
 }
 
@@ -517,6 +531,7 @@ export async function updateStudent(
   env: Env,
   uuid: string,
   input: Partial<StudentInput>,
+  actorId: number,
 ) {
   const db = createDb(env.DB)
   const student = await findStudentByUuid(env, uuid)
@@ -654,6 +669,21 @@ export async function updateStudent(
         ...studentProfileValues,
         createdAt: now,
       })
+    }
+  }
+
+  if (input.currentPackageCode !== undefined || input.defaultPackageCode !== undefined) {
+    try {
+      await ensureCurrentMonthInvoiceForStudent(env, uuid, actorId)
+    } catch (error) {
+      console.error(
+        JSON.stringify({
+          level: 'error',
+          message: 'Auto invoice generation failed on student update',
+          studentUuid: uuid,
+          error: error instanceof Error ? error.message : String(error),
+        }),
+      )
     }
   }
 

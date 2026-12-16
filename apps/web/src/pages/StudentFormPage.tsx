@@ -183,6 +183,10 @@ export function StudentFormPage() {
     )
   }
 
+  const teacherOptions = [...(options?.teachers ?? [])].sort((left, right) =>
+    left.name.localeCompare(right.name, 'ms', { sensitivity: 'base' }),
+  )
+
   return (
     <>
       <section className="hero-row">
@@ -268,9 +272,9 @@ export function StudentFormPage() {
                 onChange={(event) => setField('teacherUuid', event.target.value)}
               >
                 <option value="">—</option>
-                {options?.teachers.map((teacher) => (
+                {teacherOptions.map((teacher) => (
                   <option key={teacher.uuid} value={teacher.uuid}>
-                    {teacher.code} · {teacher.name}
+                    {teacher.name} · {teacher.code}
                   </option>
                 ))}
               </select>

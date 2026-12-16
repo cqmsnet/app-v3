@@ -31,6 +31,7 @@ export interface InvoiceRow {
 
 export interface InvoiceListResponse {
   items: InvoiceRow[]
+  studentName?: string | null
   summary: {
     total: number
     unpaid: number

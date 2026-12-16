@@ -160,10 +160,13 @@ studentRoutes.patch('/students/:uuid', async (c) => {
     )
   }
 
+  const session = c.get('session')!
+  const actorId = (await findInternalUserId(c.env, session.user.id)) ?? 0
   const result = await updateStudent(
     c.env,
     c.req.param('uuid'),
     parsed.data as Partial<StudentInput>,
+    actorId,
   )
 
   if ('error' in result) {

@@ -43,6 +43,10 @@ Full list: [`19-open-decisions.md`](./19-open-decisions.md).
 
 ## Done this week
 
+- Auto-generate the current-month invoice when registering a student with a
+  package or assigning a package from the student edit form; show the filtered
+  student's name on the invoice page even when no invoices exist; sort teacher
+  options A–Z by name on the student form (local, pending owner review).
 - Added a Year filter to the Receipts list and public signed receipt links
   (`/r/<token>`) with one-page PDF download, copy/open/WhatsApp sharing from
   the invoice receipt modal and receipt detail page (local, pending owner
