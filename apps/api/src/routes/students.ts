@@ -65,7 +65,7 @@ const statusSchema = z.object({
 
 export const studentRoutes = new Hono<AppEnv>()
 
-studentRoutes.use('*', requireRoles('operations_admin'))
+studentRoutes.use('*', requireRoles('operations_admin', 'supervisor'))
 
 studentRoutes.get('/students/options', async (c) => {
   return ok(c, await getStudentOptions(c.env))

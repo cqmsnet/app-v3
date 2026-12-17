@@ -164,6 +164,34 @@ export function AppShell() {
     .map((part) => part[0]?.toUpperCase() ?? '')
     .join('')
 
+  const isAdmin =
+    session.roles.includes('super_admin') ||
+    session.roles.includes('operations_admin')
+  const isSupervisor = session.roles.includes('supervisor')
+  const supervisorPaths = new Set([
+    '/dashboard',
+    '/students',
+    '/teachers',
+    '/classes',
+    '/lessons',
+    '/lessons/history',
+    '/corrections',
+    '/lesson/score',
+    '/credits',
+    '/credits/reconciliation',
+    '/my-payouts',
+  ])
+  const visibleNavSections = navSections
+    .map((section) => ({
+      ...section,
+      items: section.items.filter((item) => {
+        if (isAdmin) return true
+        if (isSupervisor) return supervisorPaths.has(item.to)
+        return item.to === '/dashboard' || item.to === '/my-payouts'
+      }),
+    }))
+    .filter((section) => section.items.length > 0)
+
   return (
     <div className={`app-body${menuOpen ? ' sidebar-open' : ''}`}>
       <div className="app-shell">
@@ -179,7 +207,7 @@ export function AppShell() {
           </NavLink>
 
           <nav className="nav" aria-label="Main navigation">
-            {navSections.map((section) => (
+            {visibleNavSections.map((section) => (
               <div key={section.label}>
                 <p className="nav-label">{section.label}</p>
                 {section.items.map((item) => {

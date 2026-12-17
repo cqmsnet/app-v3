@@ -50,7 +50,7 @@ const endSchema = z.object({
 
 export const classRoutes = new Hono<AppEnv>()
 
-classRoutes.use('*', requireRoles('operations_admin'))
+classRoutes.use('*', requireRoles('operations_admin', 'supervisor'))
 
 classRoutes.get('/classes/options', async (c) => {
   return ok(c, await getClassOptions(c.env))

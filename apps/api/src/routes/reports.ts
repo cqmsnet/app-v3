@@ -1,4 +1,4 @@
-import { Hono } from 'hono'
+import { Hono, type Context, type Next } from 'hono'
 import { z } from 'zod'
 import { auditLog, createDb } from '@cqms/db'
 import { errorResponse } from '../lib/errors'
@@ -47,9 +47,25 @@ async function auditExport(
 
 export const reportRoutes = new Hono<AppEnv>()
 
-reportRoutes.use('*', requireRoles('operations_admin'))
+reportRoutes.use('*', requireRoles('operations_admin', 'supervisor'))
 
-reportRoutes.get('/reports/people-classes', async (c) => {
+const reportAdminOnly = async (c: Context<AppEnv>, next: Next) => {
+  const roles = c.get('session')?.roles ?? []
+  const isAdmin =
+    roles.includes('super_admin') || roles.includes('operations_admin')
+  if (!isAdmin) {
+    return errorResponse(
+      c,
+      403,
+      'FORBIDDEN',
+      'errors.forbidden',
+      'Anda tiada akses untuk tindakan ini.',
+    )
+  }
+  await next()
+}
+
+reportRoutes.get('/reports/people-classes', reportAdminOnly, async (c) => {
   return ok(c, await getPeopleClassReport(c.env))
 })
 
@@ -67,7 +83,7 @@ reportRoutes.get('/reports/dashboard', async (c) => {
   return ok(c, await getDashboardKpis(c.env, parsed.data.periodMonth))
 })
 
-reportRoutes.get('/reports/operations', async (c) => {
+reportRoutes.get('/reports/operations', reportAdminOnly, async (c) => {
   const parsed = monthQuerySchema.safeParse(c.req.query())
   if (!parsed.success) {
     return errorResponse(
@@ -81,7 +97,7 @@ reportRoutes.get('/reports/operations', async (c) => {
   return ok(c, await getOperationalReport(c.env, parsed.data.periodMonth))
 })
 
-reportRoutes.get('/reports/operations-health', async (c) => {
+reportRoutes.get('/reports/operations-health', reportAdminOnly, async (c) => {
   const parsed = monthQuerySchema.safeParse(c.req.query())
   if (!parsed.success) {
     return errorResponse(
@@ -95,7 +111,7 @@ reportRoutes.get('/reports/operations-health', async (c) => {
   return ok(c, await getOperationsHealth(c.env, parsed.data.periodMonth))
 })
 
-reportRoutes.get('/reports/operations/export', async (c) => {
+reportRoutes.get('/reports/operations/export', reportAdminOnly, async (c) => {
   const parsed = monthQuerySchema.safeParse(c.req.query())
   if (!parsed.success) {
     return errorResponse(
@@ -154,7 +170,7 @@ reportRoutes.get('/reports/operations/export', async (c) => {
   })
 })
 
-reportRoutes.get('/reports/finance/export', async (c) => {
+reportRoutes.get('/reports/finance/export', reportAdminOnly, async (c) => {
   const parsed = monthQuerySchema.safeParse(c.req.query())
   if (!parsed.success) {
     return errorResponse(

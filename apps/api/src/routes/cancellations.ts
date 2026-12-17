@@ -66,7 +66,7 @@ const errorMessages: Record<string, string> = {
 
 export const cancellationRoutes = new Hono<AppEnv>()
 
-cancellationRoutes.use('*', requireRoles('operations_admin'))
+cancellationRoutes.use('*', requireRoles('operations_admin', 'supervisor'))
 
 cancellationRoutes.get('/cancellations', async (c) => {
   const parsed = listQuerySchema.safeParse(c.req.query())

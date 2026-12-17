@@ -93,7 +93,7 @@ const errorMessages: Record<string, string> = {
 
 export const lessonRoutes = new Hono<AppEnv>()
 
-lessonRoutes.use('*', requireRoles('operations_admin'))
+lessonRoutes.use('*', requireRoles('operations_admin', 'supervisor'))
 
 lessonRoutes.get('/lessons/class-options', async (c) => {
   return ok(c, await getLessonClassOptions(c.env))

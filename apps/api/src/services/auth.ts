@@ -3,6 +3,7 @@ import {
   authSessions,
   createDb,
   roles,
+  teachers,
   userInvites,
   users,
   userRoles,
@@ -17,6 +18,7 @@ export const SESSION_COOKIE = 'cqms_session'
 const ROLE_LABELS: Record<string, string> = {
   super_admin: 'Super Admin',
   operations_admin: 'Operations Admin',
+  supervisor: 'Supervisor',
   finance: 'Finance',
   teacher: 'Teacher',
   student: 'Student',
@@ -39,6 +41,13 @@ export interface SessionData {
 }
 
 export function roleLabelFor(roleCodes: string[]): string {
+  if (
+    roleCodes.includes('supervisor') &&
+    !roleCodes.includes('super_admin') &&
+    !roleCodes.includes('operations_admin')
+  ) {
+    return ROLE_LABELS.supervisor ?? 'Supervisor'
+  }
   return ROLE_LABELS[roleCodes[0] ?? ''] ?? 'User'
 }
 
@@ -153,6 +162,16 @@ export async function findSession(
 
   const roleRows = await getRolesForUser(env, row.userId)
   const roleCodes = roleRows.map((role) => role.code)
+
+  const teacherRow = await db
+    .select({ type: teachers.type })
+    .from(teachers)
+    .where(eq(teachers.userId, row.userId))
+    .get()
+
+  if (teacherRow?.type === 'supervisor' && !roleCodes.includes('supervisor')) {
+    roleCodes.unshift('supervisor')
+  }
 
   await db
     .update(authSessions)
