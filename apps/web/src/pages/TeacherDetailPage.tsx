@@ -318,6 +318,8 @@ export function TeacherDetailPage() {
                     <th>Student</th>
                     <th>Mode</th>
                     <th>Status</th>
+                    <th className="num">Available credit</th>
+                    <th className="num">Balance credit</th>
                     <th>Phone</th>
                     <th></th>
                   </tr>
@@ -344,14 +346,28 @@ export function TeacherDetailPage() {
                           {student.status}
                         </span>
                       </td>
+                      <td className="num">
+                        {Math.max(Number(student.creditBalance) || 0, 0)}
+                      </td>
+                      <td className="num">
+                        {Number(student.creditBalance) || 0}
+                      </td>
                       <td>{student.phone}</td>
                       <td>
-                        <Link
-                          className="row-action"
-                          to={`/student/${student.uuid}`}
-                        >
-                          View →
-                        </Link>
+                        <div className="row-actions">
+                          <Link
+                            className="row-action"
+                            to={`/credits?studentUuid=${student.uuid}`}
+                          >
+                            Key in credit
+                          </Link>
+                          <Link
+                            className="row-action"
+                            to={`/student/${student.uuid}`}
+                          >
+                            View →
+                          </Link>
+                        </div>
                       </td>
                     </tr>
                   ))}

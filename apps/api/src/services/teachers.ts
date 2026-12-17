@@ -258,10 +258,20 @@ export async function getTeacherDetail(env: Env, uuid: string) {
           name: users.name,
           phone: users.phone,
           email: users.email,
+          creditBalance: sql<number>`coalesce((
+            select sum(cl.delta)
+            from credit_ledger cl
+            where cl.student_id = ${students.id}
+          ), 0)`,
         })
         .from(students)
         .innerJoin(users, eq(students.userId, users.id))
         .where(eq(students.currentTeacherId, teacher.teacherId))
+        .orderBy(
+          sql`case ${students.status} when 'active' then 0 when 'inactive' then 1 when 'waiting' then 2 when 'removed' then 3 else 4 end`,
+          sql`lower(${users.name})`,
+          asc(users.name),
+        )
         .all(),
       db
         .select({

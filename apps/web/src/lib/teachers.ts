@@ -80,6 +80,7 @@ export interface TeacherStudentRow {
   name: string
   phone: string
   email: string | null
+  creditBalance: number
 }
 
 export interface TeacherClassRow {
