@@ -4630,6 +4630,84 @@ button {
 }
 
 @media (max-width: 760px) {
+  .hero-row {
+    align-items: stretch;
+  }
+
+  .hero-actions {
+    width: 100%;
+  }
+
+  .hero-actions .btn {
+    flex: 1 1 140px;
+  }
+
+  .detail-tabs {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 2px;
+    padding: 8px 10px 0;
+  }
+
+  .tab-button {
+    padding: 9px 10px 10px;
+    font-size: 0.69rem;
+  }
+
+  .filter-bar {
+    align-items: stretch;
+  }
+
+  .filter-bar .filter-field {
+    flex: 1 1 100%;
+  }
+
+  .filter-bar .btn {
+    width: 100%;
+  }
+
+  .table-wrap {
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .table-wrap::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .table-wrap::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: var(--border-strong);
+  }
+
+  .table-wrap .data-table th:last-child,
+  .table-wrap .data-table td:last-child {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    padding-right: 12px;
+    padding-left: 10px;
+    background: #fff;
+    box-shadow: -7px 0 10px -8px rgba(18, 37, 29, 0.28);
+  }
+
+  .table-wrap .data-table th:last-child {
+    background: var(--surface-soft);
+  }
+
+  .table-wrap .data-table tbody tr:hover td:last-child {
+    background: #fcfbf7;
+  }
+
+  .table-card:has(.table-wrap)::after {
+    display: block;
+    padding: 8px 14px;
+    border-top: 1px dashed var(--border);
+    color: var(--muted);
+    font-size: 0.62rem;
+    content: 'Leret jadual ke kiri atau kanan untuk lihat semua kolum.';
+  }
+
   .form-grid {
     grid-template-columns: 1fr;
   }
