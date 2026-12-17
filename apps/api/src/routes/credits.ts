@@ -76,7 +76,8 @@ const errorMessages: Record<string, string> = {
 
 export const creditRoutes = new Hono<AppEnv>()
 
-creditRoutes.use('*', requireRoles('operations_admin', 'supervisor'))
+creditRoutes.use('/credits', requireRoles('operations_admin', 'supervisor'))
+creditRoutes.use('/credits/*', requireRoles('operations_admin', 'supervisor'))
 
 creditRoutes.get('/credits/ledger', async (c) => {
   const parsed = ledgerQuerySchema.safeParse(c.req.query())

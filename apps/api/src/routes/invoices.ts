@@ -54,7 +54,8 @@ const errorMessages: Record<string, string> = {
 
 export const invoiceRoutes = new Hono<AppEnv>()
 
-invoiceRoutes.use('*', requireRoles('operations_admin'))
+invoiceRoutes.use('/invoices', requireRoles('operations_admin'))
+invoiceRoutes.use('/invoices/*', requireRoles('operations_admin'))
 
 invoiceRoutes.get('/invoices', async (c) => {
   const parsed = listQuerySchema.safeParse(c.req.query())

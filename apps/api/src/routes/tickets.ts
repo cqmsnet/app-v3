@@ -49,7 +49,8 @@ const messageSchema = z.object({
 
 export const ticketRoutes = new Hono<AppEnv>()
 
-ticketRoutes.use('*', requireRoles('operations_admin'))
+ticketRoutes.use('/tickets', requireRoles('operations_admin'))
+ticketRoutes.use('/tickets/*', requireRoles('operations_admin'))
 
 ticketRoutes.get('/tickets', async (c) => {
   const parsed = listQuerySchema.safeParse(c.req.query())

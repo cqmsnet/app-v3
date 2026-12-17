@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRightLeft, CalendarDays, StopCircle } from 'lucide-react'
 import type { SessionData } from '../lib/api'
-import { useTeacherMode } from '../lib/viewMode'
+import { canSwitchTeacherMode, useTeacherMode } from '../lib/viewMode'
 import {
   endClass,
   getClass,
@@ -179,8 +179,9 @@ export function ClassDetailPage() {
               <div>
                 <h3 className="card-title">Class actions</h3>
                 <p className="card-subtitle">
-                  Mod Guru adalah paparan sahaja. Tukar ke Penyelia untuk
-                  mengurus kelas.
+                  {canSwitchTeacherMode(session)
+                    ? 'Mod Guru adalah paparan sahaja. Tukar ke Penyelia untuk mengurus kelas.'
+                    : 'Mod Guru adalah paparan sahaja. Hubungi pentadbir untuk mengurus kelas.'}
                 </p>
               </div>
             </div>

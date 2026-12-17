@@ -24,7 +24,8 @@ const listQuerySchema = z.object({
 
 export const receiptRoutes = new Hono<AppEnv>()
 
-receiptRoutes.use('*', requireRoles('operations_admin'))
+receiptRoutes.use('/receipts', requireRoles('operations_admin'))
+receiptRoutes.use('/receipts/*', requireRoles('operations_admin'))
 
 receiptRoutes.get('/receipts', async (c) => {
   const parsed = listQuerySchema.safeParse(c.req.query())

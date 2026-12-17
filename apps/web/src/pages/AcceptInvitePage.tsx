@@ -137,7 +137,12 @@ export function AcceptInvitePage() {
             </>
           )}
 
-          <p className="welcome-footer">CQMS v3 · app.celikquran.com</p>
+          <p className="welcome-footer">
+            <Link className="text-link" to="/tutorials/guru">
+              Panduan Guru CQMS
+            </Link>{' '}
+            · CQMS v3 · app.celikquran.com
+          </p>
         </section>
       </main>
     </div>

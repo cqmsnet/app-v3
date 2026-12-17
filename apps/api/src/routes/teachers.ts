@@ -76,7 +76,8 @@ const slotSchema = z.object({
 
 export const teacherRoutes = new Hono<AppEnv>()
 
-teacherRoutes.use('*', requireRoles('operations_admin', 'supervisor'))
+teacherRoutes.use('/teachers', requireRoles('operations_admin', 'supervisor'))
+teacherRoutes.use('/teachers/*', requireRoles('operations_admin', 'supervisor'))
 
 teacherRoutes.get('/teachers', async (c) => {
   const parsed = listQuerySchema.safeParse(c.req.query())

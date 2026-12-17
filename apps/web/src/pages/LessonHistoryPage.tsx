@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useOutletContext } from 'react-router-dom'
 import { BookOpen, ClipboardCheck, Search } from 'lucide-react'
+import type { SessionData } from '../lib/api'
+import { useTeacherMode } from '../lib/viewMode'
 import { getClassOptions, type ClassOptions } from '../lib/classes'
 import {
   listLessons,
@@ -15,6 +17,8 @@ const gradeBadge: Record<string, string> = {
 }
 
 export function LessonHistoryPage() {
+  const session = useOutletContext<SessionData>()
+  const isTeacherMode = useTeacherMode(session)
   const [items, setItems] = useState<LessonListItem[]>([])
   const [summary, setSummary] = useState<LessonListResponse['summary'] | null>(
     null,
@@ -32,10 +36,11 @@ export function LessonHistoryPage() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    if (isTeacherMode) return
     getClassOptions()
       .then(setOptions)
       .catch(() => setOptions(null))
-  }, [])
+  }, [isTeacherMode])
 
   const load = async () => {
     setLoading(true)
@@ -75,17 +80,23 @@ export function LessonHistoryPage() {
       <section className="hero-row">
         <div>
           <h2>Lesson history</h2>
-          <p>Semak rekod pelajaran, kehadiran, gred dan penggunaan kredit.</p>
+          <p>
+            {isTeacherMode
+              ? 'Semak rekod pelajaran anda, kehadiran, gred dan komen.'
+              : 'Semak rekod pelajaran, kehadiran, gred dan penggunaan kredit.'}
+          </p>
         </div>
         <div className="hero-actions">
           <Link className="btn btn-secondary" to="/lessons">
             <BookOpen className="icon" aria-hidden="true" />
             Today's classes
           </Link>
-          <Link className="btn btn-secondary" to="/corrections">
-            <ClipboardCheck className="icon" aria-hidden="true" />
-            Corrections
-          </Link>
+          {!isTeacherMode ? (
+            <Link className="btn btn-secondary" to="/corrections">
+              <ClipboardCheck className="icon" aria-hidden="true" />
+              Corrections
+            </Link>
+          ) : null}
         </div>
       </section>
 
@@ -125,25 +136,27 @@ export function LessonHistoryPage() {
             />
           </div>
 
-          <div className="filter-field">
-            <label htmlFor="history-teacher">Teacher</label>
-            <select
-              className="select"
-              id="history-teacher"
-              value={teacherUuid}
-              onChange={(event) => {
-                setTeacherUuid(event.target.value)
-                setPage(1)
-              }}
-            >
-              <option value="">All teachers</option>
-              {options?.teachers.map((teacher) => (
-                <option key={teacher.uuid} value={teacher.uuid}>
-                  {teacher.code} · {teacher.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          {!isTeacherMode ? (
+            <div className="filter-field">
+              <label htmlFor="history-teacher">Teacher</label>
+              <select
+                className="select"
+                id="history-teacher"
+                value={teacherUuid}
+                onChange={(event) => {
+                  setTeacherUuid(event.target.value)
+                  setPage(1)
+                }}
+              >
+                <option value="">All teachers</option>
+                {options?.teachers.map((teacher) => (
+                  <option key={teacher.uuid} value={teacher.uuid}>
+                    {teacher.code} · {teacher.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
 
           <div className="filter-field">
             <label htmlFor="history-grade">Grade</label>

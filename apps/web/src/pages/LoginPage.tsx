@@ -168,7 +168,10 @@ export function LoginPage() {
             <p className="auth-footer">
               Perlukan akses? Hubungi pentadbir CQMS.
               <br />
-              app.celikquran.com
+              <Link className="text-link" to="/tutorials/guru">
+                Panduan Guru CQMS
+              </Link>{' '}
+              · app.celikquran.com
             </p>
           </div>
         </section>

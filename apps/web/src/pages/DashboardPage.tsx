@@ -46,6 +46,8 @@ export function DashboardPage() {
   const canSwitchMode =
     session.roles.includes('supervisor') &&
     session.roles.includes('teacher') &&
+    !session.roles.includes('super_admin') &&
+    !session.roles.includes('operations_admin') &&
     Boolean(session.teacherUuid)
   const isSupervisor =
     session.roles.includes('supervisor') &&
@@ -95,16 +97,18 @@ export function DashboardPage() {
             <p>Mod Guru — lihat pelajar dan kelas anda sahaja.</p>
           </div>
           <div className="hero-actions">
-            <button
-              className="btn btn-secondary"
-              type="button"
-              onClick={() => {
-                setViewMode('supervisor')
-                navigate('/dashboard')
-              }}
-            >
-              Tukar ke Penyelia
-            </button>
+            {canSwitchMode ? (
+              <button
+                className="btn btn-secondary"
+                type="button"
+                onClick={() => {
+                  setViewMode('supervisor')
+                  navigate('/dashboard')
+                }}
+              >
+                Tukar ke Penyelia
+              </button>
+            ) : null}
           </div>
         </section>
 
@@ -161,6 +165,20 @@ export function DashboardPage() {
             </div>
             <Link className="btn btn-secondary" to="/my-payouts">
               Lihat payout
+            </Link>
+          </article>
+          <article className="card card-pad span-6">
+            <div className="card-header">
+              <div>
+                <h3 className="card-title">Panduan Guru</h3>
+                <p className="card-subtitle">
+                  Video dan PDF cara menggunakan CQMS.
+                </p>
+              </div>
+              <BookOpen className="icon" aria-hidden="true" />
+            </div>
+            <Link className="btn btn-secondary" to="/tutorials/guru">
+              Buka panduan
             </Link>
           </article>
         </section>

@@ -89,16 +89,35 @@ const errorMessages: Record<string, string> = {
   TEACHER_INACTIVE: 'Guru tidak aktif.',
   LESSON_EXISTS: 'Pelajaran untuk kelas dan tarikh ini sudah wujud.',
   NOT_FOUND: 'Pelajaran tidak ditemui.',
+  FORBIDDEN: 'Kelas ini bukan di bawah anda.',
 }
 
 export const lessonRoutes = new Hono<AppEnv>()
 
-lessonRoutes.use('*', requireRoles('operations_admin', 'supervisor'))
+lessonRoutes.use(
+  '/lessons',
+  requireRoles('operations_admin', 'supervisor', 'teacher'),
+)
+lessonRoutes.use(
+  '/lessons/*',
+  requireRoles('operations_admin', 'supervisor', 'teacher'),
+)
 
 lessonRoutes.get('/lessons/class-options', async (c) => {
   const session = c.get('session')!
-  const teacherUuid =
-    c.get('viewMode') === 'teacher' ? (session.teacherUuid ?? undefined) : undefined
+  const isTeacherScoped = c.get('viewMode') === 'teacher'
+  if (isTeacherScoped && !session.teacherUuid) {
+    return errorResponse(
+      c,
+      403,
+      'FORBIDDEN',
+      'errors.forbidden',
+      'Profil guru tidak ditemui.',
+    )
+  }
+  const teacherUuid = isTeacherScoped
+    ? (session.teacherUuid ?? undefined)
+    : undefined
   return ok(c, await getLessonClassOptions(c.env, teacherUuid))
 })
 
@@ -132,6 +151,21 @@ lessonRoutes.get('/lessons/prefill', async (c) => {
     )
   }
 
+  const session = c.get('session')!
+  if (
+    c.get('viewMode') === 'teacher' &&
+    (!session.teacherUuid ||
+      result.class.teacherUuid !== session.teacherUuid)
+  ) {
+    return errorResponse(
+      c,
+      403,
+      'FORBIDDEN',
+      'errors.forbidden',
+      errorMessages.FORBIDDEN ?? 'Kelas ini bukan di bawah anda.',
+    )
+  }
+
   return ok(c, result)
 })
 
@@ -150,7 +184,16 @@ lessonRoutes.get('/lessons/today', async (c) => {
 
   const session = c.get('session')!
   const filters = { ...parsed.data }
-  if (c.get('viewMode') === 'teacher' && session.teacherUuid) {
+  if (c.get('viewMode') === 'teacher') {
+    if (!session.teacherUuid) {
+      return errorResponse(
+        c,
+        403,
+        'FORBIDDEN',
+        'errors.forbidden',
+        'Profil guru tidak ditemui.',
+      )
+    }
     filters.teacherUuid = session.teacherUuid
   }
   return ok(c, await getTodayClasses(c.env, filters))
@@ -171,7 +214,16 @@ lessonRoutes.get('/lessons', async (c) => {
 
   const session = c.get('session')!
   const filters = { ...parsed.data }
-  if (c.get('viewMode') === 'teacher' && session.teacherUuid) {
+  if (c.get('viewMode') === 'teacher') {
+    if (!session.teacherUuid) {
+      return errorResponse(
+        c,
+        403,
+        'FORBIDDEN',
+        'errors.forbidden',
+        'Profil guru tidak ditemui.',
+      )
+    }
     filters.teacherUuid = session.teacherUuid
   }
   return ok(c, await listLessons(c.env, filters))
@@ -222,14 +274,31 @@ lessonRoutes.post('/lessons', async (c) => {
   }
 
   const session = c.get('session')!
+  const isTeacherScoped = c.get('viewMode') === 'teacher'
+  if (isTeacherScoped && !session.teacherUuid) {
+    return errorResponse(
+      c,
+      403,
+      'FORBIDDEN',
+      'errors.forbidden',
+      'Profil guru tidak ditemui.',
+    )
+  }
   const actorId = (await findInternalUserId(c.env, session.user.id)) ?? 0
-  const result = await createLesson(c.env, parsed.data, actorId)
+  const result = await createLesson(
+    c.env,
+    parsed.data,
+    actorId,
+    isTeacherScoped ? (session.teacherUuid ?? undefined) : undefined,
+  )
 
   if ('error' in result) {
     const code = result.error ?? 'INVALID_DATE'
+    const status =
+      code === 'FORBIDDEN' ? 403 : code === 'CLASS_NOT_FOUND' ? 404 : 409
     return errorResponse(
       c,
-      code === 'CLASS_NOT_FOUND' ? 404 : 409,
+      status,
       code,
       'lessons.createFailed',
       errorMessages[code] ?? 'Pelajaran tidak dapat dicipta.',
@@ -254,19 +323,32 @@ lessonRoutes.patch('/lessons/:uuid', async (c) => {
   }
 
   const session = c.get('session')!
+  const isTeacherScoped = c.get('viewMode') === 'teacher'
+  if (isTeacherScoped && !session.teacherUuid) {
+    return errorResponse(
+      c,
+      403,
+      'FORBIDDEN',
+      'errors.forbidden',
+      'Profil guru tidak ditemui.',
+    )
+  }
   const actorId = (await findInternalUserId(c.env, session.user.id)) ?? 0
   const result = await updateLesson(
     c.env,
     c.req.param('uuid'),
     parsed.data,
     actorId,
+    isTeacherScoped ? (session.teacherUuid ?? undefined) : undefined,
   )
 
   if ('error' in result) {
     const code = result.error ?? 'NOT_FOUND'
+    const status =
+      code === 'FORBIDDEN' ? 403 : code === 'NOT_FOUND' ? 404 : 409
     return errorResponse(
       c,
-      code === 'NOT_FOUND' ? 404 : 409,
+      status,
       code,
       'lessons.updateFailed',
       errorMessages[code] ?? 'Pelajaran tidak dapat dikemas kini.',

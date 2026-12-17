@@ -65,9 +65,19 @@ const statusSchema = z.object({
 
 export const studentRoutes = new Hono<AppEnv>()
 
-studentRoutes.use('*', requireRoles('operations_admin', 'supervisor'))
+studentRoutes.use('/students', requireRoles('operations_admin', 'supervisor', 'teacher'))
+studentRoutes.use('/students/*', requireRoles('operations_admin', 'supervisor', 'teacher'))
 
 studentRoutes.get('/students/options', async (c) => {
+  if (c.get('viewMode') === 'teacher') {
+    return errorResponse(
+      c,
+      403,
+      'FORBIDDEN',
+      'errors.forbidden',
+      'Mod Guru hanya membenarkan paparan pelajar sendiri.',
+    )
+  }
   return ok(c, await getStudentOptions(c.env))
 })
 
@@ -86,7 +96,16 @@ studentRoutes.get('/students', async (c) => {
 
   const session = c.get('session')!
   const filters = { ...parsed.data }
-  if (c.get('viewMode') === 'teacher' && session.teacherUuid) {
+  if (c.get('viewMode') === 'teacher') {
+    if (!session.teacherUuid) {
+      return errorResponse(
+        c,
+        403,
+        'FORBIDDEN',
+        'errors.forbidden',
+        'Profil guru tidak ditemui.',
+      )
+    }
     filters.teacherUuid = session.teacherUuid
   }
 

@@ -59,7 +59,9 @@ const errorMessages: Record<string, string> = {
 
 export const correctionRoutes = new Hono<AppEnv>()
 
-correctionRoutes.use('*', requireRoles('operations_admin', 'supervisor'))
+correctionRoutes.use('/corrections', requireRoles('operations_admin', 'supervisor'))
+correctionRoutes.use('/corrections/*', requireRoles('operations_admin', 'supervisor'))
+correctionRoutes.use('/lessons/:uuid/corrections', requireRoles('operations_admin', 'supervisor'))
 
 correctionRoutes.get('/corrections', async (c) => {
   const parsed = listQuerySchema.safeParse(c.req.query())

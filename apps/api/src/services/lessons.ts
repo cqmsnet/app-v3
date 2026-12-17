@@ -802,6 +802,7 @@ export async function createLesson(
   env: Env,
   input: LessonInput,
   actorId: number,
+  teacherScopeUuid?: string,
 ) {
   const db = createDb(env.DB)
 
@@ -827,6 +828,7 @@ export async function createLesson(
       studentStatus: students.status,
       studentName: users.name,
       teacherStatus: teachers.status,
+      teacherUuid: teachers.uuid,
     })
     .from(classes)
     .innerJoin(students, eq(classes.studentId, students.id))
@@ -837,6 +839,9 @@ export async function createLesson(
     .get()
 
   if (!classRow) return { error: 'CLASS_NOT_FOUND' as const }
+  if (teacherScopeUuid && classRow.teacherUuid !== teacherScopeUuid) {
+    return { error: 'FORBIDDEN' as const }
+  }
   if (classRow.status !== 'active') return { error: 'CLASS_NOT_ACTIVE' as const }
   if (classRow.studentStatus !== 'active') {
     return { error: 'STUDENT_INACTIVE' as const }
@@ -903,6 +908,7 @@ export async function updateLesson(
   uuid: string,
   input: LessonUpdateInput,
   actorId: number,
+  teacherScopeUuid?: string,
 ) {
   const db = createDb(env.DB)
   const lesson = await db
@@ -913,12 +919,18 @@ export async function updateLesson(
       attended: lessons.attended,
       studentId: lessons.studentId,
       periodMonth: lessons.periodMonth,
+      teacherUuid: teachers.uuid,
     })
     .from(lessons)
+    .innerJoin(classes, eq(lessons.classId, classes.id))
+    .innerJoin(teachers, eq(lessons.teacherId, teachers.id))
     .where(eq(lessons.uuid, uuid))
     .get()
 
   if (!lesson) return { error: 'NOT_FOUND' as const }
+  if (teacherScopeUuid && lesson.teacherUuid !== teacherScopeUuid) {
+    return { error: 'FORBIDDEN' as const }
+  }
 
   const timeError = validateLessonTimes(input.timeStart, input.timeEnd)
   if (timeError) return { error: timeError }

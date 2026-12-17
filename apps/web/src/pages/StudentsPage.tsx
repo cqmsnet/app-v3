@@ -147,7 +147,11 @@ export function StudentsPage() {
       <section className="hero-row">
         <div>
           <h2>Students</h2>
-          <p>Urus profil pelajar, status, guru dan pakej pembelajaran.</p>
+          <p>
+            {isTeacherMode
+              ? 'Senarai pelajar di bawah bimbingan anda.'
+              : 'Urus profil pelajar, status, guru dan pakej pembelajaran.'}
+          </p>
         </div>
         <div className="hero-actions">
           {!isTeacherMode ? (

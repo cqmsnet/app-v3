@@ -55,15 +55,21 @@ app.use('/api/v1/*', async (c, next) => {
   if (isPublic) return next()
   return requireAuth(c, async () => {
     const session = c.get('session')
+    const roles = session?.roles ?? []
+    const isAdmin =
+      roles.includes('super_admin') || roles.includes('operations_admin')
+    const isSupervisor = roles.includes('supervisor')
+    const isTeacher = roles.includes('teacher')
     const requested = c.req.header('X-CQMS-View-Mode')
-    const canUseTeacherMode =
-      Boolean(session?.teacherUuid) &&
-      (session?.roles.includes('supervisor') ||
-        session?.roles.includes('teacher'))
-    c.set(
-      'viewMode',
-      requested === 'teacher' && canUseTeacherMode ? 'teacher' : 'supervisor',
-    )
+
+    let viewMode: 'supervisor' | 'teacher' = 'supervisor'
+    if (isTeacher && !isAdmin) {
+      if (!isSupervisor || requested === 'teacher') {
+        viewMode = 'teacher'
+      }
+    }
+
+    c.set('viewMode', viewMode)
     await next()
   })
 })

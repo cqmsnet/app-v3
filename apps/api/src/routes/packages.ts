@@ -38,7 +38,8 @@ const updateSchema = packageSchema.omit({ code: true }).partial()
 
 export const packageRoutes = new Hono<AppEnv>()
 
-packageRoutes.use('*', requireRoles('operations_admin'))
+packageRoutes.use('/packages', requireRoles('operations_admin'))
+packageRoutes.use('/packages/*', requireRoles('operations_admin'))
 
 packageRoutes.get('/packages', async (c) => {
   const parsed = listQuerySchema.safeParse(c.req.query())

@@ -477,13 +477,15 @@ export function LessonScorePage() {
             <ArrowLeft className="icon" aria-hidden="true" />
             Back to lessons
           </Link>
-          <Link
-            className="btn btn-secondary"
-            to={`/lesson/cancel?classUuid=${classUuid}&date=${date}`}
-          >
-            <CalendarX2 className="icon" aria-hidden="true" />
-            Cancel class
-          </Link>
+          {!isTeacherMode ? (
+            <Link
+              className="btn btn-secondary"
+              to={`/lesson/cancel?classUuid=${classUuid}&date=${date}`}
+            >
+              <CalendarX2 className="icon" aria-hidden="true" />
+              Cancel class
+            </Link>
+          ) : null}
         </div>
       </section>
 
@@ -796,7 +798,7 @@ export function LessonScorePage() {
               <Link className="btn btn-secondary" to="/lessons">
                 Cancel
               </Link>
-              {existing ? (
+              {existing && !isTeacherMode ? (
                 <button
                   className="btn btn-secondary"
                   type="button"
@@ -901,7 +903,10 @@ export function LessonScorePage() {
                 <li>
                   Rekod sedia ada akan disimpan sebagai pembetulan dengan sebab.
                 </li>
-                <li>Kredit belum ditolak secara automatik dalam M3.</li>
+                <li>
+                  Kredit pelajar diselaraskan secara automatik selepas skor
+                  dihantar.
+                </li>
               </ul>
             </article>
 

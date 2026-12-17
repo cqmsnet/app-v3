@@ -91,7 +91,10 @@ const errorMessages: Record<string, string> = {
 
 export const notificationRoutes = new Hono<AppEnv>()
 
-notificationRoutes.use('*', requireRoles('operations_admin'))
+notificationRoutes.use('/notification-templates', requireRoles('operations_admin'))
+notificationRoutes.use('/notification-templates/*', requireRoles('operations_admin'))
+notificationRoutes.use('/notifications', requireRoles('operations_admin'))
+notificationRoutes.use('/notifications/*', requireRoles('operations_admin'))
 
 notificationRoutes.get('/notification-templates', async (c) => {
   const parsed = templateQuerySchema.safeParse(c.req.query())

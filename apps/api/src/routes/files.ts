@@ -16,7 +16,8 @@ const errorMessages: Record<string, string> = {
 
 export const fileRoutes = new Hono<AppEnv>()
 
-fileRoutes.use('*', requireRoles('operations_admin'))
+fileRoutes.use('/files', requireRoles('operations_admin'))
+fileRoutes.use('/files/*', requireRoles('operations_admin'))
 
 fileRoutes.post('/files', async (c) => {
   const form = await c.req.parseBody().catch(() => null)

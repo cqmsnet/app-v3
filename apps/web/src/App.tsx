@@ -46,6 +46,7 @@ import { StudentsPage } from './pages/StudentsPage'
 import { TeacherDetailPage } from './pages/TeacherDetailPage'
 import { TeacherFormPage } from './pages/TeacherFormPage'
 import { TeacherSchedulePage } from './pages/TeacherSchedulePage'
+import { TeacherTutorialPage } from './pages/TeacherTutorialPage'
 import { TeachersPage } from './pages/TeachersPage'
 import { WelcomePage } from './pages/WelcomePage'
 
@@ -55,6 +56,7 @@ export function App() {
       <Route path="/" element={<WelcomePage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/accept-invite" element={<AcceptInvitePage />} />
+      <Route path="/tutorials/guru" element={<TeacherTutorialPage />} />
       <Route path="/pay/:token" element={<PublicPayPage />} />
       <Route path="/r/:token" element={<PublicReceiptPage />} />
 

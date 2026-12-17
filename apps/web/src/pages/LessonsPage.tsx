@@ -303,20 +303,22 @@ export function LessonsPage() {
                           ) : null}
 
                           {row.cancellationUuid ? (
-                            <Link
-                              className="row-action"
-                              to={`/lesson/cancel?cancellationUuid=${row.cancellationUuid}`}
-                            >
-                              View cancellation
-                            </Link>
-                          ) : (
+                            !isTeacherMode ? (
+                              <Link
+                                className="row-action"
+                                to={`/lesson/cancel?cancellationUuid=${row.cancellationUuid}`}
+                              >
+                                View cancellation
+                              </Link>
+                            ) : null
+                          ) : !isTeacherMode ? (
                             <Link
                               className="row-action"
                               to={`/lesson/cancel?classUuid=${row.classUuid}&date=${data.date}`}
                             >
                               Cancel
                             </Link>
-                          )}
+                          ) : null}
 
                           <Link
                             className="row-action"

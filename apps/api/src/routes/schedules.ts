@@ -35,7 +35,8 @@ const errorMessages: Record<string, string> = {
 
 export const scheduleRoutes = new Hono<AppEnv>()
 
-scheduleRoutes.use('*', requireRoles('operations_admin', 'supervisor'))
+scheduleRoutes.use('/schedules', requireRoles('operations_admin', 'supervisor'))
+scheduleRoutes.use('/schedules/*', requireRoles('operations_admin', 'supervisor'))
 
 scheduleRoutes.post('/schedules', async (c) => {
   const body = await c.req.json().catch(() => null)

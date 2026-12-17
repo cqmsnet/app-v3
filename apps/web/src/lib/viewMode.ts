@@ -23,6 +23,34 @@ export function setViewMode(mode: ViewMode) {
   window.dispatchEvent(new Event('cqms-view-mode'))
 }
 
+export function isPureTeacherAccount(session: {
+  roles: string[]
+  teacherUuid?: string | null
+}) {
+  const roles = session.roles
+  return (
+    Boolean(session.teacherUuid) &&
+    roles.includes('teacher') &&
+    !roles.includes('supervisor') &&
+    !roles.includes('operations_admin') &&
+    !roles.includes('super_admin')
+  )
+}
+
+export function canSwitchTeacherMode(session: {
+  roles: string[]
+  teacherUuid?: string | null
+}) {
+  const roles = session.roles
+  return (
+    Boolean(session.teacherUuid) &&
+    roles.includes('teacher') &&
+    roles.includes('supervisor') &&
+    !roles.includes('operations_admin') &&
+    !roles.includes('super_admin')
+  )
+}
+
 export function useTeacherMode(session: {
   roles: string[]
   teacherUuid?: string | null
@@ -39,10 +67,7 @@ export function useTeacherMode(session: {
     }
   }, [])
 
-  return (
-    mode === 'teacher' &&
-    session.roles.includes('supervisor') &&
-    session.roles.includes('teacher') &&
-    Boolean(session.teacherUuid)
-  )
+  if (!session.teacherUuid) return false
+  if (isPureTeacherAccount(session)) return true
+  return canSwitchTeacherMode(session) && mode === 'teacher'
 }

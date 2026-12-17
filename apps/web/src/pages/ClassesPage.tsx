@@ -40,10 +40,11 @@ export function ClassesPage() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    if (isTeacherMode) return
     getClassOptions()
       .then(setOptions)
       .catch(() => setOptions(null))
-  }, [])
+  }, [isTeacherMode])
 
   useEffect(() => {
     let active = true
@@ -80,7 +81,11 @@ export function ClassesPage() {
       <section className="hero-row">
         <div>
           <h2>Classes</h2>
-          <p>Urus kelas aktif, pindah guru dan tamatkan kelas.</p>
+          <p>
+            {isTeacherMode
+              ? 'Kelas di bawah bimbingan anda.'
+              : 'Urus kelas aktif, pindah guru dan tamatkan kelas.'}
+          </p>
         </div>
         <div className="hero-actions">
           {!isTeacherMode ? (

@@ -47,7 +47,8 @@ async function auditExport(
 
 export const reportRoutes = new Hono<AppEnv>()
 
-reportRoutes.use('*', requireRoles('operations_admin', 'supervisor'))
+reportRoutes.use('/reports', requireRoles('operations_admin', 'supervisor'))
+reportRoutes.use('/reports/*', requireRoles('operations_admin', 'supervisor'))
 
 const reportAdminOnly = async (c: Context<AppEnv>, next: Next) => {
   const roles = c.get('session')?.roles ?? []

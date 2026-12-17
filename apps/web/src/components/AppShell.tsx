@@ -33,7 +33,13 @@ import {
   logout as logoutRequest,
   type SessionData,
 } from '../lib/api'
-import { getViewMode, setViewMode, type ViewMode } from '../lib/viewMode'
+import {
+  canSwitchTeacherMode,
+  getViewMode,
+  isPureTeacherAccount,
+  setViewMode,
+  type ViewMode,
+} from '../lib/viewMode'
 
 const navSections = [
   {
@@ -180,11 +186,9 @@ export function AppShell() {
     session.roles.includes('super_admin') ||
     session.roles.includes('operations_admin')
   const isSupervisor = session.roles.includes('supervisor')
-  const canSwitchMode =
-    isSupervisor &&
-    session.roles.includes('teacher') &&
-    Boolean(session.teacherUuid)
-  const teacherMode = canSwitchMode && viewMode === 'teacher'
+  const pureTeacher = isPureTeacherAccount(session)
+  const canSwitchMode = canSwitchTeacherMode(session)
+  const teacherMode = pureTeacher || (canSwitchMode && viewMode === 'teacher')
   const supervisorPaths = new Set([
     '/dashboard',
     '/students',
@@ -214,7 +218,15 @@ export function AppShell() {
         if (isAdmin) return true
         if (teacherMode) return teacherPaths.has(item.to)
         if (isSupervisor) return supervisorPaths.has(item.to)
-        return item.to === '/dashboard' || item.to === '/my-payouts'
+        return (
+          item.to === '/dashboard' ||
+          item.to === '/students' ||
+          item.to === '/classes' ||
+          item.to === '/lessons' ||
+          item.to === '/lessons/history' ||
+          item.to === '/lesson/score' ||
+          item.to === '/my-payouts'
+        )
       }),
     }))
     .filter((section) => section.items.length > 0)

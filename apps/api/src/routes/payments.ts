@@ -58,7 +58,9 @@ const errorMessages: Record<string, string> = {
 
 export const paymentRoutes = new Hono<AppEnv>()
 
-paymentRoutes.use('*', requireRoles('operations_admin'))
+paymentRoutes.use('/payments', requireRoles('operations_admin'))
+paymentRoutes.use('/payments/*', requireRoles('operations_admin'))
+paymentRoutes.use('/reports/finance', requireRoles('operations_admin'))
 
 paymentRoutes.get('/payments', async (c) => {
   const parsed = listQuerySchema.safeParse(c.req.query())
