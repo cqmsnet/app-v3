@@ -38,6 +38,7 @@ export interface SessionData {
   user: SessionUser
   roles: string[]
   roleLabel: string
+  teacherUuid?: string | null
 }
 
 export function roleLabelFor(roleCodes: string[]): string {
@@ -164,7 +165,7 @@ export async function findSession(
   const roleCodes = roleRows.map((role) => role.code)
 
   const teacherRow = await db
-    .select({ type: teachers.type })
+    .select({ type: teachers.type, uuid: teachers.uuid })
     .from(teachers)
     .where(eq(teachers.userId, row.userId))
     .get()
@@ -188,6 +189,7 @@ export async function findSession(
     },
     roles: roleCodes,
     roleLabel: roleLabelFor(roleCodes),
+    teacherUuid: teacherRow?.uuid ?? null,
   }
 }
 

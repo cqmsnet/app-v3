@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom'
 import {
   ArrowLeft,
   CalendarX2,
@@ -8,7 +8,9 @@ import {
   Info,
   Loader2,
   Save,
+  Search,
 } from 'lucide-react'
+import type { SessionData } from '../lib/api'
 import {
   createLesson,
   getLessonClassOptions,
@@ -56,6 +58,11 @@ export function LessonScorePage() {
 
   const [classOptions, setClassOptions] = useState<LessonClassOption[]>([])
   const [selectedClass, setSelectedClass] = useState('')
+  const session = useOutletContext<SessionData>()
+  const [teacherFilter, setTeacherFilter] = useState(
+    session.teacherUuid ?? '',
+  )
+  const [classSearch, setClassSearch] = useState('')
   const [selectedDate, setSelectedDate] = useState(date)
   const [prefill, setPrefill] = useState<LessonPrefill | null>(null)
   const [loading, setLoading] = useState(Boolean(classUuid))
@@ -81,9 +88,15 @@ export function LessonScorePage() {
     getLessonClassOptions()
       .then((rows) => {
         setClassOptions(rows)
-        setSelectedClass((current) => current || rows[0]?.uuid || '')
       })
-      .catch(() => setClassOptions([]))
+      .catch((requestError) => {
+        setClassOptions([])
+        setError(
+          requestError instanceof Error
+            ? requestError.message
+            : 'Pilihan kelas tidak dapat dimuatkan.',
+        )
+      })
   }, [classUuid])
 
   useEffect(() => {
@@ -162,6 +175,25 @@ export function LessonScorePage() {
     if (!selectedClass) return
     navigate(`/lesson/score?classUuid=${selectedClass}&date=${selectedDate}`)
   }
+
+  const teacherOptions = Array.from(
+    new Map(
+      classOptions.map((row) => [
+        row.teacherUuid,
+        { uuid: row.teacherUuid, name: row.teacherName, code: row.teacherCode },
+      ]),
+    ).values(),
+  ).sort((left, right) => left.name.localeCompare(right.name, 'ms'))
+  const classQuery = classSearch.trim().toLowerCase()
+  const visibleClasses = classOptions.filter((row) => {
+    if (teacherFilter && row.teacherUuid !== teacherFilter) return false
+    if (!classQuery) return true
+    return (
+      row.studentName.toLowerCase().includes(classQuery) ||
+      row.teacherName.toLowerCase().includes(classQuery) ||
+      row.teacherCode.toLowerCase().includes(classQuery)
+    )
+  })
 
   const buildPayload = (): LessonFormInput | null => {
     const numericCredit = Number(credit)
@@ -305,24 +337,71 @@ export function LessonScorePage() {
           </div>
 
           {classOptions.length === 0 ? (
-            <p className="muted">Tiada kelas aktif tersedia.</p>
+            <p className="muted">
+              {error ?? 'Tiada kelas aktif tersedia.'}
+            </p>
           ) : (
             <form className="form-grid" onSubmit={openForm}>
+              <div className="field">
+                <label htmlFor="score-teacher-filter">Teacher</label>
+                <select
+                  className="select"
+                  id="score-teacher-filter"
+                  value={teacherFilter}
+                  onChange={(event) => {
+                    setTeacherFilter(event.target.value)
+                    setSelectedClass('')
+                  }}
+                >
+                  <option value="">All teachers</option>
+                  {teacherOptions.map((teacher) => (
+                    <option key={teacher.uuid} value={teacher.uuid}>
+                      {teacher.name} · {teacher.code}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="score-class-search">Search</label>
+                <div className="select-search">
+                  <Search className="icon" aria-hidden="true" />
+                  <input
+                    className="input"
+                    id="score-class-search"
+                    type="search"
+                    placeholder="Cari nama pelajar atau guru…"
+                    value={classSearch}
+                    onChange={(event) => setClassSearch(event.target.value)}
+                  />
+                </div>
+              </div>
               <div className="field">
                 <label htmlFor="score-class">Class</label>
                 <select
                   className="select"
                   id="score-class"
-                  value={selectedClass}
+                  value={
+                    visibleClasses.some((row) => row.uuid === selectedClass)
+                      ? selectedClass
+                      : visibleClasses[0]?.uuid ?? ''
+                  }
                   onChange={(event) => setSelectedClass(event.target.value)}
                 >
-                  {classOptions.map((row) => (
+                  {visibleClasses.length === 0 ? (
+                    <option value="">Tiada kelas sepadan</option>
+                  ) : null}
+                  {visibleClasses.map((row) => (
                     <option key={row.uuid} value={row.uuid}>
                       {row.studentName} · {row.teacherCode} ·{' '}
                       {row.moduleName ?? 'No module'}
                     </option>
                   ))}
                 </select>
+                {visibleClasses.length === 0 ? (
+                  <p className="helper">
+                    Tiada pelajar sepadan dengan penapis guru/carian.
+                  </p>
+                ) : null}
               </div>
               <div className="field">
                 <label htmlFor="score-date">Date</label>
@@ -338,7 +417,7 @@ export function LessonScorePage() {
                 <button
                   className="btn btn-primary"
                   type="submit"
-                  disabled={!selectedClass}
+                  disabled={visibleClasses.length === 0}
                 >
                   <ClipboardList className="icon" aria-hidden="true" />
                   Open score form

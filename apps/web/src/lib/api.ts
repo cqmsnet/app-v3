@@ -21,6 +21,7 @@ export interface SessionData {
   user: SessionUser
   roles: string[]
   roleLabel: string
+  teacherUuid?: string | null
   expiresAt?: string
 }
 
