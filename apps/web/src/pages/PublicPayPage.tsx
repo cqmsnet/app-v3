@@ -4,15 +4,24 @@ import {
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
+  Download,
   Loader2,
   RefreshCw,
   ShieldCheck,
 } from 'lucide-react'
 import { formatSen } from '../lib/payments'
 import {
+  ReceiptDocument,
+  receiptDescriptionFor,
+  receiptReferenceFor,
+} from '../components/ReceiptDocument'
+import { downloadElementAsPdf } from '../lib/pdf'
+import {
   getPublicInvoice,
+  getPublicReceipt,
   startBayarcashPayment,
   type PublicInvoice,
+  type PublicReceipt,
 } from '../lib/publicPayments'
 
 const POLL_INTERVAL_MS = 5000
@@ -37,7 +46,11 @@ export function PublicPayPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [starting, setStarting] = useState(false)
+  const [receipt, setReceipt] = useState<PublicReceipt | null>(null)
+  const [receiptLoading, setReceiptLoading] = useState(false)
+  const [downloadingReceipt, setDownloadingReceipt] = useState(false)
   const pollsLeft = useRef(MAX_POLLS)
+  const receiptRef = useRef<HTMLDivElement>(null)
 
   const load = useCallback(
     async (silent = false) => {
@@ -89,6 +102,46 @@ export function PublicPayPage() {
     return () => window.clearInterval(timer)
   }, [waitingForConfirmation, load])
 
+  const receiptToken = invoice?.receiptToken ?? null
+  useEffect(() => {
+    if (!paid || !receiptToken) {
+      setReceipt(null)
+      return
+    }
+    let cancelled = false
+    setReceiptLoading(true)
+    getPublicReceipt(receiptToken)
+      .then((data) => {
+        if (!cancelled) setReceipt(data)
+      })
+      .catch(() => {
+        if (!cancelled) setReceipt(null)
+      })
+      .finally(() => {
+        if (!cancelled) setReceiptLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [paid, receiptToken])
+
+  const downloadReceipt = async () => {
+    if (!receipt || !receiptRef.current) return
+    setDownloadingReceipt(true)
+    setError(null)
+    try {
+      await downloadElementAsPdf(
+        receiptRef.current,
+        `CQMS-${receipt.receiptNumber}.pdf`,
+        { singlePage: true },
+      )
+    } catch {
+      setError('PDF resit tidak dapat dijana.')
+    } finally {
+      setDownloadingReceipt(false)
+    }
+  }
+
   const pay = async (forceNew = false) => {
     setStarting(true)
     setError(null)
@@ -105,9 +158,17 @@ export function PublicPayPage() {
     }
   }
 
+  const receiptPackageLabel = receipt
+    ? (receipt.packageName ?? receipt.packageCode)
+    : ''
+
   return (
     <div className="pay-page">
-      <main className="pay-shell">
+      <main
+        className={`pay-shell${
+          paid && receiptToken ? ' pay-shell-wide' : ''
+        }`}
+      >
         <header className="pay-brand">
           <img src="/cqms-icon.png" alt="CQMS" />
           <div>
@@ -293,6 +354,74 @@ export function PublicPayPage() {
 
               {error ? <p className="form-error">{error}</p> : null}
             </section>
+
+            {paid && receiptToken ? (
+              <section className="pay-card public-receipt-card public-pay-receipt-card">
+                {receipt ? (
+                  <>
+                    <div className="public-receipt-actions">
+                      <div>
+                        <strong>Resit {receipt.receiptNumber}</strong>
+                        <p>Satu halaman A4 · sedia untuk dimuat turun</p>
+                      </div>
+                      <button
+                        className="btn btn-primary btn-sm"
+                        type="button"
+                        disabled={downloadingReceipt}
+                        onClick={() => void downloadReceipt()}
+                      >
+                        {downloadingReceipt ? (
+                          <Loader2 className="icon spin" aria-hidden="true" />
+                        ) : (
+                          <Download className="icon" aria-hidden="true" />
+                        )}
+                        {downloadingReceipt
+                          ? 'Generating PDF…'
+                          : 'Download PDF'}
+                      </button>
+                    </div>
+                    <div className="payment-receipt">
+                      <ReceiptDocument
+                        innerRef={receiptRef}
+                        data={{
+                          receiptNumber: receipt.receiptNumber,
+                          date: receipt.paidAt ?? receipt.issuedAt,
+                          status: receipt.status,
+                          studentName: receipt.studentName,
+                          studentPhone: receipt.studentPhone,
+                          reference: receiptReferenceFor(receiptPackageLabel),
+                          method: receipt.method,
+                          periodMonth: receipt.periodMonth,
+                          invoiceNumber: receipt.invoiceNumber,
+                          description: receiptDescriptionFor(
+                            receiptPackageLabel,
+                            receipt.periodMonth,
+                            receipt.studentName,
+                            receipt.amountSen,
+                          ),
+                          amountSen: receipt.amountSen,
+                          outstandingSen: receipt.outstandingSen,
+                        }}
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <div className="pay-state" style={{ padding: '32px 20px' }}>
+                    {receiptLoading ? (
+                      <>
+                        <Loader2
+                          className="icon spin"
+                          aria-hidden="true"
+                        />
+                        <p>Memuatkan resit…</p>
+                      </>
+                    ) : (
+                      <p>Resit akan tersedia sebentar lagi.</p>
+                    )}
+                  </div>
+                )}
+              </section>
+            ) : null}
 
             <p className="pay-foot">
               Bayaran diproses oleh BayarCash (FPX). Jika anda menghadapi

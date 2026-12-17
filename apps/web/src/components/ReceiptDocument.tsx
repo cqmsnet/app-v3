@@ -192,8 +192,8 @@ export function ReceiptDocument({ data, lines, innerRef }: ReceiptDocumentProps)
       ) : null}
 
       <div className="receipt-doc-issued">
-        <span>issued by:</span>
-        <div className="receipt-doc-signature" />
+        <span>Issued by</span>
+        <strong>Celik Quran Sdn Bhd</strong>
       </div>
 
       <div className="receipt-doc-foot">

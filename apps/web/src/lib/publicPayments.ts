@@ -11,6 +11,8 @@ export interface PublicInvoice {
   status: string
   dueDate: string | null
   receiptNumber: string | null
+  receiptToken: string | null
+  receiptUrl: string | null
   payment: {
     status: string
     createdAt: string

@@ -901,12 +901,11 @@ button {
   font-size: 0.66rem;
 }
 
-.receipt-doc-signature {
-  width: 190px;
-  max-width: 60%;
-  height: 1px;
-  margin-top: 34px;
-  border-bottom: 1px solid #1b1b1b;
+.receipt-doc-issued strong {
+  display: block;
+  margin-top: 2px;
+  color: #1b1b1b;
+  font-size: 0.72rem;
 }
 
 .receipt-doc-foot {
@@ -1187,11 +1186,6 @@ button {
 
   .receipt-doc:not(.pdf-export) .receipt-doc-issued {
     margin-top: 22px;
-  }
-
-  .receipt-doc:not(.pdf-export) .receipt-doc-signature {
-    width: 170px;
-    margin-top: 24px;
   }
 
   .receipt-doc:not(.pdf-export) .receipt-doc-foot {
@@ -4109,6 +4103,19 @@ button {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
+}
+
+.pay-shell-wide {
+  width: min(780px, 100%);
+}
+
+.pay-shell-wide > .pay-brand,
+.pay-shell-wide > .pay-card:not(.public-receipt-card),
+.pay-shell-wide > .pay-foot {
+  width: 100%;
+  max-width: 520px;
+  margin-right: auto;
+  margin-left: auto;
 }
 
 .pay-brand {

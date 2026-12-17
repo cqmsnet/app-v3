@@ -1,4 +1,4 @@
-import { and, desc, eq, sql } from 'drizzle-orm'
+import { and, desc, eq, isNull, sql } from 'drizzle-orm'
 import {
   createDb,
   invoices,
@@ -22,6 +22,8 @@ export interface PublicInvoiceSummary {
   status: string
   dueDate: string | null
   receiptNumber: string | null
+  receiptToken: string | null
+  receiptUrl: string | null
   payment: {
     status: string
     createdAt: string
@@ -155,11 +157,24 @@ export async function getPublicInvoiceSummary(
   const outstandingSen = Math.max(invoice.amountSen - paidSen, 0)
 
   const receipt = await db
-    .select({ receiptNumber: receipts.receiptNumber })
+    .select({ receiptNumber: receipts.receiptNumber, uuid: receipts.uuid })
     .from(receipts)
-    .where(eq(receipts.invoiceId, invoice.id))
+    .where(
+      and(
+        eq(receipts.invoiceId, invoice.id),
+        isNull(receipts.voidedAt),
+      ),
+    )
     .orderBy(desc(receipts.id))
     .get()
+
+  const receiptToken =
+    receipt && env.PAYMENT_LINK_SECRET
+      ? `${receipt.uuid}.${await receiptLinkSignature(
+          env.PAYMENT_LINK_SECRET,
+          receipt.uuid,
+        )}`
+      : null
 
   return {
     invoiceNumber: `INV-${invoice.uuid
@@ -175,6 +190,8 @@ export async function getPublicInvoiceSummary(
     status: invoice.status,
     dueDate: invoice.dueDate,
     receiptNumber: receipt?.receiptNumber ?? null,
+    receiptToken,
+    receiptUrl: receiptToken ? `${env.APP_ORIGIN}/r/${receiptToken}` : null,
     payment: latestPayment
       ? { status: latestPayment.status, createdAt: latestPayment.createdAt }
       : null,
