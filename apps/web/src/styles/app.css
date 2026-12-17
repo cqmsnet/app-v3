@@ -816,9 +816,11 @@ button {
 }
 
 .receipt-doc-title dd {
+  max-width: 200px;
   margin: 0;
   font-weight: 600;
   text-align: left;
+  overflow-wrap: anywhere;
 }
 
 .receipt-doc-rule {
@@ -3970,6 +3972,37 @@ button {
 
 .receipt-document-card {
   margin-bottom: 18px;
+}
+
+.receipt-date-edit {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.receipt-print-host {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  width: 720px;
+  pointer-events: none;
+}
+
+.data-table .select-col {
+  width: 36px;
+  padding-right: 0;
+}
+
+.receipt-select {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.receipt-select:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
 }
 
 .receipt-document-wrap {

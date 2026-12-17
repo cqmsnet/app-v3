@@ -5,6 +5,8 @@ import {
   files,
   invoiceLines,
   invoices,
+  notificationTemplates,
+  notifications,
   packages,
   payments,
   receipts,
@@ -388,27 +390,26 @@ async function insertInvoiceForStudent(
   const uuid = modelUuid('invoices')
   const status = pkg.priceSen === 0 ? 'paid' : 'unpaid'
 
-  await db.insert(invoices).values({
-    uuid,
-    studentId: input.studentId,
-    periodMonth,
-    packageId: pkg.id,
-    packageCode: pkg.code,
-    amountSen: pkg.priceSen,
-    carryforwardCredit,
-    status,
-    issuedAt: now,
-    dueDate: null,
-    createdBy: actorId,
-    createdAt: now,
-    updatedAt: now,
-  })
+  const inserted = await db
+    .insert(invoices)
+    .values({
+      uuid,
+      studentId: input.studentId,
+      periodMonth,
+      packageId: pkg.id,
+      packageCode: pkg.code,
+      amountSen: pkg.priceSen,
+      carryforwardCredit,
+      status,
+      issuedAt: now,
+      dueDate: null,
+      createdBy: actorId,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .returning({ id: invoices.id })
 
-  const invoiceRow = await db
-    .select({ id: invoices.id })
-    .from(invoices)
-    .where(eq(invoices.uuid, uuid))
-    .get()
+  const invoiceRow = inserted[0]
 
   if (invoiceRow) {
     await db.insert(invoiceLines).values({
@@ -439,8 +440,107 @@ async function insertInvoiceForStudent(
     }
   }
 
-  await queueInvoiceIssuedNotification(env, uuid)
   return { uuid, status }
+}
+
+function renderNotificationBody(
+  template: string,
+  variables: Record<string, string>,
+) {
+  return template.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_, key: string) =>
+    key in variables ? variables[key]! : '',
+  )
+}
+
+async function loadInvoiceIssuedTemplates(env: Env) {
+  const db = createDb(env.DB)
+  const rows = await db
+    .select()
+    .from(notificationTemplates)
+    .where(
+      and(
+        eq(notificationTemplates.key, 'invoice.issued'),
+        eq(notificationTemplates.channel, 'whatsapp'),
+        eq(notificationTemplates.status, 'active'),
+      ),
+    )
+    .all()
+  const sorted = [...rows].sort((left, right) =>
+    right.locale.localeCompare(left.locale),
+  )
+  return (locale: 'ms' | 'en') =>
+    rows.find((row) => row.locale === locale) ?? sorted[0] ?? null
+}
+
+type InvoiceTemplateResolver = Awaited<
+  ReturnType<typeof loadInvoiceIssuedTemplates>
+>
+
+async function queueInvoiceNotificationsBulk(
+  env: Env,
+  entries: Array<{
+    invoiceUuid: string
+    periodMonth: string
+    amountSen: number
+    studentName: string
+    studentPhone: string
+    locale: string
+  }>,
+  resolveTemplate: InvoiceTemplateResolver,
+) {
+  if (entries.length === 0) return
+  const db = createDb(env.DB)
+  const now = new Date().toISOString()
+  const rows = []
+
+  for (const entry of entries) {
+    if (!entry.studentPhone?.trim()) continue
+    const locale: 'ms' | 'en' = entry.locale === 'en' ? 'en' : 'ms'
+    const template = resolveTemplate(locale)
+    if (!template) continue
+    const variables = {
+      name: entry.studentName,
+      period: entry.periodMonth,
+      amount: (entry.amountSen / 100).toFixed(2),
+      reference: entry.invoiceUuid.slice(0, 8),
+    }
+    rows.push({
+      uuid: modelUuid('notifications'),
+      recipient: entry.studentPhone,
+      channel: 'whatsapp' as const,
+      templateKey: 'invoice.issued',
+      locale,
+      payload: JSON.stringify({
+        body: renderNotificationBody(template.body, variables),
+        variables,
+      }),
+      idempotencyKey: `invoice-issued-${entry.invoiceUuid}`,
+      refType: 'invoice',
+      refId: entry.invoiceUuid,
+      status: 'pending' as const,
+      attempts: 0,
+      periodMonth: entry.periodMonth,
+      createdAt: now,
+    })
+  }
+
+  for (let index = 0; index < rows.length; index += 6) {
+    const chunk = rows.slice(index, index + 6)
+    const inserted = await db
+      .insert(notifications)
+      .values(chunk)
+      .onConflictDoNothing()
+      .returning({ id: notifications.id })
+    if (inserted.length === 0) continue
+    const messages = inserted.map((row) => ({
+      type: 'notification' as const,
+      notificationId: row.id,
+    }))
+    for (let offset = 0; offset < messages.length; offset += 100) {
+      const batch = messages.slice(offset, offset + 100).map((body) => ({ body }))
+      await env.JOBS.sendBatch(batch).catch(() => null)
+    }
+  }
 }
 
 export function currentPeriodMonthKualaLumpur() {
@@ -523,6 +623,7 @@ export async function ensureCurrentMonthInvoiceForStudent(
     actorId,
     now: new Date().toISOString(),
   })
+  await queueInvoiceIssuedNotification(env, created.uuid)
 
   return { skipped: false as const, invoiceUuid: created.uuid }
 }
@@ -547,10 +648,15 @@ export async function generateInvoices(
       uuid: students.uuid,
       currentPackageId: students.currentPackageId,
       defaultPackageId: students.defaultPackageId,
+      studentName: users.name,
+      studentPhone: users.phone,
+      studentLocale: users.locale,
     })
     .from(students)
+    .innerJoin(users, eq(students.userId, users.id))
     .where(and(...conditions))
     .all()
+  const resolveInvoiceTemplate = await loadInvoiceIssuedTemplates(env)
 
   const packageIds = [
     ...new Set(
@@ -599,6 +705,14 @@ export async function generateInvoices(
   let skippedNoPackage = 0
   let totalAmountSen = 0
   let totalCarryforwardCredit = 0
+  const notificationEntries: Array<{
+    invoiceUuid: string
+    periodMonth: string
+    amountSen: number
+    studentName: string
+    studentPhone: string
+    locale: string
+  }> = []
 
   for (const student of studentRows) {
     if (existingStudents.has(student.id)) {
@@ -619,7 +733,7 @@ export async function generateInvoices(
     }
 
     const carryforwardCredit = Math.max(0, carryMap.get(student.id) ?? 0)
-    await insertInvoiceForStudent(env, {
+    const created = await insertInvoiceForStudent(env, {
       studentId: student.id,
       pkg,
       periodMonth: input.periodMonth,
@@ -631,7 +745,21 @@ export async function generateInvoices(
     generated += 1
     totalAmountSen += pkg.priceSen
     totalCarryforwardCredit += carryforwardCredit
+    notificationEntries.push({
+      invoiceUuid: created.uuid,
+      periodMonth: input.periodMonth,
+      amountSen: pkg.priceSen,
+      studentName: student.studentName,
+      studentPhone: student.studentPhone,
+      locale: student.studentLocale,
+    })
   }
+
+  await queueInvoiceNotificationsBulk(
+    env,
+    notificationEntries,
+    resolveInvoiceTemplate,
+  )
 
   return {
     periodMonth: input.periodMonth,

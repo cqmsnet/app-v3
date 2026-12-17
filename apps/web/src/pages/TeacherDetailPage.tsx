@@ -145,6 +145,10 @@ export function TeacherDetailPage() {
         </div>
 
         <div className="hero-actions">
+          <Link className="btn btn-secondary" to="/teachers">
+            <ArrowLeft className="icon" aria-hidden="true" />
+            Back
+          </Link>
           <Link
             className="btn btn-secondary"
             to={`/teacher/${teacher.uuid}/schedule`}

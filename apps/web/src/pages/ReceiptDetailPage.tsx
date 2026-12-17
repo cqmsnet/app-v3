@@ -11,7 +11,7 @@ import {
   MessageCircle,
   ReceiptText,
 } from 'lucide-react'
-import { formatSen } from '../lib/payments'
+import { formatSen, updatePaymentDate } from '../lib/payments'
 import {
   getReceipt,
   getReceiptShareLink,
@@ -37,6 +37,9 @@ export function ReceiptDetailPage() {
   const [shareLoading, setShareLoading] = useState(false)
   const [shareUrl, setShareUrl] = useState<string | null>(null)
   const [shareCopied, setShareCopied] = useState(false)
+  const [paidDate, setPaidDate] = useState('')
+  const [savingDate, setSavingDate] = useState(false)
+  const [dateMessage, setDateMessage] = useState<string | null>(null)
   const receiptRef = useRef<HTMLDivElement>(null)
 
   const load = async () => {
@@ -44,7 +47,9 @@ export function ReceiptDetailPage() {
     setLoading(true)
     setError(null)
     try {
-      setReceipt(await getReceipt(uuid))
+      const data = await getReceipt(uuid)
+      setReceipt(data)
+      setPaidDate((data.paidAt ?? data.issuedAt).slice(0, 10))
     } catch (requestError) {
       setError(
         requestError instanceof Error
@@ -111,6 +116,26 @@ export function ReceiptDetailPage() {
       )
     } finally {
       setShareLoading(false)
+    }
+  }
+
+  const savePaidDate = async () => {
+    if (!receipt || !paidDate) return
+    setSavingDate(true)
+    setError(null)
+    setDateMessage(null)
+    try {
+      await updatePaymentDate(receipt.paymentUuid, paidDate)
+      await load()
+      setDateMessage('Tarikh bayaran dikemas kini.')
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : 'Tarikh bayaran tidak dapat dikemas kini.',
+      )
+    } finally {
+      setSavingDate(false)
     }
   }
 
@@ -330,6 +355,10 @@ export function ReceiptDetailPage() {
               </strong>
             </div>
             <div className="info-item">
+              <span>Payment date</span>
+              <strong>{(receipt.paidAt ?? receipt.issuedAt).slice(0, 10)}</strong>
+            </div>
+            <div className="info-item">
               <span>Payment status</span>
               <strong>{receipt.paymentStatus}</strong>
             </div>
@@ -363,15 +392,43 @@ export function ReceiptDetailPage() {
           {receipt.voidedAt ? (
             <p className="muted">Resit ini sudah dibatalkan.</p>
           ) : (
-            <button
-              className="btn btn-secondary"
-              type="button"
-              disabled={voiding}
-              onClick={() => void doVoid()}
-            >
-              <Ban className="icon" aria-hidden="true" />
-              {voiding ? 'Membatalkan…' : 'Void receipt'}
-            </button>
+            <>
+              <div className="receipt-date-edit">
+                <div className="field">
+                  <label htmlFor="receipt-paid-date">Payment date</label>
+                  <input
+                    className="input"
+                    id="receipt-paid-date"
+                    type="date"
+                    value={paidDate}
+                    onChange={(event) => {
+                      setPaidDate(event.target.value)
+                      setDateMessage(null)
+                    }}
+                  />
+                </div>
+                <button
+                  className="btn btn-primary"
+                  type="button"
+                  disabled={savingDate || !paidDate}
+                  onClick={() => void savePaidDate()}
+                >
+                  {savingDate ? 'Menyimpan…' : 'Save payment date'}
+                </button>
+                {dateMessage ? (
+                  <p className="helper">{dateMessage}</p>
+                ) : null}
+              </div>
+              <button
+                className="btn btn-secondary"
+                type="button"
+                disabled={voiding}
+                onClick={() => void doVoid()}
+              >
+                <Ban className="icon" aria-hidden="true" />
+                {voiding ? 'Membatalkan…' : 'Void receipt'}
+              </button>
+            </>
           )}
           <div className="summary-list" style={{ marginTop: '16px' }}>
             <div className="summary-row">

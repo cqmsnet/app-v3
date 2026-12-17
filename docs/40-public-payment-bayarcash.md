@@ -225,8 +225,15 @@ Receipts can be shared with students without a CQMS login.
 - Receipt data helpers live in
   `apps/web/src/components/ReceiptDocument.tsx`.
 
-### Receipts list year filter
+### Receipts list year filter and combined receipt print
 
 `GET /api/v1/receipts?periodYear=YYYY` filters receipts by the invoice period
 year. The Receipts page has both **Month** and **Year** filters; selecting
 one clears the other. Searching and pagination work across the whole year.
+
+Each receipt row has a checkbox. Selecting two or more receipts for the same
+student (voided receipts and other students are disabled) enables **Print
+selected**, which downloads one A4 receipt PDF (`*-gabungan.pdf`) containing
+one payment line per selected receipt/month and a combined total, using the
+same `ReceiptDocument` letterhead format. Only receipts for one student can
+be combined at a time.

@@ -188,6 +188,13 @@ export function getFinanceReport(periodMonth: string) {
   )
 }
 
+export function updatePaymentDate(uuid: string, paidAt: string) {
+  return request<{ ok: boolean; paidAt: string }>(`/payments/${uuid}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ paidAt }),
+  })
+}
+
 export function formatSen(sen: number) {
   return `RM ${(sen / 100).toLocaleString('en-MY', {
     minimumFractionDigits: 2,

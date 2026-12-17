@@ -72,12 +72,30 @@ export interface ReceiptDocumentData {
   outstandingSen: number
 }
 
+export interface ReceiptDocumentLine {
+  date: string
+  invoiceNumber: string
+  description: string
+  amountSen: number
+}
+
 interface ReceiptDocumentProps {
   data: ReceiptDocumentData
+  lines?: ReceiptDocumentLine[]
   innerRef?: Ref<HTMLDivElement>
 }
 
-export function ReceiptDocument({ data, innerRef }: ReceiptDocumentProps) {
+export function ReceiptDocument({ data, lines, innerRef }: ReceiptDocumentProps) {
+  const paymentLines: ReceiptDocumentLine[] = lines ?? [
+    {
+      date: `${data.periodMonth}-01`,
+      invoiceNumber: data.invoiceNumber,
+      description: data.description,
+      amountSen: data.amountSen,
+    },
+  ]
+  const totalSen = paymentLines.reduce((sum, line) => sum + line.amountSen, 0)
+
   return (
     <div className="receipt-doc" ref={innerRef}>
       <header className="receipt-doc-head">
@@ -142,21 +160,23 @@ export function ReceiptDocument({ data, innerRef }: ReceiptDocumentProps) {
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <td data-label="Date">{`${data.periodMonth}-01`}</td>
-            <td data-label="Invoice">{data.invoiceNumber}</td>
-            <td data-label="Description">{data.description}</td>
-            <td className="num" data-label="Amount">
-              {amountText(data.amountSen)}
-            </td>
-          </tr>
+          {paymentLines.map((line, index) => (
+            <tr key={`${line.invoiceNumber}-${line.date}-${index}`}>
+              <td data-label="Date">{line.date}</td>
+              <td data-label="Invoice">{line.invoiceNumber}</td>
+              <td data-label="Description">{line.description}</td>
+              <td className="num" data-label="Amount">
+                {amountText(line.amountSen)}
+              </td>
+            </tr>
+          ))}
         </tbody>
         <tfoot>
           <tr>
             <td className="num" colSpan={3}>
               Total
             </td>
-            <td className="num">MYR {amountText(data.amountSen)}</td>
+            <td className="num">MYR {amountText(totalSen)}</td>
           </tr>
         </tfoot>
       </table>

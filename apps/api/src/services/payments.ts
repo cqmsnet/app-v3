@@ -12,6 +12,7 @@ import {
 } from '@cqms/db'
 import type { Env } from '../types'
 import { constantTimeEqualHex, hmacSha256Hex } from '../lib/crypto'
+import { recordAudit } from '../lib/audit'
 import { createReceiptForPayment } from './receipts'
 import { queuePaymentReceivedNotification } from './notifications'
 import { modelUuid } from '@cqms/shared'
@@ -236,6 +237,46 @@ export async function getPaymentDetail(env: Env, uuid: string) {
     .leftJoin(receipts, eq(receipts.paymentId, payments.id))
     .where(eq(payments.uuid, uuid))
     .get()
+}
+
+export async function updatePaymentPaidDate(
+  env: Env,
+  uuid: string,
+  paidAt: string,
+  actorId: number,
+  requestId?: string,
+) {
+  const db = createDb(env.DB)
+  const payment = await db
+    .select({
+      id: payments.id,
+      paidAt: payments.paidAt,
+      periodMonth: payments.periodMonth,
+    })
+    .from(payments)
+    .where(eq(payments.uuid, uuid))
+    .get()
+
+  if (!payment) return { error: 'NOT_FOUND' as const }
+
+  const now = new Date().toISOString()
+  await db
+    .update(payments)
+    .set({ paidAt, updatedAt: now })
+    .where(eq(payments.id, payment.id))
+
+  await recordAudit(env, {
+    actorUserId: actorId,
+    action: 'payment.paid_date.updated',
+    entityType: 'payment',
+    entityId: uuid,
+    before: { paidAt: payment.paidAt },
+    after: { paidAt },
+    requestId,
+    periodMonth: payment.periodMonth,
+  }).catch(() => null)
+
+  return { ok: true as const, paidAt }
 }
 
 export async function createManualPayment(

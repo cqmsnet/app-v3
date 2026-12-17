@@ -1,11 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ReceiptText, Search } from 'lucide-react'
+import { Loader2, Printer, ReceiptText, Search, X } from 'lucide-react'
 import { formatSen } from '../lib/payments'
 import {
+  getReceipt,
   listReceipts,
   type ReceiptListResponse,
+  type ReceiptRow,
 } from '../lib/receipts'
+import {
+  ReceiptDocument,
+  invoiceNumberFor,
+  packageLabelFrom,
+  receiptDescriptionFor,
+  receiptReferenceFor,
+  type ReceiptDocumentData,
+  type ReceiptDocumentLine,
+} from '../components/ReceiptDocument'
+import { downloadElementAsPdf } from '../lib/pdf'
 
 export function ReceiptsPage() {
   const [data, setData] = useState<ReceiptListResponse | null>(null)
@@ -15,7 +27,18 @@ export function ReceiptsPage() {
   const [page, setPage] = useState(1)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [selected, setSelected] = useState<Record<string, ReceiptRow>>({})
+  const [printing, setPrinting] = useState(false)
+  const [printError, setPrintError] = useState<string | null>(null)
+  const [combined, setCombined] = useState<{
+    data: ReceiptDocumentData
+    lines: ReceiptDocumentLine[]
+    filename: string
+  } | null>(null)
+  const combinedRef = useRef<HTMLDivElement>(null)
   const loadRef = useRef(0)
+  const selectedRows = Object.values(selected)
+  const selectedStudentUuid = selectedRows[0]?.studentUuid ?? null
   const currentYear = new Date().getFullYear()
   const yearOptions = Array.from(
     { length: Math.max(currentYear - 2014, 1) },
@@ -53,6 +76,149 @@ export function ReceiptsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [periodMonth, periodYear, q, page])
 
+  useEffect(() => {
+    if (!combined) return
+    let cancelled = false
+    const timer = window.setTimeout(() => {
+      const run = async () => {
+        if (!combinedRef.current) return
+        try {
+          await downloadElementAsPdf(
+            combinedRef.current,
+            combined.filename,
+            { singlePage: true },
+          )
+        } catch {
+          if (!cancelled) {
+            setPrintError('PDF resit gabungan tidak dapat dijana.')
+          }
+        } finally {
+          if (!cancelled) {
+            setPrinting(false)
+            setCombined(null)
+          }
+        }
+      }
+      void run()
+    }, 60)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [combined])
+
+  const toggleSelection = (row: ReceiptRow) => {
+    setPrintError(null)
+    setSelected((current) => {
+      if (current[row.uuid]) {
+        const next = { ...current }
+        delete next[row.uuid]
+        return next
+      }
+      const selectedStudent = Object.values(current)[0]?.studentUuid
+      if (selectedStudent && selectedStudent !== row.studentUuid) return current
+      return { ...current, [row.uuid]: row }
+    })
+  }
+
+  const printSelected = async () => {
+    const rows = Object.values(selected)
+    if (rows.length === 0) return
+    setPrinting(true)
+    setPrintError(null)
+    try {
+      const details = await Promise.all(
+        rows.map((row) => getReceipt(row.uuid)),
+      )
+      details.sort(
+        (left, right) =>
+          left.periodMonth.localeCompare(right.periodMonth) ||
+          left.issuedAt.localeCompare(right.issuedAt),
+      )
+      const first = details[0]!
+      const packageLabels = details.map((detail) =>
+        packageLabelFrom(detail.packageName, detail.packageCode),
+      )
+      const modes = new Set(
+        packageLabels.map(
+          (label) => (label.split(' ')[0] ?? '').toUpperCase(),
+        ),
+      )
+      const reference =
+        modes.size === 1
+          ? receiptReferenceFor(packageLabels[0]!)
+          : 'YURAN PELBAGAI'
+      const periods = Array.from(
+        new Set(details.map((detail) => detail.periodMonth)),
+      ).sort()
+      const periodLabel =
+        periods.length > 1
+          ? `${periods[0]!} – ${periods[periods.length - 1]!}`
+          : periods[0]!
+      const methods = Array.from(
+        new Set(details.map((detail) => detail.paymentMethod)),
+      )
+      const method = methods.length === 1 ? methods[0]! : 'pelbagai'
+      const dates = details
+        .map((detail) => detail.paidAt ?? detail.issuedAt)
+        .filter(Boolean)
+        .sort()
+      const latestDate = dates[dates.length - 1] ?? new Date().toISOString()
+      const receiptNumbers = details.map((detail) => detail.receiptNumber)
+      const lines: ReceiptDocumentLine[] = details.map((detail) => {
+        const label = packageLabelFrom(detail.packageName, detail.packageCode)
+        return {
+          date: `${detail.periodMonth}-01`,
+          invoiceNumber: invoiceNumberFor(detail.invoiceUuid),
+          description: receiptDescriptionFor(
+            label,
+            detail.periodMonth,
+            detail.studentName,
+            detail.amountSen,
+          ),
+          amountSen: detail.amountSen,
+        }
+      })
+      const totalSen = details.reduce(
+        (sum, detail) => sum + detail.amountSen,
+        0,
+      )
+      const filename =
+        receiptNumbers.length > 1
+          ? `CQMS-${receiptNumbers[0]!}-gabungan.pdf`
+          : `CQMS-${receiptNumbers[0]!}.pdf`
+      setCombined({
+        filename,
+        lines,
+        data: {
+          receiptNumber: receiptNumbers.join(', '),
+          date: latestDate,
+          status: details.every(
+            (detail) => detail.paymentStatus === 'succeeded',
+          )
+            ? 'succeeded'
+            : first.paymentStatus,
+          studentName: first.studentName,
+          studentPhone: first.studentPhone,
+          reference,
+          method,
+          periodMonth: periodLabel,
+          invoiceNumber: '',
+          description: '',
+          amountSen: totalSen,
+          outstandingSen: 0,
+        },
+      })
+    } catch (requestError) {
+      setPrintError(
+        requestError instanceof Error
+          ? requestError.message
+          : 'Resit gabungan tidak dapat disediakan.',
+      )
+      setPrinting(false)
+    }
+  }
+
   return (
     <>
       <section className="hero-row">
@@ -61,6 +227,36 @@ export function ReceiptsPage() {
           <p>Resit rasmi bagi setiap bayaran yang berjaya.</p>
         </div>
         <div className="hero-actions">
+          {selectedRows.length > 0 ? (
+            <button
+              className="btn btn-secondary"
+              type="button"
+              onClick={() => {
+                setSelected({})
+                setPrintError(null)
+              }}
+            >
+              <X className="icon" aria-hidden="true" />
+              Clear selection
+            </button>
+          ) : null}
+          <button
+            className="btn btn-primary"
+            type="button"
+            disabled={selectedRows.length === 0 || printing}
+            onClick={() => void printSelected()}
+          >
+            {printing ? (
+              <Loader2 className="icon spin" aria-hidden="true" />
+            ) : (
+              <Printer className="icon" aria-hidden="true" />
+            )}
+            {printing
+              ? 'Menjana PDF…'
+              : `Print selected${
+                  selectedRows.length > 0 ? ` (${selectedRows.length})` : ''
+                }`}
+          </button>
           <Link className="btn btn-secondary" to="/payments">
             <ReceiptText className="icon" aria-hidden="true" />
             Payments
@@ -69,6 +265,14 @@ export function ReceiptsPage() {
       </section>
 
       {error ? <p className="form-error">{error}</p> : null}
+      {printError ? <p className="form-error">{printError}</p> : null}
+      {selectedRows.length > 0 ? (
+        <p className="helper" style={{ marginBottom: '12px' }}>
+          {selectedRows.length} resit dipilih untuk{' '}
+          <strong>{selectedRows[0]!.studentName}</strong>. Hanya resit pelajar
+          yang sama boleh digabungkan dalam satu resit.
+        </p>
+      ) : null}
 
       <section className="card table-card">
         
@@ -150,6 +354,7 @@ export function ReceiptsPage() {
             <table className="data-table">
               <thead>
                 <tr>
+                  <th className="select-col" aria-label="Select" />
                   <th>Receipt</th>
                   <th>Student</th>
                   <th>Period</th>
@@ -161,6 +366,20 @@ export function ReceiptsPage() {
               <tbody>
                 {data.items.map((row) => (
                   <tr key={row.uuid}>
+                    <td className="select-col">
+                      <input
+                        type="checkbox"
+                        className="receipt-select"
+                        aria-label={`Select receipt ${row.receiptNumber}`}
+                        checked={Boolean(selected[row.uuid])}
+                        disabled={
+                          row.voidedAt !== null ||
+                          (selectedStudentUuid !== null &&
+                            selectedStudentUuid !== row.studentUuid)
+                        }
+                        onChange={() => toggleSelection(row)}
+                      />
+                    </td>
                     <td>{row.receiptNumber}</td>
                     <td>{row.studentName}</td>
                     <td>{row.periodMonth}</td>
@@ -221,6 +440,16 @@ export function ReceiptsPage() {
           </div>
         ) : null}
       </section>
+
+      {combined ? (
+        <div className="receipt-print-host" aria-hidden="true">
+          <ReceiptDocument
+            innerRef={combinedRef}
+            data={combined.data}
+            lines={combined.lines}
+          />
+        </div>
+      ) : null}
     </>
   )
 }

@@ -12,6 +12,7 @@ import {
   listPayments,
   PAYMENT_METHODS,
   PAYMENT_STATUSES,
+  updatePaymentPaidDate,
 } from '../services/payments'
 import type { AppEnv } from '../types'
 import { uuidSchema } from '../lib/schemas'
@@ -40,6 +41,10 @@ const createSchema = z.object({
 
 const monthQuerySchema = z.object({
   periodMonth: monthSchema,
+})
+
+const paidDateSchema = z.object({
+  paidAt: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/),
 })
 
 const errorMessages: Record<string, string> = {
@@ -136,6 +141,43 @@ paymentRoutes.post('/payments', async (c) => {
   }
 
   return ok(c, result, 201)
+})
+
+paymentRoutes.patch('/payments/:uuid', async (c) => {
+  const body = await c.req.json().catch(() => null)
+  const parsed = paidDateSchema.safeParse(body)
+
+  if (!parsed.success) {
+    return errorResponse(
+      c,
+      422,
+      'VALIDATION_FAILED',
+      'errors.validation',
+      'Tarikh bayaran tidak sah.',
+    )
+  }
+
+  const session = c.get('session')!
+  const actorId = (await findInternalUserId(c.env, session.user.id)) ?? 0
+  const result = await updatePaymentPaidDate(
+    c.env,
+    c.req.param('uuid'),
+    parsed.data.paidAt,
+    actorId,
+    c.get('requestId'),
+  )
+
+  if ('error' in result) {
+    return errorResponse(
+      c,
+      404,
+      'NOT_FOUND',
+      'payments.notFound',
+      'Bayaran tidak ditemui.',
+    )
+  }
+
+  return ok(c, result)
 })
 
 paymentRoutes.get('/reports/finance', async (c) => {
