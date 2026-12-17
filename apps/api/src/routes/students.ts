@@ -91,6 +91,9 @@ studentRoutes.get('/students/:uuid', async (c) => {
   const session = c.get('session')!
   const actorId = (await findInternalUserId(c.env, session.user.id)) ?? 0
   const detail = await getStudentDetail(c.env, c.req.param('uuid'), actorId)
+  const canViewFinance =
+    session.roles.includes('super_admin') ||
+    session.roles.includes('operations_admin')
 
   if (!detail) {
     return errorResponse(
@@ -102,7 +105,10 @@ studentRoutes.get('/students/:uuid', async (c) => {
     )
   }
 
-  return ok(c, detail)
+  return ok(
+    c,
+    canViewFinance ? detail : { ...detail, invoices: [] },
+  )
 })
 
 studentRoutes.post('/students', async (c) => {

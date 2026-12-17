@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useOutletContext, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
   CalendarDays,
@@ -11,6 +11,7 @@ import {
   Users,
 } from 'lucide-react'
 import { formatSen } from '../lib/teachers'
+import type { SessionData } from '../lib/api'
 import {
   getStudent,
   setStudentStatus,
@@ -53,6 +54,14 @@ const tabs: Array<{ id: Tab; label: string }> = [
 
 export function StudentDetailPage() {
   const { uuid } = useParams<{ uuid: string }>()
+  const session = useOutletContext<SessionData>()
+  const isSupervisor =
+    session.roles.includes('supervisor') &&
+    !session.roles.includes('super_admin') &&
+    !session.roles.includes('operations_admin')
+  const visibleTabs = isSupervisor
+    ? tabs.filter((item) => item.id !== 'invoices')
+    : tabs
   const [student, setStudent] = useState<StudentDetail | null>(null)
   const [tab, setTab] = useState<Tab>('overview')
   const [loading, setLoading] = useState(true)
@@ -222,20 +231,22 @@ export function StudentDetailPage() {
           </div>
           <div className="stat-value">{student.creditBalance}</div>
         </article>
-        <article className="stat-card">
-          <div className="stat-top">
-            <span className="stat-label">Invoices</span>
-            <span className="stat-icon danger">
-              <Receipt className="icon" aria-hidden="true" />
-            </span>
-          </div>
-          <div className="stat-value">{student.invoices.length}</div>
-        </article>
+        {!isSupervisor ? (
+          <article className="stat-card">
+            <div className="stat-top">
+              <span className="stat-label">Invoices</span>
+              <span className="stat-icon danger">
+                <Receipt className="icon" aria-hidden="true" />
+              </span>
+            </div>
+            <div className="stat-value">{student.invoices.length}</div>
+          </article>
+        ) : null}
       </section>
 
       <section className="card detail-tabs-card">
         <div className="detail-tabs" role="tablist">
-          {tabs.map((item) => (
+          {visibleTabs.map((item) => (
             <button
               key={item.id}
               className={`tab-button${tab === item.id ? ' is-active' : ''}`}
@@ -268,12 +279,16 @@ export function StudentDetailPage() {
                 <span>Current package</span>
                 <strong>
                   {student.currentPackage ? (
-                    <Link
-                      className="text-link"
-                      to={`/invoices?studentUuid=${student.uuid}`}
-                    >
-                      {student.currentPackage.name}
-                    </Link>
+                    isSupervisor ? (
+                      student.currentPackage.name
+                    ) : (
+                      <Link
+                        className="text-link"
+                        to={`/invoices?studentUuid=${student.uuid}`}
+                      >
+                        {student.currentPackage.name}
+                      </Link>
+                    )
                   ) : (
                     '—'
                   )}
@@ -283,12 +298,16 @@ export function StudentDetailPage() {
                 <span>Default package</span>
                 <strong>
                   {student.defaultPackage ? (
-                    <Link
-                      className="text-link"
-                      to={`/invoices?studentUuid=${student.uuid}`}
-                    >
-                      {student.defaultPackage.name}
-                    </Link>
+                    isSupervisor ? (
+                      student.defaultPackage.name
+                    ) : (
+                      <Link
+                        className="text-link"
+                        to={`/invoices?studentUuid=${student.uuid}`}
+                      >
+                        {student.defaultPackage.name}
+                      </Link>
+                    )
                   ) : (
                     '—'
                   )}
@@ -425,7 +444,7 @@ export function StudentDetailPage() {
             </div>
           ) : null}
 
-          {tab === 'invoices' ? (
+          {!isSupervisor && tab === 'invoices' ? (
             <div className="table-wrap">
               <table className="data-table">
                 <thead>

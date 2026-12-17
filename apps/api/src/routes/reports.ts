@@ -80,7 +80,19 @@ reportRoutes.get('/reports/dashboard', async (c) => {
       'Bulan KPI tidak sah.',
     )
   }
-  return ok(c, await getDashboardKpis(c.env, parsed.data.periodMonth))
+  const kpis = await getDashboardKpis(c.env, parsed.data.periodMonth)
+  const roles = c.get('session')?.roles ?? []
+  const isAdmin =
+    roles.includes('super_admin') || roles.includes('operations_admin')
+  if (!isAdmin) {
+    return ok(c, {
+      ...kpis,
+      invoices: { issued: 0, amountSen: 0 },
+      payments: { collectedSen: 0, outstandingSen: 0 },
+      payouts: { recorded: 0, pendingApprovals: 0 },
+    })
+  }
+  return ok(c, kpis)
 })
 
 reportRoutes.get('/reports/operations', reportAdminOnly, async (c) => {

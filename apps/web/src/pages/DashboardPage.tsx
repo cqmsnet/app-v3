@@ -40,6 +40,10 @@ type HealthState =
 export function DashboardPage() {
   const session = useOutletContext<SessionData>()
   const firstName = session.user.name.split(/\s+/)[0] ?? session.user.name
+  const isSupervisor =
+    session.roles.includes('supervisor') &&
+    !session.roles.includes('super_admin') &&
+    !session.roles.includes('operations_admin')
   const [health, setHealth] = useState<HealthState>({ status: 'loading' })
   const [report, setReport] = useState<DashboardKpis | null>(null)
   const [reportError, setReportError] = useState(false)
@@ -92,14 +96,18 @@ export function DashboardPage() {
           label: 'Active classes without schedule',
           value: report.people.dataHealth.activeClassesWithoutSchedule,
         },
-        {
-          label: 'Pending payout approvals',
-          value: report.payouts.pendingApprovals,
-        },
-        {
-          label: 'Failed notifications',
-          value: report.notifications.failed,
-        },
+        ...(isSupervisor
+          ? []
+          : [
+              {
+                label: 'Pending payout approvals',
+                value: report.payouts.pendingApprovals,
+              },
+              {
+                label: 'Failed notifications',
+                value: report.notifications.failed,
+              },
+            ]),
       ]
     : []
 
@@ -111,10 +119,12 @@ export function DashboardPage() {
           <p>Pantau pelajar, guru, kelas dan jadual dalam satu pandangan.</p>
         </div>
         <div className="hero-actions">
-          <Link className="btn btn-secondary" to="/reports">
-            <BarChart3 className="icon" aria-hidden="true" />
-            View reports
-          </Link>
+          {!isSupervisor ? (
+            <Link className="btn btn-secondary" to="/reports">
+              <BarChart3 className="icon" aria-hidden="true" />
+              View reports
+            </Link>
+          ) : null}
           <Link className="btn btn-primary" to="/students">
             <Users className="icon" aria-hidden="true" />
             Register student
@@ -153,35 +163,41 @@ export function DashboardPage() {
           </div>
         </article>
 
-        <article className="stat-card">
-          <div className="stat-top">
-            <span className="stat-label">Collected</span>
-            <span className="stat-icon gold">
-              <CreditCard className="icon" aria-hidden="true" />
-            </span>
-          </div>
-          <div className="stat-value">
-            {report ? formatSen(report.payments.collectedSen) : '—'}
-          </div>
-          <div className="stat-meta">
-            <span>{report ? `${report.invoices.issued} invoices` : 'Data langsung'}</span>
-          </div>
-        </article>
+        {!isSupervisor ? (
+          <>
+            <article className="stat-card">
+              <div className="stat-top">
+                <span className="stat-label">Collected</span>
+                <span className="stat-icon gold">
+                  <CreditCard className="icon" aria-hidden="true" />
+                </span>
+              </div>
+              <div className="stat-value">
+                {report ? formatSen(report.payments.collectedSen) : '—'}
+              </div>
+              <div className="stat-meta">
+                <span>
+                  {report ? `${report.invoices.issued} invoices` : 'Data langsung'}
+                </span>
+              </div>
+            </article>
 
-        <article className="stat-card">
-          <div className="stat-top">
-            <span className="stat-label">Outstanding</span>
-            <span className="stat-icon danger">
-              <Receipt className="icon" aria-hidden="true" />
-            </span>
-          </div>
-          <div className="stat-value">
-            {report ? formatSen(report.payments.outstandingSen) : '—'}
-          </div>
-          <div className="stat-meta">
-            <span>Data langsung</span>
-          </div>
-        </article>
+            <article className="stat-card">
+              <div className="stat-top">
+                <span className="stat-label">Outstanding</span>
+                <span className="stat-icon danger">
+                  <Receipt className="icon" aria-hidden="true" />
+                </span>
+              </div>
+              <div className="stat-value">
+                {report ? formatSen(report.payments.outstandingSen) : '—'}
+              </div>
+              <div className="stat-meta">
+                <span>Data langsung</span>
+              </div>
+            </article>
+          </>
+        ) : null}
       </section>
 
       <section className="grid-12">
@@ -229,7 +245,7 @@ export function DashboardPage() {
             <p className="muted">Memuatkan data operasi…</p>
           )}
 
-          {report ? (
+          {report && !isSupervisor ? (
             <div className="hero-actions" style={{ marginTop: '16px' }}>
               <Link className="btn btn-secondary btn-sm" to="/reports">
                 Open reports
