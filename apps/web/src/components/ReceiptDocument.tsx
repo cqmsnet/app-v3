@@ -95,9 +95,13 @@ export function ReceiptDocument({ data, lines, innerRef }: ReceiptDocumentProps)
     },
   ]
   const totalSen = paymentLines.reduce((sum, line) => sum + line.amountSen, 0)
+  const multiLine = paymentLines.length > 1
 
   return (
-    <div className="receipt-doc" ref={innerRef}>
+    <div
+      className={`receipt-doc${multiLine ? ' receipt-doc-multi' : ''}`}
+      ref={innerRef}
+    >
       <header className="receipt-doc-head">
         <div className="receipt-doc-brand">
           <div className="receipt-doc-logo">

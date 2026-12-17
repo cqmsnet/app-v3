@@ -29,6 +29,7 @@ export function ReceiptsPage() {
   const [error, setError] = useState<string | null>(null)
   const [selected, setSelected] = useState<Record<string, ReceiptRow>>({})
   const [printing, setPrinting] = useState(false)
+  const [downloadingCombined, setDownloadingCombined] = useState(false)
   const [printError, setPrintError] = useState<string | null>(null)
   const [combined, setCombined] = useState<{
     data: ReceiptDocumentData
@@ -76,36 +77,21 @@ export function ReceiptsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [periodMonth, periodYear, q, page])
 
-  useEffect(() => {
-    if (!combined) return
-    let cancelled = false
-    const timer = window.setTimeout(() => {
-      const run = async () => {
-        if (!combinedRef.current) return
-        try {
-          await downloadElementAsPdf(
-            combinedRef.current,
-            combined.filename,
-            { singlePage: true },
-          )
-        } catch {
-          if (!cancelled) {
-            setPrintError('PDF resit gabungan tidak dapat dijana.')
-          }
-        } finally {
-          if (!cancelled) {
-            setPrinting(false)
-            setCombined(null)
-          }
-        }
-      }
-      void run()
-    }, 60)
-    return () => {
-      cancelled = true
-      window.clearTimeout(timer)
+  const downloadCombinedReceipt = async () => {
+    if (!combined || !combinedRef.current) return
+    setDownloadingCombined(true)
+    setPrintError(null)
+    try {
+      await downloadElementAsPdf(combinedRef.current, combined.filename, {
+        singlePage: true,
+      })
+    } catch (downloadError) {
+      console.error('Combined receipt PDF failed', downloadError)
+      setPrintError('PDF resit gabungan tidak dapat dijana.')
+    } finally {
+      setDownloadingCombined(false)
     }
-  }, [combined])
+  }
 
   const toggleSelection = (row: ReceiptRow) => {
     setPrintError(null)
@@ -209,6 +195,7 @@ export function ReceiptsPage() {
           outstandingSen: 0,
         },
       })
+      setPrinting(false)
     } catch (requestError) {
       setPrintError(
         requestError instanceof Error
@@ -442,12 +429,71 @@ export function ReceiptsPage() {
       </section>
 
       {combined ? (
-        <div className="receipt-print-host" aria-hidden="true">
-          <ReceiptDocument
-            innerRef={combinedRef}
-            data={combined.data}
-            lines={combined.lines}
-          />
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onMouseDown={() => setCombined(null)}
+        >
+          <div
+            className="modal payment-receipt-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="combined-receipt-title"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <div className="modal-header">
+              <div>
+                <h3 className="modal-title" id="combined-receipt-title">
+                  Combined receipt
+                </h3>
+                <p className="card-subtitle">
+                  {combined.lines.length} resit digabungkan dalam satu halaman A4.
+                </p>
+              </div>
+              <button
+                className="modal-close"
+                type="button"
+                aria-label="Close"
+                onClick={() => setCombined(null)}
+              >
+                <X className="icon" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="modal-body">
+              {printError ? <p className="form-error">{printError}</p> : null}
+              <div className="payment-receipt">
+                <ReceiptDocument
+                  innerRef={combinedRef}
+                  data={combined.data}
+                  lines={combined.lines}
+                />
+              </div>
+            </div>
+            <div className="modal-actions">
+              <button
+                className="btn btn-secondary"
+                type="button"
+                onClick={() => setCombined(null)}
+              >
+                Close
+              </button>
+              <button
+                className="btn btn-primary"
+                type="button"
+                disabled={downloadingCombined}
+                onClick={() => void downloadCombinedReceipt()}
+              >
+                {downloadingCombined ? (
+                  <Loader2 className="icon spin" aria-hidden="true" />
+                ) : (
+                  <Printer className="icon" aria-hidden="true" />
+                )}
+                {downloadingCombined
+                  ? 'Generating PDF…'
+                  : 'Download PDF'}
+              </button>
+            </div>
+          </div>
         </div>
       ) : null}
     </>

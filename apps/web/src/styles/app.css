@@ -727,6 +727,11 @@ button {
   line-height: 1.45;
 }
 
+.receipt-doc.receipt-doc-multi {
+  aspect-ratio: auto;
+  min-height: 1018px;
+}
+
 .receipt-doc-head {
   display: flex;
   align-items: flex-start;
@@ -1078,6 +1083,10 @@ button {
     aspect-ratio: auto;
     padding: 22px 18px;
     font-size: 0.72rem;
+  }
+
+  .receipt-doc.receipt-doc-multi:not(.pdf-export) {
+    min-height: 0;
   }
 
   .receipt-doc:not(.pdf-export) .receipt-doc-head {
