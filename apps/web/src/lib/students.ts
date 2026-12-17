@@ -84,6 +84,8 @@ export interface StudentInvoiceRow {
   id: number
   uuid: string
   periodMonth: string
+  packageCode: string
+  packageName: string | null
   amountSen: number
   status: string
 }

@@ -332,6 +332,56 @@ export async function changeInvoicePackage(
     })
     .where(eq(invoices.id, invoice.id))
 
+  const pendingBayarcash = await db
+    .select({ id: payments.id, data: payments.data })
+    .from(payments)
+    .where(
+      and(
+        eq(payments.invoiceId, invoice.id),
+        eq(payments.method, 'bayarcash'),
+        eq(payments.status, 'pending'),
+      ),
+    )
+    .all()
+
+  if (pendingBayarcash.length > 0) {
+    await db
+      .update(payments)
+      .set({ status: 'failed', updatedAt: now })
+      .where(
+        and(
+          eq(payments.invoiceId, invoice.id),
+          eq(payments.method, 'bayarcash'),
+          eq(payments.status, 'pending'),
+        ),
+      )
+
+    if (env.BAYARCASH_TOKEN) {
+      const baseUrl = (
+        env.BAYARCASH_BASE_URL || 'https://api.console.bayar.cash/v3'
+      ).replace(/\/$/, '')
+      for (const pending of pendingBayarcash) {
+        let intentId: string | null = null
+        try {
+          const parsed = JSON.parse(pending.data || '{}') as {
+            bayarcash?: { intentId?: string | null }
+          }
+          intentId = parsed.bayarcash?.intentId ?? null
+        } catch {
+          intentId = null
+        }
+        if (!intentId) continue
+        await fetch(
+          `${baseUrl}/payment-intents/${encodeURIComponent(intentId)}`,
+          {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${env.BAYARCASH_TOKEN}` },
+          },
+        ).catch(() => null)
+      }
+    }
+  }
+
   const packageLine = await db
     .select({ id: invoiceLines.id })
     .from(invoiceLines)

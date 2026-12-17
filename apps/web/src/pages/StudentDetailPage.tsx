@@ -431,22 +431,55 @@ export function StudentDetailPage() {
                 <thead>
                   <tr>
                     <th>Month</th>
+                    <th>Package</th>
                     <th>Amount</th>
                     <th>Status</th>
+                    <th></th>
                   </tr>
                 </thead>
                 <tbody>
-                  {student.invoices.map((invoice) => (
-                    <tr key={invoice.uuid}>
-                      <td className="num">{invoice.periodMonth}</td>
-                      <td className="num">{formatSen(invoice.amountSen)}</td>
-                      <td>
-                        <span className="badge badge-neutral">
-                          {invoice.status}
-                        </span>
+                  {student.invoices.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="table-empty">
+                        Tiada invois lagi.
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    student.invoices.map((invoice) => (
+                      <tr key={invoice.uuid}>
+                        <td className="num">
+                          <Link
+                            className="text-link"
+                            to={`/invoice/${invoice.uuid}`}
+                          >
+                            {invoice.periodMonth}
+                          </Link>
+                        </td>
+                        <td>
+                          <Link
+                            className="text-link"
+                            to={`/invoice/${invoice.uuid}`}
+                          >
+                            {invoice.packageName ?? invoice.packageCode}
+                          </Link>
+                        </td>
+                        <td className="num">{formatSen(invoice.amountSen)}</td>
+                        <td>
+                          <span className="badge badge-neutral">
+                            {invoice.status}
+                          </span>
+                        </td>
+                        <td>
+                          <Link
+                            className="row-action"
+                            to={`/invoice/${invoice.uuid}`}
+                          >
+                            View / Edit →
+                          </Link>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>

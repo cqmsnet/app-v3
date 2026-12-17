@@ -19,7 +19,11 @@ import {
 } from '@cqms/db'
 import type { Env } from '../types'
 import { modelUuid } from '@cqms/shared'
-import { ensureCurrentMonthInvoiceForStudent } from './invoices'
+import {
+  changeInvoicePackage,
+  currentPeriodMonthKualaLumpur,
+  ensureCurrentMonthInvoiceForStudent,
+} from './invoices'
 
 export const STUDENT_STATUSES = [
   'active',
@@ -157,6 +161,7 @@ export async function findStudentByUuid(env: Env, uuid: string) {
       userLocale: users.locale,
       teacherCode: teachers.code,
       teacherUuid: teachers.uuid,
+      updatedAt: students.updatedAt,
     })
     .from(students)
     .innerJoin(users, eq(students.userId, users.id))
@@ -165,7 +170,11 @@ export async function findStudentByUuid(env: Env, uuid: string) {
     .get()
 }
 
-export async function getStudentDetail(env: Env, uuid: string) {
+export async function getStudentDetail(
+  env: Env,
+  uuid: string,
+  actorId = 0,
+) {
   const db = createDb(env.DB)
   const student = await findStudentByUuid(env, uuid)
 
@@ -243,10 +252,15 @@ export async function getStudentDetail(env: Env, uuid: string) {
         id: invoices.id,
         uuid: invoices.uuid,
         periodMonth: invoices.periodMonth,
+        packageId: invoices.packageId,
+        packageCode: invoices.packageCode,
+        packageName: packages.name,
         amountSen: invoices.amountSen,
         status: invoices.status,
+        updatedAt: invoices.updatedAt,
       })
       .from(invoices)
+      .leftJoin(packages, eq(packages.id, invoices.packageId))
       .where(eq(invoices.studentId, student.studentId))
       .orderBy(desc(invoices.periodMonth))
       .limit(8)
@@ -276,6 +290,92 @@ export async function getStudentDetail(env: Env, uuid: string) {
       .limit(20)
       .all(),
   ])
+
+  const currentMonth = currentPeriodMonthKualaLumpur()
+  const refreshInvoices = async () => {
+    const refreshed = await db
+      .select({
+        id: invoices.id,
+        uuid: invoices.uuid,
+        periodMonth: invoices.periodMonth,
+        packageId: invoices.packageId,
+        packageCode: invoices.packageCode,
+        packageName: packages.name,
+        amountSen: invoices.amountSen,
+        status: invoices.status,
+        updatedAt: invoices.updatedAt,
+      })
+      .from(invoices)
+      .leftJoin(packages, eq(packages.id, invoices.packageId))
+      .where(eq(invoices.studentId, student.studentId))
+      .orderBy(desc(invoices.periodMonth))
+      .limit(8)
+      .all()
+    studentInvoices.length = 0
+    studentInvoices.push(...refreshed)
+  }
+
+  const currentMonthInvoice = studentInvoices.find(
+    (invoice) => invoice.periodMonth === currentMonth,
+  )
+  if (
+    currentMonthInvoice &&
+    currentPackage &&
+    student.currentPackageId === currentPackage.id &&
+    currentMonthInvoice.packageId !== student.currentPackageId &&
+    !['paid', 'void'].includes(currentMonthInvoice.status) &&
+    new Date(student.updatedAt).getTime() >
+      new Date(currentMonthInvoice.updatedAt).getTime()
+  ) {
+    try {
+      const synced = await changeInvoicePackage(
+        env,
+        currentMonthInvoice.uuid,
+        currentPackage.code,
+      )
+      if (!('error' in synced)) {
+        await refreshInvoices()
+      }
+    } catch (error) {
+      console.error(
+        JSON.stringify({
+          level: 'error',
+          message: 'Invoice sync failed on student detail',
+          studentUuid: uuid,
+          error: error instanceof Error ? error.message : String(error),
+        }),
+      )
+    }
+  }
+
+  const hasCurrentMonthInvoice = studentInvoices.some(
+    (invoice) => invoice.periodMonth === currentMonth,
+  )
+  if (
+    !hasCurrentMonthInvoice &&
+    student.status === 'active' &&
+    (student.currentPackageId || student.defaultPackageId)
+  ) {
+    try {
+      const ensured = await ensureCurrentMonthInvoiceForStudent(
+        env,
+        uuid,
+        actorId,
+      )
+      if (!ensured.skipped) {
+        await refreshInvoices()
+      }
+    } catch (error) {
+      console.error(
+        JSON.stringify({
+          level: 'error',
+          message: 'Self-heal invoice generation failed on student detail',
+          studentUuid: uuid,
+          error: error instanceof Error ? error.message : String(error),
+        }),
+      )
+    }
+  }
 
   return {
     ...student,
@@ -672,19 +772,55 @@ export async function updateStudent(
     }
   }
 
-  if (input.currentPackageCode !== undefined || input.defaultPackageCode !== undefined) {
+  if (input.currentPackageCode !== undefined && currentPackageId !== null) {
     try {
-      await ensureCurrentMonthInvoiceForStudent(env, uuid, actorId)
+      const pkg = await db
+        .select({ code: packages.code })
+        .from(packages)
+        .where(eq(packages.id, currentPackageId))
+        .get()
+      const periodMonth = currentPeriodMonthKualaLumpur()
+      const existingInvoice = await db
+        .select({ uuid: invoices.uuid, packageId: invoices.packageId })
+        .from(invoices)
+        .where(
+          and(
+            eq(invoices.studentId, student.studentId),
+            eq(invoices.periodMonth, periodMonth),
+          ),
+        )
+        .get()
+
+      if (
+        pkg &&
+        existingInvoice &&
+        existingInvoice.packageId !== currentPackageId
+      ) {
+        await changeInvoicePackage(env, existingInvoice.uuid, pkg.code)
+      }
     } catch (error) {
       console.error(
         JSON.stringify({
           level: 'error',
-          message: 'Auto invoice generation failed on student update',
+          message: 'Invoice package sync failed on student update',
           studentUuid: uuid,
           error: error instanceof Error ? error.message : String(error),
         }),
       )
     }
+  }
+
+  try {
+    await ensureCurrentMonthInvoiceForStudent(env, uuid, actorId)
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        level: 'error',
+        message: 'Auto invoice generation failed on student update',
+        studentUuid: uuid,
+        error: error instanceof Error ? error.message : String(error),
+      }),
+    )
   }
 
   return { studentUuid: uuid }

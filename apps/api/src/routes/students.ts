@@ -88,7 +88,9 @@ studentRoutes.get('/students', async (c) => {
 })
 
 studentRoutes.get('/students/:uuid', async (c) => {
-  const detail = await getStudentDetail(c.env, c.req.param('uuid'))
+  const session = c.get('session')!
+  const actorId = (await findInternalUserId(c.env, session.user.id)) ?? 0
+  const detail = await getStudentDetail(c.env, c.req.param('uuid'), actorId)
 
   if (!detail) {
     return errorResponse(
