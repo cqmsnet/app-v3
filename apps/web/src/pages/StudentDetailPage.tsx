@@ -393,13 +393,14 @@ export function StudentDetailPage() {
                     <th>Module</th>
                     <th>Grade</th>
                     <th>Credit</th>
+                    <th></th>
                   </tr>
                 </thead>
                 <tbody>
                   {student.lessons.map((row) => (
                     <tr key={row.uuid}>
                       <td className="num">{row.date}</td>
-                      <td>{row.moduleName || '—'}</td>
+                      <td>{row.moduleName || '-'}</td>
                       <td>
                         <span
                           className={`badge ${
@@ -410,6 +411,11 @@ export function StudentDetailPage() {
                         </span>
                       </td>
                       <td className="num">{row.credit}</td>
+                      <td>
+                        <Link className="row-action" to={`/lesson/${row.uuid}`}>
+                          View →
+                        </Link>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
