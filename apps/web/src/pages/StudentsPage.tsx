@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useOutletContext } from 'react-router-dom'
 import { Check, ChevronDown, Plus, Search, Users } from 'lucide-react'
+import { useTeacherMode } from '../lib/viewMode'
+import type { SessionData } from '../lib/api'
 import {
   listStudents,
   setStudentStatus,
@@ -36,6 +38,8 @@ const modeLabels: Record<StudentMode, string> = {
 }
 
 export function StudentsPage() {
+  const session = useOutletContext<SessionData>()
+  const isTeacherMode = useTeacherMode(session)
   const [items, setItems] = useState<StudentListItem[]>([])
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
@@ -146,10 +150,12 @@ export function StudentsPage() {
           <p>Urus profil pelajar, status, guru dan pakej pembelajaran.</p>
         </div>
         <div className="hero-actions">
-          <Link className="btn btn-primary" to="/student/new">
-            <Plus className="icon" aria-hidden="true" />
-            Add student
-          </Link>
+          {!isTeacherMode ? (
+            <Link className="btn btn-primary" to="/student/new">
+              <Plus className="icon" aria-hidden="true" />
+              Add student
+            </Link>
+          ) : null}
         </div>
       </section>
 
@@ -276,48 +282,56 @@ export function StudentsPage() {
                         </div>
                       </td>
                       <td>
-                        <button
-                          className={`badge status-badge-button ${statusClasses[student.status]}`}
-                          type="button"
-                          aria-haspopup="menu"
-                          aria-label={`Change status for ${student.name}: ${statusLabels[student.status]}`}
-                          aria-expanded={statusMenu?.uuid === student.uuid}
-                          disabled={statusSavingUuid === student.uuid}
-                          onClick={(event) => {
-                            if (statusMenu?.uuid === student.uuid) {
-                              setStatusMenu(null)
-                              return
-                            }
-                            const rect =
-                              event.currentTarget.getBoundingClientRect()
-                            const menuWidth = 190
-                            const menuHeight = 130
-                            const left = Math.max(
-                              12,
-                              Math.min(
-                                rect.left,
-                                window.innerWidth - menuWidth - 12,
-                              ),
-                            )
-                            const top =
-                              rect.bottom + 6 + menuHeight >
-                              window.innerHeight
-                                ? Math.max(12, rect.top - menuHeight - 6)
-                                : rect.bottom + 6
-                            setStatusMenu({
-                              uuid: student.uuid,
-                              status: student.status,
-                              top,
-                              left,
-                            })
-                          }}
-                        >
-                          {statusLabels[student.status]}
-                          <ChevronDown
-                            className="icon"
-                            aria-hidden="true"
-                          />
-                        </button>
+                        {isTeacherMode ? (
+                          <span
+                            className={`badge ${statusClasses[student.status]}`}
+                          >
+                            {statusLabels[student.status]}
+                          </span>
+                        ) : (
+                          <button
+                            className={`badge status-badge-button ${statusClasses[student.status]}`}
+                            type="button"
+                            aria-haspopup="menu"
+                            aria-label={`Change status for ${student.name}: ${statusLabels[student.status]}`}
+                            aria-expanded={statusMenu?.uuid === student.uuid}
+                            disabled={statusSavingUuid === student.uuid}
+                            onClick={(event) => {
+                              if (statusMenu?.uuid === student.uuid) {
+                                setStatusMenu(null)
+                                return
+                              }
+                              const rect =
+                                event.currentTarget.getBoundingClientRect()
+                              const menuWidth = 190
+                              const menuHeight = 130
+                              const left = Math.max(
+                                12,
+                                Math.min(
+                                  rect.left,
+                                  window.innerWidth - menuWidth - 12,
+                                ),
+                              )
+                              const top =
+                                rect.bottom + 6 + menuHeight >
+                                window.innerHeight
+                                  ? Math.max(12, rect.top - menuHeight - 6)
+                                  : rect.bottom + 6
+                              setStatusMenu({
+                                uuid: student.uuid,
+                                status: student.status,
+                                top,
+                                left,
+                              })
+                            }}
+                          >
+                            {statusLabels[student.status]}
+                            <ChevronDown
+                              className="icon"
+                              aria-hidden="true"
+                            />
+                          </button>
+                        )}
                       </td>
                       <td>
                         <span className="badge badge-neutral">

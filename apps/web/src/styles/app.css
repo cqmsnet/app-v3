@@ -302,6 +302,8 @@ button {
   bottom: 0;
   z-index: 1;
   flex: none;
+  display: grid;
+  gap: 8px;
   margin-top: auto;
   padding-top: 14px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
@@ -311,6 +313,22 @@ button {
     #082f25 18px,
     #082f25 100%
   );
+}
+
+.sidebar-mode-switch {
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 10px;
+  border: 1px solid rgba(231, 199, 102, 0.35);
+  border-radius: 8px;
+  background: rgba(231, 199, 102, 0.1);
+  color: #e7c766;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.sidebar-mode-switch:hover {
+  background: rgba(231, 199, 102, 0.18);
 }
 
 .sidebar-user {

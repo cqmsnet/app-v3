@@ -96,7 +96,10 @@ export const lessonRoutes = new Hono<AppEnv>()
 lessonRoutes.use('*', requireRoles('operations_admin', 'supervisor'))
 
 lessonRoutes.get('/lessons/class-options', async (c) => {
-  return ok(c, await getLessonClassOptions(c.env))
+  const session = c.get('session')!
+  const teacherUuid =
+    c.get('viewMode') === 'teacher' ? (session.teacherUuid ?? undefined) : undefined
+  return ok(c, await getLessonClassOptions(c.env, teacherUuid))
 })
 
 lessonRoutes.get('/lessons/prefill', async (c) => {
@@ -145,7 +148,12 @@ lessonRoutes.get('/lessons/today', async (c) => {
     )
   }
 
-  return ok(c, await getTodayClasses(c.env, parsed.data))
+  const session = c.get('session')!
+  const filters = { ...parsed.data }
+  if (c.get('viewMode') === 'teacher' && session.teacherUuid) {
+    filters.teacherUuid = session.teacherUuid
+  }
+  return ok(c, await getTodayClasses(c.env, filters))
 })
 
 lessonRoutes.get('/lessons', async (c) => {
@@ -161,10 +169,16 @@ lessonRoutes.get('/lessons', async (c) => {
     )
   }
 
-  return ok(c, await listLessons(c.env, parsed.data))
+  const session = c.get('session')!
+  const filters = { ...parsed.data }
+  if (c.get('viewMode') === 'teacher' && session.teacherUuid) {
+    filters.teacherUuid = session.teacherUuid
+  }
+  return ok(c, await listLessons(c.env, filters))
 })
 
 lessonRoutes.get('/lessons/:uuid', async (c) => {
+  const session = c.get('session')!
   const detail = await getLessonDetail(c.env, c.req.param('uuid'))
 
   if (!detail) {
@@ -174,6 +188,19 @@ lessonRoutes.get('/lessons/:uuid', async (c) => {
       'NOT_FOUND',
       'lessons.notFound',
       'Pelajaran tidak ditemui.',
+    )
+  }
+
+  if (
+    c.get('viewMode') === 'teacher' &&
+    detail.teacherUuid !== session.teacherUuid
+  ) {
+    return errorResponse(
+      c,
+      403,
+      'FORBIDDEN',
+      'errors.forbidden',
+      'Pelajaran ini bukan di bawah anda.',
     )
   }
 

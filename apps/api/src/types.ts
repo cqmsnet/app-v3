@@ -21,10 +21,13 @@ export interface Env {
 
 import type { SessionData } from './services/auth'
 
+export type ViewMode = 'supervisor' | 'teacher'
+
 export type AppEnv = {
   Bindings: Env
   Variables: {
     requestId: string
     session?: SessionData
+    viewMode?: ViewMode
   }
 }

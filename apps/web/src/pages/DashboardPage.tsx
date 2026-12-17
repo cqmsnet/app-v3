@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useOutletContext } from 'react-router-dom'
+import { Link, useNavigate, useOutletContext } from 'react-router-dom'
 import {
   AlertTriangle,
   BarChart3,
@@ -10,6 +10,7 @@ import {
   Users,
 } from 'lucide-react'
 import { getHealth, type HealthResponse, type SessionData } from '../lib/api'
+import { setViewMode, useTeacherMode } from '../lib/viewMode'
 import {
   getDashboardKpis,
   type DashboardKpis,
@@ -39,7 +40,13 @@ type HealthState =
 
 export function DashboardPage() {
   const session = useOutletContext<SessionData>()
+  const navigate = useNavigate()
   const firstName = session.user.name.split(/\s+/)[0] ?? session.user.name
+  const isTeacherMode = useTeacherMode(session)
+  const canSwitchMode =
+    session.roles.includes('supervisor') &&
+    session.roles.includes('teacher') &&
+    Boolean(session.teacherUuid)
   const isSupervisor =
     session.roles.includes('supervisor') &&
     !session.roles.includes('super_admin') &&
@@ -49,6 +56,7 @@ export function DashboardPage() {
   const [reportError, setReportError] = useState(false)
 
   useEffect(() => {
+    if (isTeacherMode) return
     let active = true
 
     getHealth()
@@ -70,13 +78,95 @@ export function DashboardPage() {
     return () => {
       active = false
     }
-  }, [])
+  }, [isTeacherMode])
 
   const today = new Intl.DateTimeFormat('ms-MY', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
   }).format(new Date())
+
+  if (isTeacherMode) {
+    return (
+      <>
+        <section className="hero-row">
+          <div>
+            <h2>Selamat datang, {firstName}.</h2>
+            <p>Mod Guru — lihat pelajar dan kelas anda sahaja.</p>
+          </div>
+          <div className="hero-actions">
+            <button
+              className="btn btn-secondary"
+              type="button"
+              onClick={() => {
+                setViewMode('supervisor')
+                navigate('/dashboard')
+              }}
+            >
+              Tukar ke Penyelia
+            </button>
+          </div>
+        </section>
+
+        <section className="grid-12">
+          <article className="card card-pad span-6">
+            <div className="card-header">
+              <div>
+                <h3 className="card-title">Pelajar saya</h3>
+                <p className="card-subtitle">
+                  Senarai pelajar di bawah bimbingan anda.
+                </p>
+              </div>
+              <Users className="icon" aria-hidden="true" />
+            </div>
+            <Link className="btn btn-primary" to="/students">
+              Lihat pelajar saya
+            </Link>
+          </article>
+          <article className="card card-pad span-6">
+            <div className="card-header">
+              <div>
+                <h3 className="card-title">Kelas hari ini</h3>
+                <p className="card-subtitle">
+                  Kelas anda yang dijadualkan hari ini.
+                </p>
+              </div>
+              <BookOpen className="icon" aria-hidden="true" />
+            </div>
+            <Link className="btn btn-secondary" to="/lessons">
+              Buka kelas hari ini
+            </Link>
+          </article>
+          <article className="card card-pad span-6">
+            <div className="card-header">
+              <div>
+                <h3 className="card-title">Lesson score</h3>
+                <p className="card-subtitle">
+                  Masukkan skor pelajaran untuk pelajar anda.
+                </p>
+              </div>
+              <CheckCircle2 className="icon" aria-hidden="true" />
+            </div>
+            <Link className="btn btn-secondary" to="/lesson/score">
+              Buka lesson score
+            </Link>
+          </article>
+          <article className="card card-pad span-6">
+            <div className="card-header">
+              <div>
+                <h3 className="card-title">My payouts</h3>
+                <p className="card-subtitle">Sejarah payout anda sendiri.</p>
+              </div>
+              <BarChart3 className="icon" aria-hidden="true" />
+            </div>
+            <Link className="btn btn-secondary" to="/my-payouts">
+              Lihat payout
+            </Link>
+          </article>
+        </section>
+      </>
+    )
+  }
 
   const healthRows = report
     ? [
@@ -119,6 +209,19 @@ export function DashboardPage() {
           <p>Pantau pelajar, guru, kelas dan jadual dalam satu pandangan.</p>
         </div>
         <div className="hero-actions">
+          {canSwitchMode ? (
+            <button
+              className="btn btn-secondary"
+              type="button"
+              onClick={() => {
+                setViewMode('teacher')
+                navigate('/students')
+              }}
+            >
+              <Users className="icon" aria-hidden="true" />
+              Masuk sebagai Guru
+            </button>
+          ) : null}
           {!isSupervisor ? (
             <Link className="btn btn-secondary" to="/reports">
               <BarChart3 className="icon" aria-hidden="true" />

@@ -33,6 +33,7 @@ import {
   logout as logoutRequest,
   type SessionData,
 } from '../lib/api'
+import { getViewMode, setViewMode, type ViewMode } from '../lib/viewMode'
 
 const navSections = [
   {
@@ -114,6 +115,17 @@ export function AppShell() {
   const [session, setSession] = useState<SessionData | null | undefined>(
     undefined,
   )
+  const [viewMode, setViewModeState] = useState<ViewMode>(getViewMode)
+
+  useEffect(() => {
+    const sync = () => setViewModeState(getViewMode())
+    window.addEventListener('cqms-view-mode', sync)
+    window.addEventListener('storage', sync)
+    return () => {
+      window.removeEventListener('cqms-view-mode', sync)
+      window.removeEventListener('storage', sync)
+    }
+  }, [])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -168,6 +180,11 @@ export function AppShell() {
     session.roles.includes('super_admin') ||
     session.roles.includes('operations_admin')
   const isSupervisor = session.roles.includes('supervisor')
+  const canSwitchMode =
+    isSupervisor &&
+    session.roles.includes('teacher') &&
+    Boolean(session.teacherUuid)
+  const teacherMode = canSwitchMode && viewMode === 'teacher'
   const supervisorPaths = new Set([
     '/dashboard',
     '/students',
@@ -181,16 +198,31 @@ export function AppShell() {
     '/credits/reconciliation',
     '/my-payouts',
   ])
+  const teacherPaths = new Set([
+    '/dashboard',
+    '/students',
+    '/classes',
+    '/lessons',
+    '/lessons/history',
+    '/lesson/score',
+    '/my-payouts',
+  ])
   const visibleNavSections = navSections
     .map((section) => ({
       ...section,
       items: section.items.filter((item) => {
         if (isAdmin) return true
+        if (teacherMode) return teacherPaths.has(item.to)
         if (isSupervisor) return supervisorPaths.has(item.to)
         return item.to === '/dashboard' || item.to === '/my-payouts'
       }),
     }))
     .filter((section) => section.items.length > 0)
+
+  const effectiveSession: SessionData = {
+    ...session,
+    viewMode: teacherMode ? 'teacher' : 'supervisor',
+  }
 
   return (
     <div className={`app-body${menuOpen ? ' sidebar-open' : ''}`}>
@@ -231,11 +263,28 @@ export function AppShell() {
           </nav>
 
           <div className="sidebar-footer">
+            {canSwitchMode ? (
+              <button
+                className="sidebar-mode-switch"
+                type="button"
+                onClick={() => {
+                  const nextMode: ViewMode = teacherMode
+                    ? 'supervisor'
+                    : 'teacher'
+                  setViewMode(nextMode)
+                  setViewModeState(nextMode)
+                  navigate(nextMode === 'teacher' ? '/students' : '/dashboard')
+                  setMenuOpen(false)
+                }}
+              >
+                {teacherMode ? 'Tukar ke Penyelia' : 'Masuk sebagai Guru'}
+              </button>
+            ) : null}
             <div className="sidebar-user">
               <span className="avatar gold">{initials || 'CQ'}</span>
               <div className="sidebar-user-copy">
                 <strong>{session.user.name}</strong>
-                <span>{session.roleLabel}</span>
+                <span>{teacherMode ? 'Guru' : session.roleLabel}</span>
               </div>
               <button
                 className="sidebar-logout"
@@ -268,7 +317,7 @@ export function AppShell() {
           </button>
 
           <main className="content">
-            <Outlet context={session} />
+            <Outlet context={effectiveSession} />
           </main>
         </div>
       </div>

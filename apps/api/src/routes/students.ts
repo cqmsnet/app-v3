@@ -84,7 +84,13 @@ studentRoutes.get('/students', async (c) => {
     )
   }
 
-  return ok(c, await listStudents(c.env, parsed.data))
+  const session = c.get('session')!
+  const filters = { ...parsed.data }
+  if (c.get('viewMode') === 'teacher' && session.teacherUuid) {
+    filters.teacherUuid = session.teacherUuid
+  }
+
+  return ok(c, await listStudents(c.env, filters))
 })
 
 studentRoutes.get('/students/:uuid', async (c) => {
@@ -105,6 +111,19 @@ studentRoutes.get('/students/:uuid', async (c) => {
     )
   }
 
+  if (
+    c.get('viewMode') === 'teacher' &&
+    detail.teacherUuid !== session.teacherUuid
+  ) {
+    return errorResponse(
+      c,
+      403,
+      'FORBIDDEN',
+      'errors.forbidden',
+      'Pelajar ini bukan di bawah bimbingan anda.',
+    )
+  }
+
   return ok(
     c,
     canViewFinance ? detail : { ...detail, invoices: [] },
@@ -112,6 +131,9 @@ studentRoutes.get('/students/:uuid', async (c) => {
 })
 
 studentRoutes.post('/students', async (c) => {
+  if (c.get('viewMode') === 'teacher') {
+    return errorResponse(c, 403, 'FORBIDDEN', 'errors.forbidden', 'Mod Guru hanya membenarkan paparan sahaja.')
+  }
   const body = await c.req.json().catch(() => null)
   const parsed = studentInputSchema.safeParse(body)
 
@@ -155,6 +177,9 @@ studentRoutes.post('/students', async (c) => {
 })
 
 studentRoutes.patch('/students/:uuid', async (c) => {
+  if (c.get('viewMode') === 'teacher') {
+    return errorResponse(c, 403, 'FORBIDDEN', 'errors.forbidden', 'Mod Guru hanya membenarkan paparan sahaja.')
+  }
   const body = await c.req.json().catch(() => null)
   const parsed = studentInputSchema.partial().safeParse(body)
 
@@ -191,6 +216,9 @@ studentRoutes.patch('/students/:uuid', async (c) => {
 })
 
 studentRoutes.patch('/students/:uuid/status', async (c) => {
+  if (c.get('viewMode') === 'teacher') {
+    return errorResponse(c, 403, 'FORBIDDEN', 'errors.forbidden', 'Mod Guru hanya membenarkan paparan sahaja.')
+  }
   const body = await c.req.json().catch(() => null)
   const parsed = statusSchema.safeParse(body)
 

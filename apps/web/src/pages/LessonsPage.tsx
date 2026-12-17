@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useOutletContext } from 'react-router-dom'
 import {
   BookOpen,
   CalendarDays,
@@ -10,6 +10,8 @@ import {
   RefreshCw,
   Search,
 } from 'lucide-react'
+import type { SessionData } from '../lib/api'
+import { useTeacherMode } from '../lib/viewMode'
 import { getClassOptions, type ClassOptions } from '../lib/classes'
 import {
   getTodayClasses,
@@ -49,6 +51,8 @@ function statusFor(row: TodayClassItem) {
 }
 
 export function LessonsPage() {
+  const session = useOutletContext<SessionData>()
+  const isTeacherMode = useTeacherMode(session)
   const [data, setData] = useState<TodayClassesResponse | null>(null)
   const [options, setOptions] = useState<ClassOptions | null>(null)
   const [q, setQ] = useState('')
@@ -57,10 +61,11 @@ export function LessonsPage() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    if (isTeacherMode) return
     getClassOptions()
       .then(setOptions)
       .catch(() => setOptions(null))
-  }, [])
+  }, [isTeacherMode])
 
   const load = async () => {
     setLoading(true)
@@ -111,10 +116,12 @@ export function LessonsPage() {
             <History className="icon" aria-hidden="true" />
             Lesson history
           </Link>
-          <Link className="btn btn-secondary" to="/corrections">
-            <ClipboardCheck className="icon" aria-hidden="true" />
-            Corrections
-          </Link>
+          {!isTeacherMode ? (
+            <Link className="btn btn-secondary" to="/corrections">
+              <ClipboardCheck className="icon" aria-hidden="true" />
+              Corrections
+            </Link>
+          ) : null}
           <button
             className="btn btn-secondary"
             type="button"
@@ -163,22 +170,24 @@ export function LessonsPage() {
             />
           </div>
 
-          <div className="filter-field">
-            <label htmlFor="today-teacher">Teacher</label>
-            <select
-              className="select"
-              id="today-teacher"
-              value={teacherUuid}
-              onChange={(event) => setTeacherUuid(event.target.value)}
-            >
-              <option value="">All teachers</option>
-              {options?.teachers.map((teacher) => (
-                <option key={teacher.uuid} value={teacher.uuid}>
-                  {teacher.code} · {teacher.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          {!isTeacherMode ? (
+            <div className="filter-field">
+              <label htmlFor="today-teacher">Teacher</label>
+              <select
+                className="select"
+                id="today-teacher"
+                value={teacherUuid}
+                onChange={(event) => setTeacherUuid(event.target.value)}
+              >
+                <option value="">All teachers</option>
+                {options?.teachers.map((teacher) => (
+                  <option key={teacher.uuid} value={teacher.uuid}>
+                    {teacher.code} · {teacher.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
 
           <button
             className="btn btn-secondary btn-sm"

@@ -69,10 +69,17 @@ classRoutes.get('/classes', async (c) => {
     )
   }
 
-  return ok(c, await listClasses(c.env, parsed.data))
+  const session = c.get('session')!
+  const filters = { ...parsed.data }
+  if (c.get('viewMode') === 'teacher' && session.teacherUuid) {
+    filters.teacherUuid = session.teacherUuid
+  }
+
+  return ok(c, await listClasses(c.env, filters))
 })
 
 classRoutes.get('/classes/:uuid', async (c) => {
+  const session = c.get('session')!
   const detail = await getClassDetail(c.env, c.req.param('uuid'))
 
   if (!detail) {
@@ -85,10 +92,26 @@ classRoutes.get('/classes/:uuid', async (c) => {
     )
   }
 
+  if (
+    c.get('viewMode') === 'teacher' &&
+    detail.teacherUuid !== session.teacherUuid
+  ) {
+    return errorResponse(
+      c,
+      403,
+      'FORBIDDEN',
+      'errors.forbidden',
+      'Kelas ini bukan di bawah anda.',
+    )
+  }
+
   return ok(c, detail)
 })
 
 classRoutes.post('/classes', async (c) => {
+  if (c.get('viewMode') === 'teacher') {
+    return errorResponse(c, 403, 'FORBIDDEN', 'errors.forbidden', 'Mod Guru hanya membenarkan paparan sahaja.')
+  }
   const body = await c.req.json().catch(() => null)
   const parsed = createSchema.safeParse(body)
 
@@ -127,6 +150,9 @@ classRoutes.post('/classes', async (c) => {
 })
 
 classRoutes.post('/classes/:uuid/transfer', async (c) => {
+  if (c.get('viewMode') === 'teacher') {
+    return errorResponse(c, 403, 'FORBIDDEN', 'errors.forbidden', 'Mod Guru hanya membenarkan paparan sahaja.')
+  }
   const body = await c.req.json().catch(() => null)
   const parsed = transferSchema.safeParse(body)
 
@@ -171,6 +197,9 @@ classRoutes.post('/classes/:uuid/transfer', async (c) => {
 })
 
 classRoutes.post('/classes/:uuid/end', async (c) => {
+  if (c.get('viewMode') === 'teacher') {
+    return errorResponse(c, 403, 'FORBIDDEN', 'errors.forbidden', 'Mod Guru hanya membenarkan paparan sahaja.')
+  }
   const body = await c.req.json().catch(() => null)
   const parsed = endSchema.safeParse(body)
 

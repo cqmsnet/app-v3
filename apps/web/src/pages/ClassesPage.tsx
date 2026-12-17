@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useOutletContext } from 'react-router-dom'
 import { Plus, Search } from 'lucide-react'
+import { useTeacherMode } from '../lib/viewMode'
+import type { SessionData } from '../lib/api'
 import {
   getClassOptions,
   listClasses,
@@ -24,6 +26,8 @@ const statusClasses: Record<ClassStatus, string> = {
 }
 
 export function ClassesPage() {
+  const session = useOutletContext<SessionData>()
+  const isTeacherMode = useTeacherMode(session)
   const [items, setItems] = useState<ClassListItem[]>([])
   const [options, setOptions] = useState<ClassOptions | null>(null)
   const [page, setPage] = useState(1)
@@ -79,10 +83,12 @@ export function ClassesPage() {
           <p>Urus kelas aktif, pindah guru dan tamatkan kelas.</p>
         </div>
         <div className="hero-actions">
-          <Link className="btn btn-primary" to="/class/new">
-            <Plus className="icon" aria-hidden="true" />
-            Add class
-          </Link>
+          {!isTeacherMode ? (
+            <Link className="btn btn-primary" to="/class/new">
+              <Plus className="icon" aria-hidden="true" />
+              Add class
+            </Link>
+          ) : null}
         </div>
       </section>
 
@@ -125,25 +131,27 @@ export function ClassesPage() {
             </select>
           </div>
 
-          <div className="filter-field">
-            <label htmlFor="class-teacher">Teacher</label>
-            <select
-              className="select"
-              id="class-teacher"
-              value={teacherUuid}
-              onChange={(event) => {
-                setTeacherUuid(event.target.value)
-                setPage(1)
-              }}
-            >
-              <option value="">All teachers</option>
-              {options?.teachers.map((teacher) => (
-                <option key={teacher.uuid} value={teacher.uuid}>
-                  {teacher.code} · {teacher.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          {!isTeacherMode ? (
+            <div className="filter-field">
+              <label htmlFor="class-teacher">Teacher</label>
+              <select
+                className="select"
+                id="class-teacher"
+                value={teacherUuid}
+                onChange={(event) => {
+                  setTeacherUuid(event.target.value)
+                  setPage(1)
+                }}
+              >
+                <option value="">All teachers</option>
+                {options?.teachers.map((teacher) => (
+                  <option key={teacher.uuid} value={teacher.uuid}>
+                    {teacher.code} · {teacher.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
 
           <button
             className="btn btn-secondary btn-sm"

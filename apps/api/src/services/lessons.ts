@@ -375,8 +375,16 @@ export async function getTodayClasses(
   }
 }
 
-export async function getLessonClassOptions(env: Env) {
+export async function getLessonClassOptions(
+  env: Env,
+  teacherUuid?: string,
+) {
   const db = createDb(env.DB)
+  const conditions = [
+    eq(classes.status, 'active'),
+    eq(students.status, 'active'),
+  ]
+  if (teacherUuid) conditions.push(eq(teachers.uuid, teacherUuid))
 
   const rows = await db
     .select({
@@ -396,7 +404,7 @@ export async function getLessonClassOptions(env: Env) {
     .innerJoin(teachers, eq(classes.teacherId, teachers.id))
     .innerJoin(teacherUser, eq(teachers.userId, teacherUser.id))
     .leftJoin(modules, eq(classes.moduleId, modules.id))
-    .where(and(eq(classes.status, 'active'), eq(students.status, 'active')))
+    .where(and(...conditions))
     .orderBy(asc(studentUser.name))
     .all()
 

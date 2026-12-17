@@ -27,6 +27,7 @@ app.use(
       'Idempotency-Key',
       'X-CSRF-Token',
       'X-Request-Id',
+      'X-CQMS-View-Mode',
     ],
     exposeHeaders: ['X-Request-Id'],
   }),
@@ -52,7 +53,19 @@ app.use('/api/v1/*', async (c, next) => {
     path.startsWith('/api/v1/webhooks/')
 
   if (isPublic) return next()
-  return requireAuth(c, next)
+  return requireAuth(c, async () => {
+    const session = c.get('session')
+    const requested = c.req.header('X-CQMS-View-Mode')
+    const canUseTeacherMode =
+      Boolean(session?.teacherUuid) &&
+      (session?.roles.includes('supervisor') ||
+        session?.roles.includes('teacher'))
+    c.set(
+      'viewMode',
+      requested === 'teacher' && canUseTeacherMode ? 'teacher' : 'supervisor',
+    )
+    await next()
+  })
 })
 
 app.route('/api/v1', apiRoutes)

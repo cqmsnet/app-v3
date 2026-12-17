@@ -17,11 +17,14 @@ export interface SessionUser {
   locale: string
 }
 
+import { getViewMode } from './viewMode'
+
 export interface SessionData {
   user: SessionUser
   roles: string[]
   roleLabel: string
   teacherUuid?: string | null
+  viewMode?: 'supervisor' | 'teacher'
   expiresAt?: string
 }
 
@@ -64,6 +67,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
       credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
+        'X-CQMS-View-Mode': getViewMode(),
         ...init?.headers,
       },
     })

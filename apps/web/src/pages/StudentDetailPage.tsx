@@ -11,6 +11,7 @@ import {
   Users,
 } from 'lucide-react'
 import { formatSen } from '../lib/teachers'
+import { useTeacherMode } from '../lib/viewMode'
 import type { SessionData } from '../lib/api'
 import {
   getStudent,
@@ -55,13 +56,17 @@ const tabs: Array<{ id: Tab; label: string }> = [
 export function StudentDetailPage() {
   const { uuid } = useParams<{ uuid: string }>()
   const session = useOutletContext<SessionData>()
+  const isTeacherMode = useTeacherMode(session)
   const isSupervisor =
     session.roles.includes('supervisor') &&
     !session.roles.includes('super_admin') &&
     !session.roles.includes('operations_admin')
-  const visibleTabs = isSupervisor
-    ? tabs.filter((item) => item.id !== 'invoices')
-    : tabs
+  const hideFinance = isSupervisor || isTeacherMode
+  const visibleTabs = tabs.filter((item) => {
+    if (hideFinance && item.id === 'invoices') return false
+    if (isTeacherMode && item.id === 'status') return false
+    return true
+  })
   const [student, setStudent] = useState<StudentDetail | null>(null)
   const [tab, setTab] = useState<Tab>('overview')
   const [loading, setLoading] = useState(true)
@@ -187,13 +192,15 @@ export function StudentDetailPage() {
         </div>
 
         <div className="hero-actions">
-          <Link
-            className="btn btn-secondary"
-            to={`/student/${student.uuid}/edit`}
-          >
-            <Pencil className="icon" aria-hidden="true" />
-            Edit
-          </Link>
+          {!isTeacherMode ? (
+            <Link
+              className="btn btn-secondary"
+              to={`/student/${student.uuid}/edit`}
+            >
+              <Pencil className="icon" aria-hidden="true" />
+              Edit
+            </Link>
+          ) : null}
           <Link className="btn btn-secondary" to="/students">
             <ArrowLeft className="icon" aria-hidden="true" />
             Back
@@ -231,7 +238,7 @@ export function StudentDetailPage() {
           </div>
           <div className="stat-value">{student.creditBalance}</div>
         </article>
-        {!isSupervisor ? (
+        {!hideFinance ? (
           <article className="stat-card">
             <div className="stat-top">
               <span className="stat-label">Invoices</span>
@@ -279,7 +286,7 @@ export function StudentDetailPage() {
                 <span>Current package</span>
                 <strong>
                   {student.currentPackage ? (
-                    isSupervisor ? (
+                    hideFinance ? (
                       student.currentPackage.name
                     ) : (
                       <Link
@@ -298,7 +305,7 @@ export function StudentDetailPage() {
                 <span>Default package</span>
                 <strong>
                   {student.defaultPackage ? (
-                    isSupervisor ? (
+                    hideFinance ? (
                       student.defaultPackage.name
                     ) : (
                       <Link
@@ -444,7 +451,7 @@ export function StudentDetailPage() {
             </div>
           ) : null}
 
-          {!isSupervisor && tab === 'invoices' ? (
+          {!hideFinance && tab === 'invoices' ? (
             <div className="table-wrap">
               <table className="data-table">
                 <thead>

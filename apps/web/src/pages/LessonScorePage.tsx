@@ -11,6 +11,7 @@ import {
   Search,
 } from 'lucide-react'
 import type { SessionData } from '../lib/api'
+import { useTeacherMode } from '../lib/viewMode'
 import {
   createLesson,
   getLessonClassOptions,
@@ -59,6 +60,7 @@ export function LessonScorePage() {
   const [classOptions, setClassOptions] = useState<LessonClassOption[]>([])
   const [selectedClass, setSelectedClass] = useState('')
   const session = useOutletContext<SessionData>()
+  const isTeacherMode = useTeacherMode(session)
   const [teacherFilter, setTeacherFilter] = useState(
     session.teacherUuid ?? '',
   )
@@ -342,25 +344,27 @@ export function LessonScorePage() {
             </p>
           ) : (
             <form className="form-grid" onSubmit={openForm}>
-              <div className="field">
-                <label htmlFor="score-teacher-filter">Teacher</label>
-                <select
-                  className="select"
-                  id="score-teacher-filter"
-                  value={teacherFilter}
-                  onChange={(event) => {
-                    setTeacherFilter(event.target.value)
-                    setSelectedClass('')
-                  }}
-                >
-                  <option value="">All teachers</option>
-                  {teacherOptions.map((teacher) => (
-                    <option key={teacher.uuid} value={teacher.uuid}>
-                      {teacher.name} · {teacher.code}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {!isTeacherMode ? (
+                <div className="field">
+                  <label htmlFor="score-teacher-filter">Teacher</label>
+                  <select
+                    className="select"
+                    id="score-teacher-filter"
+                    value={teacherFilter}
+                    onChange={(event) => {
+                      setTeacherFilter(event.target.value)
+                      setSelectedClass('')
+                    }}
+                  >
+                    <option value="">All teachers</option>
+                    {teacherOptions.map((teacher) => (
+                      <option key={teacher.uuid} value={teacher.uuid}>
+                        {teacher.name} · {teacher.code}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : null}
               <div className="field">
                 <label htmlFor="score-class-search">Search</label>
                 <div className="select-search">

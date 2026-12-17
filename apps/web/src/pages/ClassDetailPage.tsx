@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRightLeft, CalendarDays, StopCircle } from 'lucide-react'
+import type { SessionData } from '../lib/api'
+import { useTeacherMode } from '../lib/viewMode'
 import {
   endClass,
   getClass,
@@ -30,6 +32,8 @@ const today = new Date().toISOString().slice(0, 10)
 export function ClassDetailPage() {
   const { uuid } = useParams<{ uuid: string }>()
   const navigate = useNavigate()
+  const session = useOutletContext<SessionData>()
+  const isTeacherMode = useTeacherMode(session)
   const [detail, setDetail] = useState<ClassDetail | null>(null)
   const [options, setOptions] = useState<ClassOptions | null>(null)
   const [loading, setLoading] = useState(true)
@@ -48,7 +52,7 @@ export function ClassDetailPage() {
     try {
       const [classDetail, classOptions] = await Promise.all([
         getClass(uuid),
-        getClassOptions(),
+        isTeacherMode ? Promise.resolve(null) : getClassOptions(),
       ])
       setDetail(classDetail)
       setOptions(classOptions)
@@ -169,6 +173,19 @@ export function ClassDetailPage() {
           </div>
         </article>
 
+        {isTeacherMode ? (
+          <article className="card card-pad span-5">
+            <div className="card-header">
+              <div>
+                <h3 className="card-title">Class actions</h3>
+                <p className="card-subtitle">
+                  Mod Guru adalah paparan sahaja. Tukar ke Penyelia untuk
+                  mengurus kelas.
+                </p>
+              </div>
+            </div>
+          </article>
+        ) : (
         <article className="card card-pad span-5">
           <div className="card-header">
             <div>
@@ -305,6 +322,7 @@ export function ClassDetailPage() {
             </p>
           )}
         </article>
+        )}
       </section>
 
       <section className="grid-12 dashboard-lower">
