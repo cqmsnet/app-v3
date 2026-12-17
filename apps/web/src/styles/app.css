@@ -3982,6 +3982,31 @@ button {
   pointer-events: none;
 }
 
+.select-search {
+  position: relative;
+  margin-bottom: 8px;
+}
+
+.select-search .icon {
+  position: absolute;
+  top: 50%;
+  left: 11px;
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.select-search .input {
+  padding-left: 32px;
+}
+
+.select-search .input:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 .data-table .select-col {
   width: 36px;
   padding-right: 0;

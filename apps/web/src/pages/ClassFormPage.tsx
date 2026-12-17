@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Save } from 'lucide-react'
+import { ArrowLeft, Save, Search } from 'lucide-react'
 import {
   createClass,
   getClassOptions,
@@ -15,6 +15,8 @@ export function ClassFormPage() {
   const [options, setOptions] = useState<ClassOptions | null>(null)
   const [studentUuid, setStudentUuid] = useState('')
   const [teacherUuid, setTeacherUuid] = useState('')
+  const [teacherSearch, setTeacherSearch] = useState('')
+  const [studentSearch, setStudentSearch] = useState('')
   const [moduleId, setModuleId] = useState('')
   const [startedAt, setStartedAt] = useState(today)
   const [remarks, setRemarks] = useState('')
@@ -81,6 +83,27 @@ export function ClassFormPage() {
     )
   }
 
+  const teacherQuery = teacherSearch.trim().toLowerCase()
+  const studentQuery = studentSearch.trim().toLowerCase()
+  const filteredTeachers = (options?.teachers ?? []).filter(
+    (teacher) =>
+      !teacherQuery ||
+      teacher.name.toLowerCase().includes(teacherQuery) ||
+      teacher.code.toLowerCase().includes(teacherQuery),
+  )
+  const teacherStudents = teacherUuid
+    ? (options?.students ?? []).filter(
+        (student) => student.teacherUuid === teacherUuid,
+      )
+    : []
+  const filteredStudents = teacherStudents.filter(
+    (student) =>
+      !studentQuery ||
+      student.name.toLowerCase().includes(studentQuery) ||
+      student.phone.toLowerCase().includes(studentQuery) ||
+      student.mode.toLowerCase().includes(studentQuery),
+  )
+
   return (
     <>
       <section className="hero-row">
@@ -110,38 +133,89 @@ export function ClassFormPage() {
           </div>
           <div className="form-grid">
             <div className="field">
-              <label htmlFor="class-student">Student</label>
-              <select
-                className="select"
-                id="class-student"
-                value={studentUuid}
-                onChange={(event) => setStudentUuid(event.target.value)}
-                required
-              >
-                <option value="">Choose student</option>
-                {options?.students.map((student) => (
-                  <option key={student.uuid} value={student.uuid}>
-                    {student.name} · {student.mode.toUpperCase()}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="field">
               <label htmlFor="class-teacher">Teacher</label>
+              <div className="select-search">
+                <Search className="icon" aria-hidden="true" />
+                <input
+                  className="input"
+                  id="class-teacher-search"
+                  type="search"
+                  placeholder="Search teacher name or code…"
+                  value={teacherSearch}
+                  onChange={(event) => setTeacherSearch(event.target.value)}
+                />
+              </div>
               <select
                 className="select"
                 id="class-teacher"
                 value={teacherUuid}
-                onChange={(event) => setTeacherUuid(event.target.value)}
+                onChange={(event) => {
+                  const nextTeacher = event.target.value
+                  setTeacherUuid(nextTeacher)
+                  const currentStudent = options?.students.find(
+                    (student) => student.uuid === studentUuid,
+                  )
+                  if (!currentStudent || currentStudent.teacherUuid !== nextTeacher) {
+                    setStudentUuid('')
+                  }
+                  setStudentSearch('')
+                }}
                 required
               >
                 <option value="">Choose teacher</option>
-                {options?.teachers.map((teacher) => (
+                {filteredTeachers.map((teacher) => (
                   <option key={teacher.uuid} value={teacher.uuid}>
-                    {teacher.code} · {teacher.name}
+                    {teacher.name} · {teacher.code}
                   </option>
                 ))}
               </select>
+              {filteredTeachers.length === 0 ? (
+                <p className="helper">Tiada guru sepadan dengan carian.</p>
+              ) : null}
+            </div>
+            <div className="field">
+              <label htmlFor="class-student">Student</label>
+              <div className="select-search">
+                <Search className="icon" aria-hidden="true" />
+                <input
+                  className="input"
+                  id="class-student-search"
+                  type="search"
+                  placeholder={
+                    teacherUuid
+                      ? 'Search student name or phone…'
+                      : 'Choose teacher first'
+                  }
+                  value={studentSearch}
+                  disabled={!teacherUuid}
+                  onChange={(event) => setStudentSearch(event.target.value)}
+                />
+              </div>
+              <select
+                className="select"
+                id="class-student"
+                value={studentUuid}
+                disabled={!teacherUuid}
+                onChange={(event) => setStudentUuid(event.target.value)}
+                required
+              >
+                <option value="">
+                  {teacherUuid ? 'Choose student' : 'Choose teacher first'}
+                </option>
+                {filteredStudents.map((student) => (
+                  <option key={student.uuid} value={student.uuid}>
+                    {student.name} · {student.mode.toUpperCase()} ·{' '}
+                    {student.phone}
+                  </option>
+                ))}
+              </select>
+              {teacherUuid && teacherStudents.length === 0 ? (
+                <p className="helper">
+                  Tiada pelajar aktif dengan guru ini.
+                </p>
+              ) : teacherUuid && filteredStudents.length === 0 ? (
+                <p className="helper">Tiada pelajar sepadan dengan carian.</p>
+              ) : null}
             </div>
             <div className="field">
               <label htmlFor="class-module">Module</label>

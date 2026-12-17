@@ -83,8 +83,10 @@ export interface ClassOptions {
   students: Array<{
     uuid: string
     name: string
+    phone: string
     status: string
     mode: string
+    teacherUuid: string | null
   }>
   teachers: Array<{
     uuid: string

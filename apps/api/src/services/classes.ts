@@ -252,13 +252,16 @@ export async function getClassOptions(env: Env) {
       .select({
         uuid: students.uuid,
         name: users.name,
+        phone: users.phone,
         status: students.status,
         mode: students.mode,
+        teacherUuid: teachers.uuid,
       })
       .from(students)
       .innerJoin(users, eq(students.userId, users.id))
+      .leftJoin(teachers, eq(students.currentTeacherId, teachers.id))
       .where(eq(students.status, 'active'))
-      .orderBy(asc(users.name))
+      .orderBy(sql`lower(${users.name})`, asc(users.name))
       .all(),
     db
       .select({
@@ -270,7 +273,7 @@ export async function getClassOptions(env: Env) {
       .from(teachers)
       .innerJoin(users, eq(teachers.userId, users.id))
       .where(eq(teachers.status, 'active'))
-      .orderBy(asc(users.name))
+      .orderBy(sql`lower(${users.name})`, asc(users.name))
       .all(),
     db.select().from(modules).orderBy(asc(modules.name)).all(),
   ])
