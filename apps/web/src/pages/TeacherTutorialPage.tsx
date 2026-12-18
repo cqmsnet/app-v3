@@ -14,18 +14,27 @@ import {
 } from 'lucide-react'
 
 const chapters = [
-  { time: 0, label: 'Pengenalan & akses guru' },
-  { time: 40, label: 'Mula masuk: jemputan & login' },
-  { time: 76, label: 'Dashboard & telefon pintar' },
-  { time: 103, label: 'Students — pelajar saya' },
-  { time: 131, label: 'Komen & checklist pelajaran' },
-  { time: 160, label: 'Classes — kelas saya' },
-  { time: 192, label: 'Lessons hari ini' },
-  { time: 206, label: 'Lesson score — isi skor' },
-  { time: 265, label: 'Membetulkan skor' },
-  { time: 283, label: 'Lesson history' },
-  { time: 298, label: 'My payouts' },
-  { time: 314, label: 'Rutin harian & penutup' },
+  { time: 0, label: 'Pengenalan & skop akses guru' },
+  { time: 19, label: 'Akaun guru dan skop akses' },
+  { time: 38, label: 'Jemputan & kata laluan' },
+  { time: 58, label: 'Log masuk ke CQMS' },
+  { time: 77, label: 'Pintasan dalam Dashboard Guru' },
+  { time: 92, label: 'Guna CQMS di telefon' },
+  { time: 106, label: 'Cari pelajar bimbingan anda' },
+  { time: 124, label: 'Kenali tab profil pelajar' },
+  { time: 145, label: 'Buka senarai Lessons pelajar' },
+  { time: 156, label: 'Remarks dan Checklist pelajaran' },
+  { time: 174, label: 'Classes — kelas anda' },
+  { time: 191, label: 'Butiran dan waktu kelas' },
+  { time: 208, label: 'Semak Lessons hari ini' },
+  { time: 226, label: 'Pilih kelas dan tarikh' },
+  { time: 237, label: 'Kehadiran, masa dan kredit' },
+  { time: 255, label: 'Kemajuan, checklist dan gred' },
+  { time: 274, label: 'Tulis komen dan hantar skor' },
+  { time: 290, label: 'Betulkan rekod dengan sebab' },
+  { time: 307, label: 'Cari rekod lama di Lesson history' },
+  { time: 324, label: 'Semak payout sendiri' },
+  { time: 340, label: 'Rutin ringkas guru CQMS' },
 ]
 
 const capabilities = [
@@ -129,7 +138,7 @@ export function TeacherTutorialPage() {
             <div className="tutorial-hero-meta">
               <span>
                 <CheckCircle2 className="icon icon-sm" aria-hidden="true" />
-                Video 5 minit 50 saat · suara Bahasa Melayu
+                Skrip GPT Luna | suara AI Bahasa Melayu | 5 minit 58 saat
               </span>
               <span>
                 <CheckCircle2 className="icon icon-sm" aria-hidden="true" />

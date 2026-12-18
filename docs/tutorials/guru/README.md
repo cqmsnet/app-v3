@@ -10,8 +10,13 @@ Bahan latihan untuk guru Celik Al-Quran yang baharu mendapat akses CQMS.
 ## Fail
 
 - `Panduan-Guru-CQMS.pdf` — panduan bergambar 14 halaman (A4).
-- `Video-Panduan-Guru-CQMS.mp4` — video arahan 5 minit 50 saat, 1280×720, suara Bahasa Melayu.
+- `Video-Panduan-Guru-CQMS.mp4` — video arahan 5 minit 58 saat, 1280×720, skrip GPT Luna dan suara AI Bahasa Melayu.
 - `poster.jpg` — poster video untuk halaman tutorial.
+- `video-script-gpt-luna.md` — skrip narasi video GPT Luna.
+
+Video GPT Luna v2 menggunakan skrip GPT Luna dan suara AI Bahasa Melayu. Nama,
+komen dan amaun daripada paparan contoh telah dianonimkan atau diganti dengan
+data demonstrasi.
 
 ## Kandungan
 

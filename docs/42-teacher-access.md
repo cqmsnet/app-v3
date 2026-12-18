@@ -90,9 +90,10 @@ Public tutorial page: `/tutorials/guru` (accessible without login, linked from
 the login page, invite page and teacher dashboard).
 
 - `apps/web/public/tutorials/guru/Panduan-Guru-CQMS.pdf` — 14-page illustrated guide.
-- `apps/web/public/tutorials/guru/Video-Panduan-Guru-CQMS.mp4` — 5m50s narrated video
-  (Bahasa Melayu).
+- `apps/web/public/tutorials/guru/Video-Panduan-Guru-CQMS.mp4` — narrated
+  Bahasa Melayu video (GPT Luna v2, 5m58s).
 - `apps/web/public/tutorials/guru/poster.jpg` — video poster.
+- `docs/tutorials/guru/video-script-gpt-luna.md` — v2 narration script.
 
 ## Verification
 
