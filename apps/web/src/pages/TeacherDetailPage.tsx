@@ -325,52 +325,56 @@ export function TeacherDetailPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {teacher.students.map((student) => (
-                    <tr key={student.uuid}>
-                      <td>
-                        <div className="cell-person">
-                          <span className="avatar">ST</span>
-                          <span className="cell-person-copy">
-                            <span className="cell-person-name">
-                              {student.name}
+                  {teacher.students.map((student) => {
+                    const creditBalance =
+                      student.status === 'inactive' ||
+                      student.status === 'removed'
+                        ? 0
+                        : Number(student.creditBalance) || 0
+
+                    return (
+                      <tr key={student.uuid}>
+                        <td>
+                          <div className="cell-person">
+                            <span className="avatar">ST</span>
+                            <span className="cell-person-copy">
+                              <span className="cell-person-name">
+                                {student.name}
+                              </span>
+                              <span className="cell-person-meta">
+                                {student.email || '—'}
+                              </span>
                             </span>
-                            <span className="cell-person-meta">
-                              {student.email || '—'}
-                            </span>
+                          </div>
+                        </td>
+                        <td>{student.mode.toUpperCase()}</td>
+                        <td>
+                          <span className="badge badge-neutral">
+                            {student.status}
                           </span>
-                        </div>
-                      </td>
-                      <td>{student.mode.toUpperCase()}</td>
-                      <td>
-                        <span className="badge badge-neutral">
-                          {student.status}
-                        </span>
-                      </td>
-                      <td className="num">
-                        {Math.max(Number(student.creditBalance) || 0, 0)}
-                      </td>
-                      <td className="num">
-                        {Number(student.creditBalance) || 0}
-                      </td>
-                      <td>{student.phone}</td>
-                      <td>
-                        <div className="row-actions">
-                          <Link
-                            className="row-action"
-                            to={`/credits?studentUuid=${student.uuid}`}
-                          >
-                            Key in credit
-                          </Link>
-                          <Link
-                            className="row-action"
-                            to={`/student/${student.uuid}`}
-                          >
-                            View →
-                          </Link>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
+                        </td>
+                        <td className="num">{Math.max(creditBalance, 0)}</td>
+                        <td className="num">{creditBalance}</td>
+                        <td>{student.phone}</td>
+                        <td>
+                          <div className="row-actions">
+                            <Link
+                              className="row-action"
+                              to={`/credits?studentUuid=${student.uuid}`}
+                            >
+                              Key in credit
+                            </Link>
+                            <Link
+                              className="row-action"
+                              to={`/student/${student.uuid}`}
+                            >
+                              View →
+                            </Link>
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  })}
                 </tbody>
               </table>
             </div>
