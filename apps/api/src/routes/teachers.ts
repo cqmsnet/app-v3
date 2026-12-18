@@ -19,6 +19,11 @@ import {
   updateTeacherSlot,
   type TeacherInput,
 } from '../services/teachers'
+import {
+  createTeacherScoreLink,
+  getTeacherScoreLinkStatus,
+  revokeTeacherScoreLink,
+} from '../services/teacherScoreLinks'
 import type { AppEnv } from '../types'
 
 const listQuerySchema = z.object({
@@ -393,4 +398,75 @@ teacherRoutes.post('/teachers/:uuid/invite', async (c) => {
     },
     201,
   )
+})
+
+teacherRoutes.get('/teachers/:uuid/score-link', async (c) => {
+  const status = await getTeacherScoreLinkStatus(c.env, c.req.param('uuid'))
+
+  if (!status) {
+    return errorResponse(
+      c,
+      404,
+      'NOT_FOUND',
+      'teachers.notFound',
+      'Guru tidak ditemui.',
+    )
+  }
+
+  return ok(c, status)
+})
+
+teacherRoutes.post('/teachers/:uuid/score-link', async (c) => {
+  const session = c.get('session')!
+  const actorId = (await findInternalUserId(c.env, session.user.id)) ?? 0
+  const result = await createTeacherScoreLink(
+    c.env,
+    c.req.param('uuid'),
+    actorId,
+  )
+
+  if ('error' in result) {
+    if (result.error === 'TEACHER_INACTIVE') {
+      return errorResponse(
+        c,
+        409,
+        'TEACHER_INACTIVE',
+        'teachers.inactive',
+        'Hanya guru aktif boleh diberi pautan skor.',
+      )
+    }
+
+    return errorResponse(
+      c,
+      404,
+      'NOT_FOUND',
+      'teachers.notFound',
+      'Guru tidak ditemui.',
+    )
+  }
+
+  return ok(
+    c,
+    {
+      expiresAt: result.expiresAt,
+      url: `${c.env.APP_ORIGIN}${result.url}`,
+    },
+    201,
+  )
+})
+
+teacherRoutes.delete('/teachers/:uuid/score-link', async (c) => {
+  const result = await revokeTeacherScoreLink(c.env, c.req.param('uuid'))
+
+  if ('error' in result) {
+    return errorResponse(
+      c,
+      404,
+      'NOT_FOUND',
+      'teachers.notFound',
+      'Guru tidak ditemui.',
+    )
+  }
+
+  return ok(c, result)
 })

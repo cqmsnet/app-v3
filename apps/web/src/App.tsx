@@ -38,6 +38,7 @@ import { PackageFormPage } from './pages/PackageFormPage'
 import { PackagesPage } from './pages/PackagesPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 import { PublicPayPage } from './pages/PublicPayPage'
+import { PublicTeacherScorePage } from './pages/PublicTeacherScorePage'
 import { PublicReceiptPage } from './pages/PublicReceiptPage'
 import { ReportsPage } from './pages/ReportsPage'
 import { StudentDetailPage } from './pages/StudentDetailPage'
@@ -58,6 +59,7 @@ export function App() {
       <Route path="/accept-invite" element={<AcceptInvitePage />} />
       <Route path="/tutorials/guru" element={<TeacherTutorialPage />} />
       <Route path="/pay/:token" element={<PublicPayPage />} />
+      <Route path="/teacher-score/:token" element={<PublicTeacherScorePage />} />
       <Route path="/r/:token" element={<PublicReceiptPage />} />
 
       <Route element={<AppShell />}>

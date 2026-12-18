@@ -771,10 +771,12 @@ export async function getLessonDetail(env: Env, uuid: string) {
       classStatus: classes.status,
       studentUuid: students.uuid,
       studentName: studentUser.name,
+      studentStatus: students.status,
       studentPhone: studentUser.phone,
       teacherUuid: teachers.uuid,
       teacherCode: teachers.code,
       teacherName: teacherUser.name,
+      teacherStatus: teachers.status,
     })
     .from(lessons)
     .innerJoin(classes, eq(lessons.classId, classes.id))

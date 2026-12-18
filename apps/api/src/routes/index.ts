@@ -23,6 +23,7 @@ import { reportRoutes } from './reports'
 import { scheduleRoutes } from './schedules'
 import { studentRoutes } from './students'
 import { teacherRoutes } from './teachers'
+import { teacherScoreRoutes } from './teacherScore'
 import { ticketRoutes } from './tickets'
 import { webhookRoutes } from './webhooks'
 import type { AppEnv } from '../types'
@@ -37,6 +38,7 @@ apiRoutes.route('/', whatsappWebhookRoutes)
 apiRoutes.route('/', publicRoutes)
 apiRoutes.route('/', meRoutes)
 apiRoutes.route('/', teacherRoutes)
+apiRoutes.route('/', teacherScoreRoutes)
 apiRoutes.route('/', studentRoutes)
 apiRoutes.route('/', classRoutes)
 apiRoutes.route('/', scheduleRoutes)

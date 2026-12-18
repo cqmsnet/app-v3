@@ -262,6 +262,37 @@ export function inviteTeacher(uuid: string) {
   )
 }
 
+export interface TeacherScoreLinkStatus {
+  teacher: {
+    uuid: string
+    name: string
+    code: string
+    status: TeacherStatus
+  }
+  active: {
+    createdAt: string
+    expiresAt: string
+    lastUsedAt: string | null
+  } | null
+}
+
+export function getTeacherScoreLink(uuid: string) {
+  return request<TeacherScoreLinkStatus>(`/teachers/${uuid}/score-link`)
+}
+
+export function createTeacherScoreLink(uuid: string) {
+  return request<{ url: string; expiresAt: string }>(
+    `/teachers/${uuid}/score-link`,
+    { method: 'POST' },
+  )
+}
+
+export function revokeTeacherScoreLink(uuid: string) {
+  return request<{ ok: boolean }>(`/teachers/${uuid}/score-link`, {
+    method: 'DELETE',
+  })
+}
+
 export function formatSen(sen: number) {
   return `RM ${(sen / 100).toLocaleString('en-MY', {
     minimumFractionDigits: 2,

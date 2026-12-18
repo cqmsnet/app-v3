@@ -457,6 +457,29 @@ export const teacherProfiles = sqliteTable(
   (t) => [uniqueIndex('teacher_profiles_teacher_idx').on(t.teacherId)],
 )
 
+export const teacherScoreLinks = sqliteTable(
+  'teacher_score_links',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    teacherId: integer('teacher_id')
+      .notNull()
+      .references(() => teachers.id),
+    tokenHash: text('token_hash').notNull(),
+    expiresAt: text('expires_at').notNull(),
+    revokedAt: text('revoked_at'),
+    lastUsedAt: text('last_used_at'),
+    createdBy: integer('created_by').references(() => users.id),
+    createdAt: text('created_at').notNull(),
+
+    data: text('data').notNull().default('{}'),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    uniqueIndex('teacher_score_links_token_idx').on(t.tokenHash),
+    index('teacher_score_links_teacher_idx').on(t.teacherId),
+  ],
+)
+
 export const students = sqliteTable(
   'students',
   {

@@ -1925,6 +1925,11 @@ button {
   color: var(--primary);
 }
 
+.row-action-button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
 .row-actions {
   display: flex;
   flex-wrap: wrap;
@@ -3396,6 +3401,11 @@ button {
   border-bottom: 1px solid var(--border);
 }
 
+.student-summary-head .cell-person-name,
+.student-summary-head .cell-person-meta {
+  display: block;
+}
+
 .summary-list {
   display: grid;
   gap: 11px;
@@ -4387,6 +4397,56 @@ button {
   font-size: 0.62rem;
   line-height: 1.6;
   text-align: center;
+}
+
+.score-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: min(1120px, 100%);
+  margin: 0 auto;
+}
+
+.score-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.score-hero h1 {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  letter-spacing: -0.03em;
+}
+
+.score-hero-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.score-hero-row h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  letter-spacing: -0.03em;
+}
+
+.score-hero-row p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.score-success .icon {
+  width: 30px;
+  height: 30px;
+  color: var(--primary);
 }
 
 @media (max-width: 560px) {

@@ -4,6 +4,7 @@ import {
   desc,
   eq,
   inArray,
+  isNull,
   like,
   or,
   sql,
@@ -17,6 +18,7 @@ import {
   roles,
   students,
   teacherProfiles,
+  teacherScoreLinks,
   teacherSlots,
   teacherTerms,
   teachers,
@@ -534,6 +536,18 @@ export async function updateTeacher(
     })
     .where(eq(teachers.id, teacher.teacherId))
 
+  if (input.status !== undefined && input.status !== 'active') {
+    await db
+      .update(teacherScoreLinks)
+      .set({ revokedAt: now })
+      .where(
+        and(
+          eq(teacherScoreLinks.teacherId, teacher.teacherId),
+          isNull(teacherScoreLinks.revokedAt),
+        ),
+      )
+  }
+
   const userProfileValues = {
     ...(input.occupation !== undefined
       ? { occupation: input.occupation || null }
@@ -643,6 +657,18 @@ export async function setTeacherStatus(env: Env, uuid: string, status: TeacherSt
       updatedAt: new Date().toISOString(),
     })
     .where(eq(teachers.id, teacher.teacherId))
+
+  if (status !== 'active') {
+    await db
+      .update(teacherScoreLinks)
+      .set({ revokedAt: new Date().toISOString() })
+      .where(
+        and(
+          eq(teacherScoreLinks.teacherId, teacher.teacherId),
+          isNull(teacherScoreLinks.revokedAt),
+        ),
+      )
+  }
 
   return { ok: true as const }
 }

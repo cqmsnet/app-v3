@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, ChevronDown, Plus, Search, Users } from 'lucide-react'
+import {
+  Check,
+  ChevronDown,
+  Link2,
+  Plus,
+  Search,
+  Users,
+} from 'lucide-react'
+import { TeacherScoreLinkDialog } from '../components/TeacherScoreLinkDialog'
 import {
   listTeachers,
   setTeacherStatus,
@@ -60,6 +68,8 @@ export function TeachersPage() {
   } | null>(null)
   const [statusSavingUuid, setStatusSavingUuid] = useState<string | null>(null)
   const [statusError, setStatusError] = useState<string | null>(null)
+  const [scoreLinkTeacher, setScoreLinkTeacher] =
+    useState<TeacherListItem | null>(null)
   const statusMenuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -330,12 +340,22 @@ export function TeachersPage() {
                         {teacher.terma ? termLabels[teacher.terma] : '—'}
                       </td>
                       <td>
-                        <Link
-                          className="row-action"
-                          to={`/teacher/${teacher.uuid}`}
-                        >
-                          View <span aria-hidden="true">→</span>
-                        </Link>
+                        <div className="row-actions">
+                          <button
+                            className="row-action row-action-button"
+                            type="button"
+                            onClick={() => setScoreLinkTeacher(teacher)}
+                          >
+                            <Link2 className="icon" aria-hidden="true" />
+                            Score link
+                          </button>
+                          <Link
+                            className="row-action"
+                            to={`/teacher/${teacher.uuid}`}
+                          >
+                            View <span aria-hidden="true">→</span>
+                          </Link>
+                        </div>
                       </td>
                     </tr>
                   )
@@ -404,6 +424,17 @@ export function TeachersPage() {
             </button>
           ))}
         </div>
+      ) : null}
+
+      {scoreLinkTeacher ? (
+        <TeacherScoreLinkDialog
+          teacher={{
+            uuid: scoreLinkTeacher.uuid,
+            name: scoreLinkTeacher.name,
+            code: scoreLinkTeacher.code,
+          }}
+          onClose={() => setScoreLinkTeacher(null)}
+        />
       ) : null}
     </>
   )

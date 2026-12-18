@@ -43,7 +43,7 @@ const listQuerySchema = z.object({
 
 const timeSchema = z.string().regex(/^\d{2}:\d{2}$/).nullable().optional()
 
-const createSchema = z.object({
+export const createSchema = z.object({
   classUuid: uuidSchema,
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   timeStart: timeSchema,
@@ -61,7 +61,7 @@ const createSchema = z.object({
   remarks: z.string().trim().nullable().optional(),
 })
 
-const updateSchema = z.object({
+export const updateSchema = z.object({
   timeStart: timeSchema,
   timeEnd: timeSchema,
   attended: z.boolean().optional(),
