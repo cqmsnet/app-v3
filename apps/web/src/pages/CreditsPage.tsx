@@ -1,22 +1,22 @@
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
 import {
   ArrowLeft,
   Coins,
   Flame,
-  RefreshCw,
   RotateCcw,
   Scale,
   Search,
   Wand2,
 } from 'lucide-react'
+import { CarryForwardCard } from '../components/CarryForwardCard'
+import type { SessionData } from '../lib/api'
 import {
   burnCredit,
   createAdjustment,
   getCreditAccount,
   listCreditLedger,
   reverseCredit,
-  runCarryForward,
   runMonthlyGrant,
   type CreditAccount,
   type CreditLedgerResponse,
@@ -37,6 +37,10 @@ function currentMonth() {
 }
 
 export function CreditsPage() {
+  const session = useOutletContext<SessionData>()
+  const isAdmin =
+    session.roles.includes('super_admin') ||
+    session.roles.includes('operations_admin')
   const [searchParams] = useSearchParams()
   const studentUuid = searchParams.get('studentUuid') ?? ''
   const [query, setQuery] = useState('')
@@ -58,8 +62,6 @@ export function CreditsPage() {
   const [burnMonth, setBurnMonth] = useState(currentMonth())
   const [burnNote, setBurnNote] = useState('')
   const [grantMonth, setGrantMonth] = useState(currentMonth())
-  const [carryFrom, setCarryFrom] = useState(currentMonth())
-  const [carryTo, setCarryTo] = useState('')
 
   useEffect(() => {
     if (studentUuid || query.trim().length < 2) {
@@ -201,28 +203,6 @@ export function CreditsPage() {
     }
   }
 
-  const submitCarry = async () => {
-    setActing(true)
-    setError(null)
-    try {
-      const result = await runCarryForward({
-        fromMonth: carryFrom,
-        toMonth: carryTo,
-      })
-      await refresh(
-        `Carry-forward ${carryFrom} → ${carryTo}: ${result.carried} pelajar.`,
-      )
-    } catch (requestError) {
-      setError(
-        requestError instanceof Error
-          ? requestError.message
-          : 'Carry-forward tidak dapat dijalankan.',
-      )
-    } finally {
-      setActing(false)
-    }
-  }
-
   const reverse = async (entryId: number) => {
     const note = window.prompt('Sebab pembalikan entri ini:')
     if (!note) return
@@ -314,6 +294,17 @@ export function CreditsPage() {
             </div>
           )}
         </section>
+
+        {isAdmin ? (
+          <section className="grid-12" style={{ marginTop: '18px' }}>
+            <CarryForwardCard className="card card-pad span-12" />
+          </section>
+        ) : (
+          <p className="helper" style={{ marginTop: '12px' }}>
+            Mod baca sahaja: tindakan ubah kredit hanya boleh dilakukan oleh
+            pentadbir.
+          </p>
+        )}
       </>
     )
   }
@@ -376,9 +367,17 @@ export function CreditsPage() {
           {actionMessage}
         </p>
       ) : null}
+      {!isAdmin ? (
+        <p className="helper" style={{ marginBottom: '12px' }}>
+          Mod baca sahaja: tindakan ubah kredit hanya boleh dilakukan oleh
+          pentadbir.
+        </p>
+      ) : null}
 
       <section className="grid-12">
-        <article className="card table-card span-8">
+        <article
+          className={`card table-card ${isAdmin ? 'span-8' : 'span-12'}`}
+        >
           
 
           <div className="filter-bar">
@@ -433,7 +432,7 @@ export function CreditsPage() {
                         {row.delta > 0 ? `+${row.delta}` : row.delta}
                       </td>
                       <td>
-                        {row.reason !== 'reversal' ? (
+                        {isAdmin && row.reason !== 'reversal' ? (
                           <button
                             className="row-action"
                             type="button"
@@ -487,8 +486,9 @@ export function CreditsPage() {
           ) : null}
         </article>
 
-        <aside className="span-4">
-          <div className="form-stack">
+        {isAdmin ? (
+          <aside className="span-4">
+            <div className="form-stack">
             <section className="card card-pad form-card">
               <div className="card-header">
                 <div>
@@ -586,85 +586,54 @@ export function CreditsPage() {
                 Burn credit
               </button>
             </section>
-          </div>
-        </aside>
+            </div>
+          </aside>
+        ) : null}
       </section>
 
-      <section className="grid-12">
-        <article className="card card-pad span-6">
-          <div className="card-header">
-            <div>
-              <h3 className="card-title">Monthly grant</h3>
-              <p className="card-subtitle">
-                Jalankan geran untuk semua pelajar aktif.
-              </p>
+      {isAdmin ? (
+        <section className="grid-12">
+          <article className="card card-pad span-6">
+            <div className="card-header">
+              <div>
+                <h3 className="card-title">Monthly grant</h3>
+                <p className="card-subtitle">
+                  Jalankan geran untuk semua pelajar aktif.
+                </p>
+              </div>
+              <Coins className="icon" aria-hidden="true" />
             </div>
-            <Coins className="icon" aria-hidden="true" />
-          </div>
-          <div className="field">
-            <label htmlFor="grant-month">Month</label>
-            <input
-              className="input"
-              id="grant-month"
-              type="month"
-              value={grantMonth}
-              onChange={(event) => setGrantMonth(event.target.value)}
-            />
-          </div>
-          <button
-            className="btn btn-primary"
-            type="button"
-            disabled={acting}
-            onClick={() => void submitGrant()}
-            style={{ marginTop: '12px' }}
-          >
-            Run monthly grant
-          </button>
-        </article>
+            <div className="field">
+              <label htmlFor="grant-month">Month</label>
+              <input
+                className="input"
+                id="grant-month"
+                type="month"
+                value={grantMonth}
+                onChange={(event) => setGrantMonth(event.target.value)}
+              />
+            </div>
+            <button
+              className="btn btn-primary"
+              type="button"
+              disabled={acting}
+              onClick={() => void submitGrant()}
+              style={{ marginTop: '12px' }}
+            >
+              Run monthly grant
+            </button>
+          </article>
 
-        <article className="card card-pad span-6">
-          <div className="card-header">
-            <div>
-              <h3 className="card-title">Carry forward</h3>
-              <p className="card-subtitle">
-                Pindahkan baki ke bulan berikutnya.
-              </p>
-            </div>
-            <RefreshCw className="icon" aria-hidden="true" />
-          </div>
-          <div className="form-grid">
-            <div className="field">
-              <label htmlFor="carry-from">From</label>
-              <input
-                className="input"
-                id="carry-from"
-                type="month"
-                value={carryFrom}
-                onChange={(event) => setCarryFrom(event.target.value)}
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="carry-to">To</label>
-              <input
-                className="input"
-                id="carry-to"
-                type="month"
-                value={carryTo}
-                onChange={(event) => setCarryTo(event.target.value)}
-              />
-            </div>
-          </div>
-          <button
-            className="btn btn-primary"
-            type="button"
-            disabled={acting || !carryTo}
-            onClick={() => void submitCarry()}
-            style={{ marginTop: '12px' }}
-          >
-            Run carry forward
-          </button>
-        </article>
-      </section>
+          <CarryForwardCard
+            presetStudent={{
+              uuid: account.student.uuid,
+              name: account.student.name,
+            }}
+            className="card card-pad span-6"
+            onConfirmed={() => void load()}
+          />
+        </section>
+      ) : null}
     </>
   )
 }

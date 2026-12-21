@@ -70,7 +70,8 @@ const navSections = [
       { label: 'Payout reports', to: '/payouts/reports', icon: BarChart3 },
       { label: 'My payouts', to: '/my-payouts', icon: Wallet },
       { label: 'Packages', to: '/packages', icon: Package },
-      { label: 'Credits', to: '/credits', icon: Coins },
+      { label: 'Credits', to: '/credits', icon: Coins, end: true },
+      { label: 'Monthly credits', to: '/credits/monthly', icon: Coins },
       {
         label: 'Credit reconciliation',
         to: '/credits/reconciliation',
@@ -199,6 +200,7 @@ export function AppShell() {
     '/corrections',
     '/lesson/score',
     '/credits',
+    '/credits/monthly',
     '/credits/reconciliation',
     '/my-payouts',
   ])
@@ -209,6 +211,7 @@ export function AppShell() {
     '/lessons',
     '/lessons/history',
     '/lesson/score',
+    '/credits/monthly',
     '/my-payouts',
   ])
   const visibleNavSections = navSections
@@ -260,6 +263,7 @@ export function AppShell() {
                     <NavLink
                       key={item.to}
                       to={item.to}
+                      end={'end' in item ? item.end : undefined}
                       className={({ isActive }) =>
                         `nav-item${isActive ? ' active' : ''}`
                       }

@@ -11,11 +11,14 @@ import {
   sql,
 } from 'drizzle-orm'
 import {
+  classes,
   creditLedger,
   createDb,
   lessons,
   packages,
   students,
+  studentStatusEvents,
+  teachers,
   users,
 } from '@cqms/db'
 import type { Env } from '../types'
@@ -24,6 +27,7 @@ export const CREDIT_REASONS = [
   'monthly_grant',
   'lesson_attended',
   'carry_forward',
+  'carry_forward_expired',
   'manual_adjustment',
   'burn',
   'migration_opening',
@@ -477,77 +481,651 @@ export async function runMonthlyGrant(
   }
 }
 
+function nextMonth(month: string) {
+  const [yearText, monthText] = month.split('-')
+  const year = Number(yearText)
+  const monthNumber = Number(monthText)
+  if (!Number.isFinite(year) || !Number.isFinite(monthNumber)) return month
+  if (monthNumber === 12) return `${year + 1}-01`
+  return `${year}-${String(monthNumber + 1).padStart(2, '0')}`
+}
+
+function currentMonthKualaLumpur() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kuala_Lumpur',
+    year: 'numeric',
+    month: '2-digit',
+  })
+    .format(new Date())
+    .slice(0, 7)
+}
+
+function carryForwardMessage(carried: number, expired: number, toMonth: string) {
+  return `${carried} kredit telah di-carry forward ke ${toMonth}; ${expired} kredit luput`
+}
+
+async function getExistingCarryForward(
+  env: Env,
+  studentId: number,
+  fromMonth: string,
+) {
+  const db = createDb(env.DB)
+  const rows = await db
+    .select({
+      delta: creditLedger.delta,
+      reason: creditLedger.reason,
+      refId: creditLedger.refId,
+    })
+    .from(creditLedger)
+    .where(
+      and(
+        eq(creditLedger.studentId, studentId),
+        eq(creditLedger.periodMonth, fromMonth),
+        eq(creditLedger.refType, 'carry_forward'),
+      ),
+    )
+    .all()
+
+  const carried = rows
+    .filter((row) => row.reason === 'carry_forward' && row.delta < 0)
+    .reduce((total, row) => total + Math.abs(row.delta), 0)
+  const expired = rows
+    .filter(
+      (row) => row.reason === 'carry_forward_expired' && row.delta < 0,
+    )
+    .reduce((total, row) => total + Math.abs(row.delta), 0)
+
+  return {
+    confirmed: carried > 0 || expired > 0,
+    carried,
+    expired,
+  }
+}
+
+export async function getCarryForwardPreview(
+  env: Env,
+  input: {
+    studentUuid: string
+    fromMonth: string
+  },
+) {
+  const student = await findStudent(env, input.studentUuid)
+  if (!student) return { error: 'STUDENT_NOT_FOUND' as const }
+  if (input.fromMonth > currentMonthKualaLumpur()) {
+    return { error: 'FUTURE_MONTH' as const }
+  }
+
+  const toMonth = nextMonth(input.fromMonth)
+  const existing = await getExistingCarryForward(
+    env,
+    student.id,
+    input.fromMonth,
+  )
+  const balance = await sumCredits(env, student.id, input.fromMonth)
+  const available = existing.confirmed ? 0 : Math.max(0, balance)
+
+  return {
+    student: {
+      uuid: student.uuid,
+      name: student.name,
+      status: student.status,
+      mode: student.mode,
+    },
+    fromMonth: input.fromMonth,
+    toMonth,
+    available,
+    confirmed: existing.confirmed,
+    carried: existing.carried,
+    expired: existing.expired,
+    message: existing.confirmed
+      ? carryForwardMessage(existing.carried, existing.expired, toMonth)
+      : null,
+  }
+}
+
 export async function runCarryForward(
   env: Env,
   input: {
+    studentUuid: string
     fromMonth: string
-    toMonth: string
-    studentUuids?: string[]
+    amount: number
   },
   actorId: number,
 ) {
-  const db = createDb(env.DB)
-  const conditions = [eq(students.status, 'active')]
-  if (input.studentUuids && input.studentUuids.length > 0) {
-    conditions.push(inArray(students.uuid, input.studentUuids))
+  if (!Number.isInteger(input.amount) || input.amount <= 0) {
+    return { error: 'INVALID_AMOUNT' as const }
   }
 
-  const studentRows = await db
-    .select({ id: students.id, uuid: students.uuid, name: users.name })
-    .from(students)
-    .innerJoin(users, eq(students.userId, users.id))
-    .where(and(...conditions))
-    .all()
+  const student = await findStudent(env, input.studentUuid)
+  if (!student) return { error: 'STUDENT_NOT_FOUND' as const }
+  if (student.status !== 'active') {
+    return { error: 'STUDENT_INACTIVE' as const }
+  }
+  if (input.fromMonth > currentMonthKualaLumpur()) {
+    return { error: 'FUTURE_MONTH' as const }
+  }
 
-  let carried = 0
-  let skippedExisting = 0
-  let skippedZero = 0
+  const existing = await getExistingCarryForward(
+    env,
+    student.id,
+    input.fromMonth,
+  )
+  if (existing.confirmed) {
+    return { error: 'ALREADY_CONFIRMED' as const }
+  }
+
+  const balance = await sumCredits(env, student.id, input.fromMonth)
+  const available = Math.max(0, balance)
+  if (available <= 0) {
+    return { error: 'NO_CREDIT_TO_CARRY' as const }
+  }
+  if (input.amount > available) {
+    return { error: 'AMOUNT_EXCEEDS_BALANCE' as const }
+  }
+
+  const toMonth = nextMonth(input.fromMonth)
+  const expired = available - input.amount
+  const refId = `${input.fromMonth}->${toMonth}`
+  const baseKey = `credit-student-carry-${student.uuid}-${input.fromMonth}`
+
+  await appendCreditEntry(env, {
+    studentId: student.id,
+    delta: -input.amount,
+    reason: 'carry_forward',
+    refType: 'carry_forward',
+    refId,
+    periodMonth: input.fromMonth,
+    note: `Carry forward ${input.amount} to ${toMonth}`,
+    idempotencyKey: `${baseKey}-out`,
+    createdBy: actorId,
+  })
+
+  if (expired > 0) {
+    await appendCreditEntry(env, {
+      studentId: student.id,
+      delta: -expired,
+      reason: 'carry_forward_expired',
+      refType: 'carry_forward',
+      refId,
+      periodMonth: input.fromMonth,
+      note: `Expired ${expired} credit not carried forward to ${toMonth}`,
+      idempotencyKey: `${baseKey}-expired`,
+      createdBy: actorId,
+    })
+  }
+
+  await appendCreditEntry(env, {
+    studentId: student.id,
+    delta: input.amount,
+    reason: 'carry_forward',
+    refType: 'carry_forward',
+    refId,
+    periodMonth: toMonth,
+    note: `Carry forward ${input.amount} from ${input.fromMonth}`,
+    idempotencyKey: `${baseKey}-in`,
+    createdBy: actorId,
+  })
+
+  return {
+    studentUuid: student.uuid,
+    studentName: student.name,
+    fromMonth: input.fromMonth,
+    toMonth,
+    available,
+    carried: input.amount,
+    expired,
+    message: carryForwardMessage(input.amount, expired, toMonth),
+  }
+}
+
+function monthEndDate(month: string) {
+  const [yearText, monthText] = month.split('-')
+  const year = Number(yearText)
+  const monthNumber = Number(monthText)
+  if (!Number.isFinite(year) || !Number.isFinite(monthNumber)) {
+    return `${month}-31`
+  }
+  const lastDay = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate()
+  return `${year}-${String(monthNumber).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`
+}
+
+function isStudentActiveInMonth(
+  student: {
+    status: string
+    intake: string
+    currentTeacherId?: number | null
+  },
+  events: Array<{ status: string; effectiveDate: string; id: number }>,
+  monthStart: string,
+  monthEnd: string,
+  hasLedgerActivity: boolean,
+) {
+  const intakeDate = student.intake.slice(0, 10)
+  if (intakeDate > monthEnd) return false
+
+  if (events.length === 0) {
+    if (student.status === 'active') return true
+    // Some legacy imports have no status history for removed students. Only
+    // surface them when the selected month actually has ledger activity.
+    return hasLedgerActivity && student.status !== 'waiting'
+  }
+
+  const timeline = events.map((event) => ({
+    status: event.status,
+    effectiveDate: event.effectiveDate.slice(0, 10),
+    id: event.id,
+  }))
+  timeline.sort((left, right) => {
+    const dateCompare = left.effectiveDate.localeCompare(right.effectiveDate)
+    if (dateCompare !== 0) return dateCompare
+    return left.id - right.id
+  })
+
+  const latest = timeline[timeline.length - 1]
+  // Legacy imports can contain a currently active student whose latest
+  // status event is an old inactive/removed event without a matching
+  // reactivation event. Treat them as active again from the next month.
+  if (
+    student.status === 'active' &&
+    latest &&
+    latest.status !== 'active'
+  ) {
+    const nextActiveMonth = nextMonth(latest.effectiveDate.slice(0, 7))
+    timeline.push({
+      status: 'active',
+      effectiveDate: `${nextActiveMonth}-01`,
+      id: Number.MAX_SAFE_INTEGER,
+    })
+  }
+
+  let status = student.status === 'waiting' ? 'waiting' : 'active'
+  let cursor = intakeDate
+  let index = 0
+
+  while (
+    index < timeline.length &&
+    timeline[index]!.effectiveDate <= intakeDate
+  ) {
+    status = timeline[index]!.status
+    index += 1
+  }
+
+  for (; index < timeline.length; index += 1) {
+    const event = timeline[index]!
+    const eventDate = event.effectiveDate
+    if (
+      status === 'active' &&
+      cursor < eventDate &&
+      cursor <= monthEnd &&
+      eventDate > monthStart
+    ) {
+      return true
+    }
+    status = event.status
+    cursor = eventDate
+  }
+
+  return status === 'active' && cursor <= monthEnd
+}
+
+function pickTeacherForMonth(
+  student: {
+    currentTeacherId: number | null
+  },
+  studentClasses: Array<{
+    id: number
+    teacherId: number
+    startedAt: string
+    endedAt: string | null
+  }>,
+  monthEnd: string,
+) {
+  const eligible = studentClasses.filter((classRow) => {
+    if (classRow.startedAt.slice(0, 10) > monthEnd) return false
+    if (
+      classRow.endedAt &&
+      classRow.endedAt.slice(0, 10) < monthEnd
+    ) {
+      return false
+    }
+    return true
+  })
+
+  if (eligible.length === 0) {
+    return studentClasses.length === 0 ? student.currentTeacherId : null
+  }
+
+  eligible.sort((left, right) => {
+    const dateCompare = right.startedAt
+      .slice(0, 10)
+      .localeCompare(left.startedAt.slice(0, 10))
+    if (dateCompare !== 0) return dateCompare
+    return right.id - left.id
+  })
+
+  return eligible[0]?.teacherId ?? null
+}
+
+export interface MonthlyCreditStudentRow {
+  studentUuid: string
+  name: string
+  status: string
+  mode: string
+  granted: number
+  carriedIn: number
+  used: number
+  unused: number
+  carriedForward: number
+  expired: number
+  carryForwardConfirmed: boolean
+  carryForwardMessage: string | null
+}
+
+export interface MonthlyCreditTeacherRow {
+  teacherUuid: string
+  teacherCode: string | null
+  teacherName: string
+  studentCount: number
+  granted: number
+  carriedIn: number
+  used: number
+  unused: number
+  carriedForward: number
+  expired: number
+  students: MonthlyCreditStudentRow[]
+}
+
+export async function getMonthlyCreditsReport(
+  env: Env,
+  input: {
+    periodMonth: string
+    teacherUuid?: string | null
+  },
+) {
+  const db = createDb(env.DB)
+  const periodMonth = input.periodMonth
+  const monthStart = `${periodMonth}-01`
+  const monthEnd = monthEndDate(periodMonth)
+  const followingMonth = nextMonth(periodMonth)
+
+  const [
+    studentRows,
+    eventRows,
+    classRows,
+    teacherRows,
+    ledgerRows,
+  ] = await Promise.all([
+    db
+      .select({
+        id: students.id,
+        uuid: students.uuid,
+        name: users.name,
+        status: students.status,
+        mode: students.mode,
+        intake: students.intake,
+        currentTeacherId: students.currentTeacherId,
+      })
+      .from(students)
+      .innerJoin(users, eq(students.userId, users.id))
+      .all(),
+    db
+      .select({
+        studentId: studentStatusEvents.studentId,
+        status: studentStatusEvents.status,
+        effectiveDate: studentStatusEvents.effectiveDate,
+        id: studentStatusEvents.id,
+      })
+      .from(studentStatusEvents)
+      .all(),
+    db
+      .select({
+        id: classes.id,
+        studentId: classes.studentId,
+        teacherId: classes.teacherId,
+        startedAt: classes.startedAt,
+        endedAt: classes.endedAt,
+      })
+      .from(classes)
+      .all(),
+    db
+      .select({
+        id: teachers.id,
+        uuid: teachers.uuid,
+        code: teachers.code,
+        name: users.name,
+      })
+      .from(teachers)
+      .innerJoin(users, eq(teachers.userId, users.id))
+      .all(),
+    db
+      .select({
+        studentId: creditLedger.studentId,
+        delta: creditLedger.delta,
+        reason: creditLedger.reason,
+        refType: creditLedger.refType,
+      })
+      .from(creditLedger)
+      .where(eq(creditLedger.periodMonth, periodMonth))
+      .all(),
+  ])
+
+  const eventsByStudent = new Map<
+    number,
+    Array<{ status: string; effectiveDate: string; id: number }>
+  >()
+  for (const event of eventRows) {
+    const list = eventsByStudent.get(event.studentId) ?? []
+    list.push(event)
+    eventsByStudent.set(event.studentId, list)
+  }
+  for (const list of eventsByStudent.values()) {
+    list.sort((left, right) => {
+      const dateCompare = left.effectiveDate.localeCompare(right.effectiveDate)
+      if (dateCompare !== 0) return dateCompare
+      return left.id - right.id
+    })
+  }
+
+  const classesByStudent = new Map<
+    number,
+    Array<{
+      id: number
+      teacherId: number
+      startedAt: string
+      endedAt: string | null
+    }>
+  >()
+  for (const classRow of classRows) {
+    const list = classesByStudent.get(classRow.studentId) ?? []
+    list.push(classRow)
+    classesByStudent.set(classRow.studentId, list)
+  }
+
+  const teacherById = new Map(teacherRows.map((row) => [row.id, row]))
+  const scopedTeacher = input.teacherUuid
+    ? teacherRows.find((row) => row.uuid === input.teacherUuid) ?? null
+    : null
+
+  const emptyTotals = () => ({
+    granted: 0,
+    carriedIn: 0,
+    used: 0,
+    unused: 0,
+    carriedForward: 0,
+    expired: 0,
+    lessonNet: 0,
+  })
+
+  const ledgerByStudent = new Map<
+    number,
+    ReturnType<typeof emptyTotals>
+  >()
+  for (const entry of ledgerRows) {
+    const totals =
+      ledgerByStudent.get(entry.studentId) ?? emptyTotals()
+
+    if (
+      entry.reason === 'monthly_grant' ||
+      entry.reason === 'migration_opening'
+    ) {
+      totals.granted += entry.delta
+    } else if (entry.reason === 'carry_forward') {
+      if (entry.delta > 0) totals.carriedIn += entry.delta
+      else if (entry.delta < 0) totals.carriedForward += -entry.delta
+    } else if (
+      entry.reason === 'carry_forward_expired' &&
+      entry.delta < 0
+    ) {
+      totals.expired += -entry.delta
+    }
+
+    if (entry.refType === 'lesson') {
+      totals.lessonNet += entry.delta
+    }
+
+    ledgerByStudent.set(entry.studentId, totals)
+  }
+
+  const groupedStudents = new Map<
+    number | null,
+    MonthlyCreditStudentRow[]
+  >()
 
   for (const student of studentRows) {
-    const balance = await sumCredits(env, student.id, input.fromMonth)
-    if (balance <= 0) {
-      skippedZero += 1
+    const totals = ledgerByStudent.get(student.id) ?? emptyTotals()
+    if (
+      !isStudentActiveInMonth(
+        student,
+        eventsByStudent.get(student.id) ?? [],
+        monthStart,
+        monthEnd,
+        ledgerByStudent.has(student.id),
+      )
+    ) {
       continue
     }
 
-    const outKey = `credit-carry-out-${student.uuid}-${input.fromMonth}-${input.toMonth}`
-    const inKey = `credit-carry-in-${student.uuid}-${input.fromMonth}-${input.toMonth}`
+    const teacherId = pickTeacherForMonth(
+      student,
+      classesByStudent.get(student.id) ?? [],
+      monthEnd,
+    )
 
-    const outResult = await appendCreditEntry(env, {
-      studentId: student.id,
-      delta: -balance,
-      reason: 'carry_forward',
-      refType: 'carry_forward',
-      refId: `${input.fromMonth}->${input.toMonth}`,
-      periodMonth: input.fromMonth,
-      note: `Carry forward to ${input.toMonth}`,
-      idempotencyKey: outKey,
-      createdBy: actorId,
-    })
+    if (
+      input.teacherUuid &&
+      (!scopedTeacher || teacherId !== scopedTeacher.id)
+    ) {
+      continue
+    }
 
-    await appendCreditEntry(env, {
-      studentId: student.id,
-      delta: balance,
-      reason: 'carry_forward',
-      refType: 'carry_forward',
-      refId: `${input.fromMonth}->${input.toMonth}`,
-      periodMonth: input.toMonth,
-      note: `Carry forward from ${input.fromMonth}`,
-      idempotencyKey: inKey,
-      createdBy: actorId,
-    })
+    const used = Math.max(0, -totals.lessonNet)
+    const unused = totals.granted + totals.carriedIn - used
+    const carryForwardConfirmed =
+      totals.carriedForward > 0 || totals.expired > 0
+    const carryForwardNote = carryForwardConfirmed
+      ? carryForwardMessage(
+          totals.carriedForward,
+          totals.expired,
+          followingMonth,
+        )
+      : null
 
-    if (outResult.created) carried += 1
-    else skippedExisting += 1
+    const row: MonthlyCreditStudentRow = {
+      studentUuid: student.uuid,
+      name: student.name,
+      status: student.status,
+      mode: student.mode,
+      granted: totals.granted,
+      carriedIn: totals.carriedIn,
+      used,
+      unused,
+      carriedForward: totals.carriedForward,
+      expired: totals.expired,
+      carryForwardConfirmed,
+      carryForwardMessage: carryForwardNote,
+    }
+
+    const list = groupedStudents.get(teacherId) ?? []
+    list.push(row)
+    groupedStudents.set(teacherId, list)
   }
 
+  const teachersReport: MonthlyCreditTeacherRow[] = []
+  for (const [teacherId, studentList] of groupedStudents.entries()) {
+    const teacher = teacherId != null ? teacherById.get(teacherId) : null
+    studentList.sort((left, right) =>
+      left.name.localeCompare(right.name, undefined, {
+        sensitivity: 'base',
+      }),
+    )
+
+    const totals = studentList.reduce(
+      (sum, row) => ({
+        granted: sum.granted + row.granted,
+        carriedIn: sum.carriedIn + row.carriedIn,
+        used: sum.used + row.used,
+        unused: sum.unused + row.unused,
+        carriedForward: sum.carriedForward + row.carriedForward,
+        expired: sum.expired + row.expired,
+      }),
+      {
+        granted: 0,
+        carriedIn: 0,
+        used: 0,
+        unused: 0,
+        carriedForward: 0,
+        expired: 0,
+      },
+    )
+
+    teachersReport.push({
+      teacherUuid: teacher?.uuid ?? 'unassigned',
+      teacherCode: teacher?.code ?? null,
+      teacherName: teacher?.name ?? 'Unassigned',
+      studentCount: studentList.length,
+      ...totals,
+      students: studentList,
+    })
+  }
+
+  teachersReport.sort((left, right) => {
+    if (left.teacherUuid === 'unassigned') return 1
+    if (right.teacherUuid === 'unassigned') return -1
+    return (
+      left.teacherName.localeCompare(right.teacherName, undefined, {
+        sensitivity: 'base',
+      }) || left.teacherUuid.localeCompare(right.teacherUuid)
+    )
+  })
+
+  const totals = teachersReport.reduce(
+    (sum, teacher) => ({
+      teachers: sum.teachers + 1,
+      students: sum.students + teacher.studentCount,
+      granted: sum.granted + teacher.granted,
+      carriedIn: sum.carriedIn + teacher.carriedIn,
+      used: sum.used + teacher.used,
+      unused: sum.unused + teacher.unused,
+      carriedForward: sum.carriedForward + teacher.carriedForward,
+      expired: sum.expired + teacher.expired,
+    }),
+    {
+      teachers: 0,
+      students: 0,
+      granted: 0,
+      carriedIn: 0,
+      used: 0,
+      unused: 0,
+      carriedForward: 0,
+      expired: 0,
+    },
+  )
+
   return {
-    fromMonth: input.fromMonth,
-    toMonth: input.toMonth,
-    totalStudents: studentRows.length,
-    carried,
-    skippedExisting,
-    skippedZero,
+    periodMonth,
+    nextMonth: followingMonth,
+    totals,
+    teachers: teachersReport,
   }
 }
 

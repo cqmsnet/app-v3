@@ -907,6 +907,7 @@ export const creditLedger = sqliteTable(
         'monthly_grant',
         'lesson_attended',
         'carry_forward',
+        'carry_forward_expired',
         'manual_adjustment',
         'burn',
         'migration_opening',

@@ -4,6 +4,7 @@ export type CreditReason =
   | 'monthly_grant'
   | 'lesson_attended'
   | 'carry_forward'
+  | 'carry_forward_expired'
   | 'manual_adjustment'
   | 'burn'
   | 'migration_opening'
@@ -75,6 +76,58 @@ export interface CreditReconciliation {
   lessonCreditExpected: number
   lessonCreditLedger: number
   difference: number
+}
+
+export interface MonthlyCreditStudentRow {
+  studentUuid: string
+  name: string
+  status: string
+  mode: string
+  granted: number
+  carriedIn: number
+  used: number
+  unused: number
+  carriedForward: number
+  expired: number
+  carryForwardConfirmed: boolean
+  carryForwardMessage: string | null
+}
+
+export interface MonthlyCreditTeacherRow {
+  teacherUuid: string
+  teacherCode: string | null
+  teacherName: string
+  studentCount: number
+  granted: number
+  carriedIn: number
+  used: number
+  unused: number
+  carriedForward: number
+  expired: number
+  students: MonthlyCreditStudentRow[]
+}
+
+export interface MonthlyCreditsReport {
+  periodMonth: string
+  nextMonth: string
+  totals: {
+    teachers: number
+    students: number
+    granted: number
+    carriedIn: number
+    used: number
+    unused: number
+    carriedForward: number
+    expired: number
+  }
+  teachers: MonthlyCreditTeacherRow[]
+}
+
+export function getMonthlyCreditsReport(periodMonth: string) {
+  const search = new URLSearchParams({ periodMonth })
+  return request<MonthlyCreditsReport>(
+    `/credits/monthly?${search.toString()}`,
+  )
 }
 
 export function listCreditLedger(params: {
@@ -155,19 +208,52 @@ export function runMonthlyGrant(input: {
   })
 }
 
-export function runCarryForward(input: {
+export interface CarryForwardPreview {
+  student: {
+    uuid: string
+    name: string
+    status: string
+    mode: string
+  }
   fromMonth: string
   toMonth: string
-  studentUuids?: string[]
+  available: number
+  confirmed: boolean
+  carried: number
+  expired: number
+  message: string | null
+}
+
+export interface CarryForwardResult {
+  studentUuid: string
+  studentName: string
+  fromMonth: string
+  toMonth: string
+  available: number
+  carried: number
+  expired: number
+  message: string
+}
+
+export function getCarryForwardPreview(input: {
+  studentUuid: string
+  fromMonth: string
 }) {
-  return request<{
-    fromMonth: string
-    toMonth: string
-    totalStudents: number
-    carried: number
-    skippedExisting: number
-    skippedZero: number
-  }>('/credits/carry-forward', {
+  const search = new URLSearchParams({
+    studentUuid: input.studentUuid,
+    fromMonth: input.fromMonth,
+  })
+  return request<CarryForwardPreview>(
+    `/credits/carry-forward/preview?${search.toString()}`,
+  )
+}
+
+export function runCarryForward(input: {
+  studentUuid: string
+  fromMonth: string
+  amount: number
+}) {
+  return request<CarryForwardResult>('/credits/carry-forward', {
     method: 'POST',
     body: JSON.stringify(input),
   })

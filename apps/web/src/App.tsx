@@ -7,6 +7,7 @@ import { ClassesPage } from './pages/ClassesPage'
 import { CorrectionsPage } from './pages/CorrectionsPage'
 import { CreditReconciliationPage } from './pages/CreditReconciliationPage'
 import { CreditsPage } from './pages/CreditsPage'
+import { MonthlyCreditsPage } from './pages/MonthlyCreditsPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { InvoiceDetailPage } from './pages/InvoiceDetailPage'
 import { InvoicesPage } from './pages/InvoicesPage'
@@ -124,6 +125,7 @@ export function App() {
         <Route path="package/new" element={<PackageFormPage />} />
         <Route path="package/:code/edit" element={<PackageFormPage />} />
         <Route path="credits" element={<CreditsPage />} />
+        <Route path="credits/monthly" element={<MonthlyCreditsPage />} />
         <Route
           path="credits/reconciliation"
           element={<CreditReconciliationPage />}
