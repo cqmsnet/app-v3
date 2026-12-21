@@ -9,6 +9,7 @@ import {
   Loader2,
   Save,
   Search,
+  ShieldAlert,
 } from 'lucide-react'
 import type { SessionData } from '../lib/api'
 import { useTeacherMode } from '../lib/viewMode'
@@ -61,6 +62,8 @@ export function LessonScorePage() {
   const [selectedClass, setSelectedClass] = useState('')
   const session = useOutletContext<SessionData>()
   const isTeacherMode = useTeacherMode(session)
+  const today = todayInMalaysia()
+  const isPastMonth = isTeacherMode && date.slice(0, 7) !== today.slice(0, 7)
   const [teacherFilter, setTeacherFilter] = useState(
     session.teacherUuid ?? '',
   )
@@ -199,8 +202,8 @@ export function LessonScorePage() {
 
   const buildPayload = (): LessonFormInput | null => {
     const numericCredit = Number(credit)
-    if (!Number.isFinite(numericCredit) || numericCredit < 0) {
-      setError('Kredit mesti nombor yang sah.')
+    if (!Number.isInteger(numericCredit) || numericCredit < 0) {
+      setError('Kredit mesti nombor bulat 0 atau lebih.')
       return null
     }
 
@@ -237,7 +240,7 @@ export function LessonScorePage() {
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!prefill) return
+    if (!prefill || isPastMonth) return
 
     const payload = buildPayload()
     if (!payload) return
@@ -413,6 +416,7 @@ export function LessonScorePage() {
                   className="input"
                   id="score-date"
                   type="date"
+                  max={today}
                   value={selectedDate}
                   onChange={(event) => setSelectedDate(event.target.value)}
                 />
@@ -491,7 +495,16 @@ export function LessonScorePage() {
 
       {error ? <p className="form-error">{error}</p> : null}
 
-      {existing ? (
+      {isPastMonth ? (
+        <section className="card card-pad notice-card">
+          <p className="form-error" style={{ margin: 0 }}>
+            <ShieldAlert className="icon" aria-hidden="true" />{' '}
+            {existing
+              ? 'Skor untuk bulan ini sudah wujud. Pembetulan hanya dibenarkan untuk bulan semasa. Sila hubungi penyelia atau pentadbir.'
+              : 'Skor hanya boleh direkod untuk bulan semasa. Sila hubungi penyelia atau pentadbir untuk merekod pelajaran bulan lampau.'}
+          </p>
+        </section>
+      ) : existing ? (
         <p className="card-subtitle">
           Skor untuk tarikh ini sudah wujud. Menyimpan akan merekod pembetulan.
         </p>
@@ -591,6 +604,7 @@ export function LessonScorePage() {
                   className="input"
                   id="score-date-field"
                   type="date"
+                  max={today}
                   value={date}
                   onChange={(event) => {
                     const next = event.target.value
@@ -777,7 +791,7 @@ export function LessonScorePage() {
               />
             </div>
 
-            {existing ? (
+            {existing && !isPastMonth ? (
               <div className="field" style={{ marginTop: '14px' }}>
                 <label htmlFor="score-correction-reason">
                   Correction reason
@@ -798,7 +812,7 @@ export function LessonScorePage() {
               <Link className="btn btn-secondary" to="/lessons">
                 Cancel
               </Link>
-              {existing && !isTeacherMode ? (
+              {existing && !isTeacherMode && !isPastMonth ? (
                 <button
                   className="btn btn-secondary"
                   type="button"
@@ -812,7 +826,7 @@ export function LessonScorePage() {
               <button
                 className="btn btn-primary"
                 type="submit"
-                disabled={saving}
+                disabled={saving || isPastMonth}
               >
                 {saving ? (
                   <Loader2 className="icon" aria-hidden="true" />

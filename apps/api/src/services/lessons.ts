@@ -88,6 +88,10 @@ function todayInMalaysia() {
   }).format(new Date())
 }
 
+function currentMonthInMalaysia() {
+  return todayInMalaysia().slice(0, 7)
+}
+
 function dayInMalaysia() {
   return new Intl.DateTimeFormat('en-US', {
     timeZone: 'Asia/Kuala_Lumpur',
@@ -284,6 +288,7 @@ export async function getTodayClasses(
       and(
         eq(classCancellations.newDate, date),
         eq(classCancellations.status, 'rescheduled'),
+        eq(classes.status, 'active'),
       ),
     )
     .all()
@@ -810,6 +815,9 @@ export async function createLesson(
 
   if (!isValidDate(input.date)) return { error: 'INVALID_DATE' as const }
   if (input.date > todayInMalaysia()) return { error: 'FUTURE_DATE' as const }
+  if (teacherScopeUuid && input.date.slice(0, 7) !== currentMonthInMalaysia()) {
+    return { error: 'LESSON_MONTH_CLOSED' as const }
+  }
 
   const timeError = validateLessonTimes(input.timeStart, input.timeEnd)
   if (timeError) return { error: timeError }
@@ -918,7 +926,18 @@ export async function updateLesson(
       id: lessons.id,
       uuid: lessons.uuid,
       credit: lessons.credit,
+      creditHour: lessons.creditHour,
       attended: lessons.attended,
+      absentReason: lessons.absentReason,
+      timeStart: lessons.timeStart,
+      timeEnd: lessons.timeEnd,
+      moduleName: lessons.moduleName,
+      chapter: lessons.chapter,
+      pageFrom: lessons.pageFrom,
+      pageTo: lessons.pageTo,
+      checklist: lessons.checklist,
+      grade: lessons.grade,
+      remarks: lessons.remarks,
       studentId: lessons.studentId,
       periodMonth: lessons.periodMonth,
       teacherUuid: teachers.uuid,
@@ -933,47 +952,108 @@ export async function updateLesson(
   if (teacherScopeUuid && lesson.teacherUuid !== teacherScopeUuid) {
     return { error: 'FORBIDDEN' as const }
   }
+  if (teacherScopeUuid && lesson.periodMonth !== currentMonthInMalaysia()) {
+    return { error: 'CORRECTION_MONTH_CLOSED' as const }
+  }
 
-  const timeError = validateLessonTimes(input.timeStart, input.timeEnd)
-  if (timeError) return { error: timeError }
+  const nextTimeStart =
+    input.timeStart === undefined ? lesson.timeStart : input.timeStart
+  const nextTimeEnd =
+    input.timeEnd === undefined ? lesson.timeEnd : input.timeEnd
+  const nextAttended =
+    input.attended === undefined ? lesson.attended : input.attended
+  const nextAbsentReason =
+    input.absentReason === undefined ? lesson.absentReason : input.absentReason
+  const nextModuleName =
+    input.moduleName === undefined ? lesson.moduleName : input.moduleName
+  const nextChapter =
+    input.chapter === undefined ? lesson.chapter : input.chapter
+  const nextPageFrom =
+    input.pageFrom === undefined ? lesson.pageFrom : input.pageFrom
+  const nextPageTo =
+    input.pageTo === undefined ? lesson.pageTo : input.pageTo
+  const nextChecklist =
+    input.checklist === undefined ? lesson.checklist : input.checklist
+  const nextGrade = input.grade === undefined ? lesson.grade : input.grade
+  const nextRemarks =
+    input.remarks === undefined ? lesson.remarks : input.remarks
+  const nextCredit = input.credit ?? lesson.credit
+  const nextCreditHour =
+    input.creditHour != null
+      ? input.creditHour
+      : input.credit !== undefined
+        ? nextCredit / 2
+        : lesson.creditHour
 
-  if (validatePageRange(input.pageFrom, input.pageTo)) {
-    return { error: 'INVALID_PAGE_RANGE' as const }
+  if (input.timeStart !== undefined || input.timeEnd !== undefined) {
+    const timeError = validateLessonTimes(nextTimeStart, nextTimeEnd)
+    if (timeError) return { error: timeError }
+  }
+
+  if (input.pageFrom !== undefined || input.pageTo !== undefined) {
+    if (validatePageRange(nextPageFrom, nextPageTo)) {
+      return { error: 'INVALID_PAGE_RANGE' as const }
+    }
   }
 
   const now = new Date().toISOString()
-  const nextCredit = input.credit ?? lesson.credit
-  const nextCreditHour =
-    input.creditHour ?? (input.credit != null ? nextCredit / 2 : undefined)
 
   await db
     .update(lessons)
     .set({
-      timeStart: input.timeStart,
-      timeEnd: input.timeEnd,
-      attended: input.attended,
-      absentReason: input.absentReason,
-      credit: input.credit,
+      timeStart: nextTimeStart,
+      timeEnd: nextTimeEnd,
+      attended: nextAttended,
+      absentReason: nextAbsentReason,
+      credit: nextCredit,
       creditHour: nextCreditHour,
-      moduleName: input.moduleName,
-      chapter: input.chapter,
-      pageFrom: input.pageFrom,
-      pageTo: input.pageTo,
-      checklist: input.checklist,
-      grade: input.grade,
-      remarks: input.remarks,
+      moduleName: nextModuleName,
+      chapter: nextChapter,
+      pageFrom: nextPageFrom,
+      pageTo: nextPageTo,
+      checklist: nextChecklist,
+      grade: nextGrade,
+      remarks: nextRemarks,
       correctedBy: actorId,
       correctedAt: now,
       correctionReason: input.correctionReason,
     })
     .where(eq(lessons.id, lesson.id))
 
+  await db.insert(lessonCorrections).values({
+    uuid: modelUuid('lesson_corrections'),
+    lessonId: lesson.id,
+    requestedBy: actorId,
+    reason: input.correctionReason,
+    proposed: JSON.stringify({
+      timeStart: nextTimeStart,
+      timeEnd: nextTimeEnd,
+      attended: nextAttended,
+      absentReason: nextAbsentReason,
+      credit: nextCredit,
+      creditHour: nextCreditHour,
+      moduleName: nextModuleName,
+      chapter: nextChapter,
+      pageFrom: nextPageFrom,
+      pageTo: nextPageTo,
+      checklist: nextChecklist,
+      grade: nextGrade,
+      remarks: nextRemarks,
+    }),
+    status: 'approved',
+    decidedBy: actorId,
+    decidedAt: now,
+    decisionNote: 'Direct correction',
+    periodMonth: lesson.periodMonth,
+    createdAt: now,
+  })
+
   await adjustLessonCredit(env, {
     lessonUuid: lesson.uuid,
     studentId: lesson.studentId,
     periodMonth: lesson.periodMonth,
     credit: nextCredit,
-    attended: input.attended ?? lesson.attended,
+    attended: nextAttended,
     actorId,
     note: 'Lesson corrected',
   })

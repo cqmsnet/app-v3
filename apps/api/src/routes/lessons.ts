@@ -88,6 +88,10 @@ const errorMessages: Record<string, string> = {
   STUDENT_INACTIVE: 'Pelajar tidak aktif.',
   TEACHER_INACTIVE: 'Guru tidak aktif.',
   LESSON_EXISTS: 'Pelajaran untuk kelas dan tarikh ini sudah wujud.',
+  LESSON_MONTH_CLOSED:
+    'Skor pelajaran hanya boleh direkod untuk bulan semasa. Sila hubungi penyelia atau pentadbir.',
+  CORRECTION_MONTH_CLOSED:
+    'Pembetulan hanya dibenarkan untuk bulan semasa. Sila hubungi penyelia atau pentadbir.',
   NOT_FOUND: 'Pelajaran tidak ditemui.',
   FORBIDDEN: 'Kelas ini bukan di bawah anda.',
 }

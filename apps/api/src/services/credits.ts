@@ -363,6 +363,18 @@ export async function adjustLessonCredit(
     )
     .get()
 
+  const existingCountRow = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(creditLedger)
+    .where(
+      and(
+        eq(creditLedger.refType, 'lesson'),
+        eq(creditLedger.refId, input.lessonUuid),
+      ),
+    )
+    .get()
+  const transitionIndex = Number(existingCountRow?.count ?? 0)
+
   const currentNet = Number(currentRow?.net ?? 0)
   const targetNet = input.attended ? -input.credit : 0
   const delta = targetNet - currentNet
@@ -381,7 +393,7 @@ export async function adjustLessonCredit(
       (delta < 0
         ? 'Lesson credit deduction'
         : 'Lesson credit adjustment'),
-    idempotencyKey: `lesson-credit-${input.lessonUuid}-${targetNet}-${currentNet}`,
+    idempotencyKey: `lesson-credit-${input.lessonUuid}-${transitionIndex}-${targetNet}-${currentNet}`,
     createdBy: input.actorId,
   })
 
@@ -504,6 +516,49 @@ function carryForwardMessage(carried: number, expired: number, toMonth: string) 
   return `${carried} kredit telah di-carry forward ke ${toMonth}; ${expired} kredit luput`
 }
 
+async function getMonthlyUnusedCredit(
+  env: Env,
+  studentId: number,
+  periodMonth: string,
+) {
+  const db = createDb(env.DB)
+  const rows = await db
+    .select({
+      delta: creditLedger.delta,
+      reason: creditLedger.reason,
+      refType: creditLedger.refType,
+    })
+    .from(creditLedger)
+    .where(
+      and(
+        eq(creditLedger.studentId, studentId),
+        eq(creditLedger.periodMonth, periodMonth),
+      ),
+    )
+    .all()
+
+  let granted = 0
+  let carriedIn = 0
+  let lessonNet = 0
+
+  for (const entry of rows) {
+    if (
+      entry.reason === 'monthly_grant' ||
+      entry.reason === 'migration_opening'
+    ) {
+      granted += entry.delta
+    } else if (entry.reason === 'carry_forward' && entry.delta > 0) {
+      carriedIn += entry.delta
+    }
+    if (entry.refType === 'lesson') {
+      lessonNet += entry.delta
+    }
+  }
+
+  const used = Math.max(0, -lessonNet)
+  return granted + carriedIn - used
+}
+
 async function getExistingCarryForward(
   env: Env,
   studentId: number,
@@ -561,8 +616,12 @@ export async function getCarryForwardPreview(
     student.id,
     input.fromMonth,
   )
-  const balance = await sumCredits(env, student.id, input.fromMonth)
-  const available = existing.confirmed ? 0 : Math.max(0, balance)
+  const monthlyUnused = await getMonthlyUnusedCredit(
+    env,
+    student.id,
+    input.fromMonth,
+  )
+  const available = existing.confirmed ? 0 : Math.max(0, monthlyUnused)
 
   return {
     student: {
@@ -614,8 +673,12 @@ export async function runCarryForward(
     return { error: 'ALREADY_CONFIRMED' as const }
   }
 
-  const balance = await sumCredits(env, student.id, input.fromMonth)
-  const available = Math.max(0, balance)
+  const monthlyUnused = await getMonthlyUnusedCredit(
+    env,
+    student.id,
+    input.fromMonth,
+  )
+  const available = Math.max(0, monthlyUnused)
   if (available <= 0) {
     return { error: 'NO_CREDIT_TO_CARRY' as const }
   }

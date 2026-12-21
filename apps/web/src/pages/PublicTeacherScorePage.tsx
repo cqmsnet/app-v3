@@ -290,9 +290,7 @@ export function PublicTeacherScorePage() {
     )
   })
   const currentMonth = context.today.slice(0, 7)
-  const isPastMonth = Boolean(
-    prefill?.existingLesson && date.slice(0, 7) !== currentMonth,
-  )
+  const isPastMonth = date.slice(0, 7) !== currentMonth
   const existing = prefill?.existingLesson ?? null
 
   const openStudent = (nextClassUuid: string) => {
@@ -685,9 +683,10 @@ export function PublicTeacherScorePage() {
             {isPastMonth ? (
               <section className="card card-pad notice-card">
                 <p className="form-error" style={{ margin: 0 }}>
-                  <ShieldAlert className="icon" aria-hidden="true" /> Skor
-                  untuk bulan ini sudah wujud. Pembetulan hanya dibenarkan
-                  untuk bulan semasa. Sila hubungi penyelia atau pentadbir.
+                  <ShieldAlert className="icon" aria-hidden="true" />{' '}
+                  {existing
+                    ? 'Skor untuk bulan ini sudah wujud. Pembetulan hanya dibenarkan untuk bulan semasa. Sila hubungi penyelia atau pentadbir.'
+                    : 'Skor hanya boleh direkod untuk bulan semasa. Sila hubungi penyelia atau pentadbir untuk merekod pelajaran bulan lampau.'}
                 </p>
               </section>
             ) : existing ? (
