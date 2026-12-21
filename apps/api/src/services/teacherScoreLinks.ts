@@ -1,6 +1,8 @@
-import { and, desc, eq, gt, isNull } from 'drizzle-orm'
+import { and, desc, eq, gt, isNull, lt } from 'drizzle-orm'
 import {
+  classes,
   createDb,
+  lessons,
   teacherScoreLinks,
   teachers,
   users,
@@ -200,6 +202,54 @@ export async function getScoreLinkContext(env: Env, link: ResolvedScoreLink) {
     classes,
     today: todayInMalaysia(),
   }
+}
+
+export async function listScoreLinkPreviousLessons(
+  env: Env,
+  link: ResolvedScoreLink,
+  classUuid: string,
+  beforeDate: string,
+) {
+  const db = createDb(env.DB)
+  const classRow = await db
+    .select({
+      id: classes.id,
+      teacherId: classes.teacherId,
+    })
+    .from(classes)
+    .where(eq(classes.uuid, classUuid))
+    .get()
+
+  if (!classRow) return { error: 'CLASS_NOT_FOUND' as const }
+  if (classRow.teacherId !== link.teacherId) {
+    return { error: 'FORBIDDEN' as const }
+  }
+
+  const rows = await db
+    .select({
+      uuid: lessons.uuid,
+      date: lessons.date,
+      periodMonth: lessons.periodMonth,
+      timeStart: lessons.timeStart,
+      timeEnd: lessons.timeEnd,
+      attended: lessons.attended,
+      absentReason: lessons.absentReason,
+      credit: lessons.credit,
+      moduleName: lessons.moduleName,
+      chapter: lessons.chapter,
+      pageFrom: lessons.pageFrom,
+      pageTo: lessons.pageTo,
+      grade: lessons.grade,
+      remarks: lessons.remarks,
+      correctedAt: lessons.correctedAt,
+    })
+    .from(lessons)
+    .where(and(eq(lessons.classId, classRow.id), lt(lessons.date, beforeDate)))
+    .orderBy(desc(lessons.date), desc(lessons.id))
+    .limit(20)
+    .all()
+
+  return { items: rows }
 }
 
 export async function touchScoreLink(env: Env, linkId: number) {

@@ -12,6 +12,7 @@ import {
 } from '../services/lessons'
 import {
   getScoreLinkContext,
+  listScoreLinkPreviousLessons,
   resolveScoreLink,
   touchScoreLink,
 } from '../services/teacherScoreLinks'
@@ -20,6 +21,11 @@ import type { AppEnv } from '../types'
 const prefillQuerySchema = z.object({
   classUuid: uuidSchema,
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+})
+
+const previousQuerySchema = z.object({
+  classUuid: uuidSchema,
+  beforeDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 })
 
 const errorMessages: Record<string, string> = {
@@ -130,6 +136,44 @@ teacherScoreRoutes.get('/public/teacher-score/:token/prefill', async (c) => {
 
   return ok(c, result)
 })
+
+teacherScoreRoutes.get(
+  '/public/teacher-score/:token/previous-lessons',
+  async (c) => {
+    const link = await resolveScoreLink(c.env, c.req.param('token'))
+    if (!link) return linkInvalid(c)
+
+    const parsed = previousQuerySchema.safeParse(c.req.query())
+    if (!parsed.success) {
+      return errorResponse(
+        c,
+        422,
+        'VALIDATION_FAILED',
+        'errors.validation',
+        'Kelas atau tarikh rekod sebelumnya tidak sah.',
+      )
+    }
+
+    const result = await listScoreLinkPreviousLessons(
+      c.env,
+      link,
+      parsed.data.classUuid,
+      parsed.data.beforeDate ?? todayInMalaysia(),
+    )
+    if ('error' in result) {
+      const code = result.error ?? 'CLASS_NOT_FOUND'
+      return errorResponse(
+        c,
+        code === 'CLASS_NOT_FOUND' ? 404 : 403,
+        code,
+        'lessons.previousFailed',
+        errorMessages[code] ?? 'Rekod sebelumnya tidak dapat dimuatkan.',
+      )
+    }
+
+    return ok(c, result)
+  },
+)
 
 teacherScoreRoutes.post('/public/teacher-score/:token/lessons', async (c) => {
   const link = await resolveScoreLink(c.env, c.req.param('token'))

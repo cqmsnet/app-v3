@@ -4557,6 +4557,188 @@ button {
   color: var(--primary);
 }
 
+.score-student-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.score-student-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.score-student-card:hover {
+  border-color: rgba(15, 107, 79, 0.35);
+  background: var(--primary-soft);
+  box-shadow: 0 8px 20px rgba(16, 48, 36, 0.06);
+}
+
+.score-student-copy {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.score-student-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.score-student-meta {
+  color: var(--muted);
+  font-size: 0.66rem;
+  line-height: 1.4;
+}
+
+.score-student-chevron {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+
+.score-top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.score-count-pill {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+
+.score-chevron {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.15s ease;
+}
+
+.score-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.score-previous-card {
+  padding: 20px 22px;
+}
+
+.score-previous-card .card-header {
+  margin-bottom: 14px;
+}
+
+.score-previous-list {
+  display: grid;
+  gap: 8px;
+}
+
+.score-previous-item {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-soft);
+}
+
+.score-previous-date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.score-previous-date > .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--primary);
+}
+
+.score-previous-date div,
+.score-previous-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.score-previous-date strong {
+  font-size: 0.72rem;
+}
+
+.score-previous-date span,
+.score-previous-body span {
+  color: var(--muted);
+  font-size: 0.64rem;
+  line-height: 1.4;
+}
+
+.score-previous-body strong {
+  font-size: 0.72rem;
+  overflow-wrap: anywhere;
+}
+
+.score-previous-body p {
+  margin: 2px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.66rem;
+  line-height: 1.4;
+}
+
+.score-previous-side {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 720px) {
+  .score-student-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .score-top-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .score-previous-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .score-previous-side {
+    justify-content: space-between;
+  }
+}
+
 @media (max-width: 560px) {
   .pay-page {
     padding: 26px 14px 40px;

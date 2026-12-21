@@ -3,8 +3,11 @@ import { useParams, useSearchParams } from 'react-router-dom'
 import {
   AlertTriangle,
   ArrowLeft,
+  CalendarDays,
   CheckCircle2,
-  ClipboardList,
+  ChevronDown,
+  ChevronRight,
+  History,
   Loader2,
   Save,
   Search,
@@ -14,12 +17,25 @@ import {
   createPublicLessonScore,
   getPublicScoreLink,
   getPublicScorePrefill,
+  getPublicScorePreviousLessons,
   updatePublicLessonScore,
   type PublicScoreLinkContext,
+  type PublicScorePreviousLesson,
 } from '../lib/publicTeacherScore'
 import type { LessonFormInput, LessonPrefill } from '../lib/lessons'
 
 type Grade = 'A' | 'B' | 'C'
+
+function initialsFor(name: string) {
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? '')
+      .join('') || 'ST'
+  )
+}
 
 function todayInMalaysia() {
   return new Intl.DateTimeFormat('en-CA', {
@@ -59,8 +75,13 @@ export function PublicTeacherScorePage() {
   const [contextError, setContextError] = useState<string | null>(null)
 
   const [classSearch, setClassSearch] = useState('')
-  const [selectedClass, setSelectedClass] = useState('')
   const [selectedDate, setSelectedDate] = useState(today)
+  const [previousOpen, setPreviousOpen] = useState(false)
+  const [previousLessons, setPreviousLessons] = useState<
+    PublicScorePreviousLesson[]
+  >([])
+  const [previousLoading, setPreviousLoading] = useState(false)
+  const [previousError, setPreviousError] = useState<string | null>(null)
 
   const [prefill, setPrefill] = useState<LessonPrefill | null>(null)
   const [loading, setLoading] = useState(false)
@@ -180,6 +201,42 @@ export function PublicTeacherScorePage() {
     }
   }, [token, classUuid, date, context, contextError, contextLoading])
 
+  useEffect(() => {
+    if (contextLoading || !context || contextError || !classUuid) {
+      setPreviousLessons([])
+      setPreviousLoading(false)
+      setPreviousError(null)
+      setPreviousOpen(false)
+      return
+    }
+
+    let active = true
+    setPreviousLessons([])
+    setPreviousLoading(true)
+    setPreviousError(null)
+    getPublicScorePreviousLessons(token, { classUuid, beforeDate: date })
+      .then((data) => {
+        if (!active) return
+        setPreviousLessons(data.items)
+      })
+      .catch((requestError) => {
+        if (!active) return
+        setPreviousLessons([])
+        setPreviousError(
+          requestError instanceof Error
+            ? requestError.message
+            : 'Rekod sebelumnya tidak dapat dimuatkan.',
+        )
+      })
+      .finally(() => {
+        if (active) setPreviousLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [token, classUuid, date, context, contextError, contextLoading])
+
   if (contextLoading) {
     return (
       <div className="pay-page">
@@ -232,21 +289,20 @@ export function PublicTeacherScorePage() {
       (row.moduleName ?? '').toLowerCase().includes(classQuery)
     )
   })
-  const chosenClass =
-    visibleClasses.find((row) => row.uuid === selectedClass)?.uuid ??
-    visibleClasses[0]?.uuid ??
-    ''
   const currentMonth = context.today.slice(0, 7)
   const isPastMonth = Boolean(
     prefill?.existingLesson && date.slice(0, 7) !== currentMonth,
   )
   const existing = prefill?.existingLesson ?? null
 
-  const openForm = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    if (!chosenClass) return
+  const openStudent = (nextClassUuid: string) => {
     setSaved(null)
-    setSearchParams({ classUuid: chosenClass, date: selectedDate })
+    setError(null)
+    setPreviousOpen(false)
+    setSearchParams({
+      classUuid: nextClassUuid,
+      date: selectedDate || context.today,
+    })
   }
 
   const changeDate = (nextDate: string) => {
@@ -255,10 +311,15 @@ export function PublicTeacherScorePage() {
     setSearchParams({ classUuid, date: nextDate })
   }
 
+  const openPreviousLesson = (lessonDate: string) => {
+    setPreviousOpen(false)
+    changeDate(lessonDate)
+  }
+
   const resetToPicker = () => {
     setSaved(null)
-    setSelectedClass('')
     setError(null)
+    setPreviousOpen(false)
     setSearchParams({})
   }
 
@@ -380,7 +441,7 @@ export function PublicTeacherScorePage() {
                 type="button"
                 onClick={resetToPicker}
               >
-                Score another student
+                Back to students
               </button>
             </div>
           </section>
@@ -388,11 +449,14 @@ export function PublicTeacherScorePage() {
           <section className="pay-card score-form-card">
             <div className="card-header">
               <div>
-                <h3 className="card-title">Choose class</h3>
+                <h3 className="card-title">Students</h3>
                 <p className="card-subtitle">
-                  Pilih pelajar dan tarikh untuk mengisi skor pelajaran.
+                  Pilih pelajar untuk membuka borang skor pelajaran.
                 </p>
               </div>
+              <span className="badge badge-info">
+                {context.classes.length} students
+              </span>
             </div>
 
             {context.classes.length === 0 ? (
@@ -401,8 +465,8 @@ export function PublicTeacherScorePage() {
                 anda mempunyai kelas aktif.
               </p>
             ) : (
-              <form className="form-grid" onSubmit={openForm}>
-                <div className="field field-wide">
+              <>
+                <div className="field">
                   <label htmlFor="public-score-search">Search</label>
                   <div className="select-search">
                     <Search className="icon" aria-hidden="true" />
@@ -416,52 +480,41 @@ export function PublicTeacherScorePage() {
                     />
                   </div>
                 </div>
-                <div className="field">
-                  <label htmlFor="public-score-class">Class</label>
-                  <select
-                    className="select"
-                    id="public-score-class"
-                    value={chosenClass}
-                    onChange={(event) => setSelectedClass(event.target.value)}
-                  >
-                    {visibleClasses.length === 0 ? (
-                      <option value="">Tiada kelas sepadan</option>
-                    ) : null}
+                {visibleClasses.length === 0 ? (
+                  <p className="helper" style={{ marginTop: 12 }}>
+                    Tiada pelajar sepadan dengan carian ini.
+                  </p>
+                ) : (
+                  <div className="score-student-list">
                     {visibleClasses.map((row) => (
-                      <option key={row.uuid} value={row.uuid}>
-                        {row.studentName} &middot;{' '}
-                        {row.moduleName ?? 'No module'}
-                      </option>
+                      <button
+                        key={row.uuid}
+                        className="score-student-card"
+                        type="button"
+                        onClick={() => openStudent(row.uuid)}
+                      >
+                        <span className="avatar">
+                          {initialsFor(row.studentName)}
+                        </span>
+                        <span className="score-student-copy">
+                          <span className="score-student-name">
+                            {row.studentName}
+                          </span>
+                          <span className="score-student-meta">
+                            {row.studentMode.toUpperCase()} &middot;{' '}
+                            {row.moduleName ?? 'No module'}
+                            {row.chapter ? ` · ${row.chapter}` : ''}
+                          </span>
+                        </span>
+                        <ChevronRight
+                          className="icon score-student-chevron"
+                          aria-hidden="true"
+                        />
+                      </button>
                     ))}
-                  </select>
-                  {visibleClasses.length === 0 ? (
-                    <p className="helper">
-                      Tiada pelajar sepadan dengan carian ini.
-                    </p>
-                  ) : null}
-                </div>
-                <div className="field">
-                  <label htmlFor="public-score-date">Date</label>
-                  <input
-                    className="input"
-                    id="public-score-date"
-                    type="date"
-                    max={context.today}
-                    value={selectedDate}
-                    onChange={(event) => setSelectedDate(event.target.value)}
-                  />
-                </div>
-                <div className="form-actions field-wide">
-                  <button
-                    className="btn btn-primary"
-                    type="submit"
-                    disabled={!chosenClass}
-                  >
-                    <ClipboardList className="icon" aria-hidden="true" />
-                    Open score form
-                  </button>
-                </div>
-              </form>
+                  </div>
+                )}
+              </>
             )}
           </section>
         ) : loading ? (
@@ -479,7 +532,7 @@ export function PublicTeacherScorePage() {
               onClick={resetToPicker}
             >
               <ArrowLeft className="icon" aria-hidden="true" />
-              Choose another class
+              Back to students
             </button>
           </section>
         ) : prefill ? (
@@ -493,15 +546,139 @@ export function PublicTeacherScorePage() {
                   {timeStart && timeEnd ? ` · ${timeStart}-${timeEnd}` : ''}
                 </p>
               </div>
-              <button
-                className="btn btn-secondary"
-                type="button"
-                onClick={resetToPicker}
-              >
-                <ArrowLeft className="icon" aria-hidden="true" />
-                Choose another class
-              </button>
+              <div className="score-top-actions">
+                <button
+                  className="btn btn-secondary"
+                  type="button"
+                  aria-expanded={previousOpen}
+                  aria-controls="public-score-previous"
+                  onClick={() => setPreviousOpen((open) => !open)}
+                >
+                  <History className="icon" aria-hidden="true" />
+                  Previous records
+                  {!previousLoading && previousLessons.length > 0 ? (
+                    <span className="score-count-pill">
+                      {previousLessons.length}
+                    </span>
+                  ) : null}
+                  <ChevronDown
+                    className={`icon score-chevron${
+                      previousOpen ? ' is-open' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+                <button
+                  className="btn btn-secondary"
+                  type="button"
+                  onClick={resetToPicker}
+                >
+                  <ArrowLeft className="icon" aria-hidden="true" />
+                  Back to students
+                </button>
+              </div>
             </section>
+
+            {previousOpen ? (
+              <section
+                className="pay-card score-previous-card"
+                id="public-score-previous"
+              >
+                <div className="card-header">
+                  <div>
+                    <h3 className="card-title">Previous records</h3>
+                    <p className="card-subtitle">
+                      Rekod skor sebelum {date}.
+                    </p>
+                  </div>
+                  {previousLoading ? (
+                    <Loader2 className="icon spin" aria-hidden="true" />
+                  ) : null}
+                </div>
+                {previousError ? (
+                  <p className="form-error" style={{ margin: 0 }}>
+                    {previousError}
+                  </p>
+                ) : previousLoading ? (
+                  <p className="muted" style={{ margin: 0 }}>
+                    Memuatkan rekod sebelumnya...
+                  </p>
+                ) : previousLessons.length === 0 ? (
+                  <p className="muted" style={{ margin: 0 }}>
+                    Tiada rekod sebelumnya untuk pelajar ini.
+                  </p>
+                ) : (
+                  <div className="score-previous-list">
+                    {previousLessons.map((lesson) => (
+                      <article
+                        className="score-previous-item"
+                        key={lesson.uuid}
+                      >
+                        <div className="score-previous-date">
+                          <CalendarDays
+                            className="icon"
+                            aria-hidden="true"
+                          />
+                          <div>
+                            <strong>{lesson.date}</strong>
+                            <span>
+                              {[
+                                lesson.timeStart && lesson.timeEnd
+                                  ? `${normalizeTime(lesson.timeStart)}-${normalizeTime(lesson.timeEnd)}`
+                                  : null,
+                                lesson.attended ? 'Present' : 'Absent',
+                              ]
+                                .filter(Boolean)
+                                .join(' · ')}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="score-previous-body">
+                          <strong>{lesson.moduleName ?? 'No module'}</strong>
+                          <span>
+                            {[
+                              lesson.chapter,
+                              lesson.pageFrom != null || lesson.pageTo != null
+                                ? `${lesson.pageFrom ?? '-'}-${lesson.pageTo ?? '-'}`
+                                : null,
+                              `Credit ${lesson.credit}`,
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </span>
+                          {lesson.absentReason ? (
+                            <p>Sebab tidak hadir: {lesson.absentReason}</p>
+                          ) : null}
+                          {lesson.remarks ? <p>{lesson.remarks}</p> : null}
+                        </div>
+                        <div className="score-previous-side">
+                          <span
+                            className={`badge ${
+                              lesson.grade === 'A'
+                                ? 'badge-success'
+                                : lesson.grade === 'B'
+                                  ? 'badge-info'
+                                  : lesson.grade === 'C'
+                                    ? 'badge-warning'
+                                    : 'badge-neutral'
+                            }`}
+                          >
+                            {lesson.grade ? `Grade ${lesson.grade}` : 'No grade'}
+                          </span>
+                          <button
+                            className="btn btn-secondary btn-sm"
+                            type="button"
+                            onClick={() => openPreviousLesson(lesson.date)}
+                          >
+                            Open date
+                          </button>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </section>
+            ) : null}
 
             {error ? <p className="form-error">{error}</p> : null}
 
@@ -850,12 +1027,7 @@ export function PublicTeacherScorePage() {
                   <article className="card card-pad">
                     <div className="student-summary-head">
                       <span className="avatar">
-                        {prefill.class.studentName
-                          .split(/\s+/)
-                          .filter(Boolean)
-                          .slice(0, 2)
-                          .map((part) => part[0]?.toUpperCase() ?? '')
-                          .join('') || 'ST'}
+                        {initialsFor(prefill.class.studentName)}
                       </span>
                       <span>
                         <span className="cell-person-name">
